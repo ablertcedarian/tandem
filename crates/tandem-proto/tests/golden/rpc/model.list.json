@@ -1,0 +1,11 @@
+{
+  "type": "call",
+  "id": 38,
+  "rpc": {
+    "type": "model.list",
+    "account_id": "01KBGR4F06ER38C1G60R30C1G6",
+    "harness": {
+      "kind": "claude"
+    }
+  }
+}

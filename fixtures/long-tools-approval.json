@@ -1,0 +1,2729 @@
+{
+ "harness": "fake",
+ "protocol": "tandem.adapter.v1",
+ "version": "1",
+ "scenario": "long streamed answer with tool calls and an approval",
+ "metadata": {
+  "synthetic": true,
+  "description": "Reasoning, two reads, an approved command, an edit, then a ~1.2 KB streamed answer."
+ },
+ "entries": [
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "session_started",
+    "native_session_id": "fake-long-1",
+    "model": "fake-large",
+    "caps": {
+     "steer": true,
+     "images": true,
+     "mcp_http": true,
+     "set_model_mid_session": true,
+     "effort": true,
+     "stop_task": true,
+     "plan_mode": true,
+     "modes": [
+      "approval-required",
+      "auto-accept-edits",
+      "auto",
+      "full-access"
+     ]
+    }
+   }
+  },
+  {
+   "type": "expect_outbound",
+   "label": "prompt",
+   "frame": {
+    "type": "send_turn",
+    "text": "The header tests in crates/foo fail on CRLF input. Find out why and fix it.",
+    "attachments": [],
+    "author": "$any",
+    "cap": "approval-required",
+    "interaction": "default"
+   }
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "turn_started",
+    "native_turn_id": "t1"
+   },
+   "after_ms": 160
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_started",
+    "key": "rs-1",
+    "kind": "reasoning"
+   },
+   "after_ms": 520
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "The test "
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "name poin"
+   },
+   "after_ms": 21
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "ts at "
+   },
+   "after_ms": 17
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "the "
+   },
+   "after_ms": 17
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "par"
+   },
+   "after_ms": 19
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "ser. I sh"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "ould read"
+   },
+   "after_ms": 19
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": " th"
+   },
+   "after_ms": 13
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "e failin"
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "g test "
+   },
+   "after_ms": 14
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "first, th"
+   },
+   "after_ms": 23
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "en"
+   },
+   "after_ms": 12
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": " the mo"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "dule it"
+   },
+   "after_ms": 25
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": " exercise"
+   },
+   "after_ms": 12
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "s, "
+   },
+   "after_ms": 18
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "run the s"
+   },
+   "after_ms": 12
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "ui"
+   },
+   "after_ms": 19
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "te to see"
+   },
+   "after_ms": 19
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": " the act"
+   },
+   "after_ms": 21
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "ua"
+   },
+   "after_ms": 24
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "l asser"
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "tio"
+   },
+   "after_ms": 25
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "n,"
+   },
+   "after_ms": 16
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": " and o"
+   },
+   "after_ms": 14
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "nly t"
+   },
+   "after_ms": 22
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "hen edit"
+   },
+   "after_ms": 25
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "."
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_completed",
+    "key": "rs-1",
+    "status": "completed"
+   },
+   "after_ms": 8
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_started",
+    "key": "msg-1",
+    "kind": "assistant_message"
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "I'll star"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "t by rea"
+   },
+   "after_ms": 35
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "ding t"
+   },
+   "after_ms": 22
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "he faili"
+   },
+   "after_ms": 35
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "ng tes"
+   },
+   "after_ms": 40
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "t and th"
+   },
+   "after_ms": 29
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "e parser"
+   },
+   "after_ms": 25
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": " it "
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "cove"
+   },
+   "after_ms": 22
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "rs."
+   },
+   "after_ms": 39
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_completed",
+    "key": "msg-1",
+    "status": "completed"
+   },
+   "after_ms": 10
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_started",
+    "key": "tool-read-1",
+    "kind": "tool_call",
+    "meta": {
+     "title": "Read crates/foo/tests/header.rs",
+     "tool_name": "Read",
+     "input": {
+      "file_path": "crates/foo/tests/header.rs"
+     },
+     "paths": [
+      "crates/foo/tests/header.rs"
+     ]
+    },
+    "raw": {
+     "type": "tool_use",
+     "id": "tool-read-1",
+     "name": "Read"
+    }
+   },
+   "after_ms": 90
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_completed",
+    "key": "tool-read-1",
+    "status": "completed",
+    "final_text": "(312 lines of crates/foo/tests/header.rs)"
+   },
+   "after_ms": 45
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_started",
+    "key": "tool-read-2",
+    "kind": "tool_call",
+    "meta": {
+     "title": "Read crates/foo/src/header.rs",
+     "tool_name": "Read",
+     "input": {
+      "file_path": "crates/foo/src/header.rs"
+     },
+     "paths": [
+      "crates/foo/src/header.rs"
+     ]
+    },
+    "raw": {
+     "type": "tool_use",
+     "id": "tool-read-2",
+     "name": "Read"
+    }
+   },
+   "after_ms": 90
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_completed",
+    "key": "tool-read-2",
+    "status": "completed",
+    "final_text": "(312 lines of crates/foo/src/header.rs)"
+   },
+   "after_ms": 45
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_started",
+    "key": "cmd-1",
+    "kind": "command",
+    "meta": {
+     "title": "cargo test -p foo",
+     "tool_name": "Bash",
+     "input": {
+      "command": "cargo test -p foo"
+     }
+    }
+   },
+   "after_ms": 120
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "request_opened",
+    "key": "req-1",
+    "kind": "command",
+    "title": "Run `cargo test -p foo`?",
+    "detail": "cwd: /work/repo",
+    "options": [
+     {
+      "decision": "accept",
+      "label": "Yes"
+     },
+     {
+      "decision": "acceptForSession",
+      "label": "Yes, and don't ask again for cargo test"
+     },
+     {
+      "decision": "decline",
+      "label": "No, tell the agent what to do"
+     }
+    ],
+    "item": "cmd-1"
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "expect_outbound",
+   "label": "approve",
+   "frame": {
+    "type": "answer",
+    "key": "req-1",
+    "answer": {
+     "type": "approval",
+     "decision": "accept"
+    }
+   }
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_updated",
+    "key": "cmd-1",
+    "meta": {
+     "title": "cargo test -p foo",
+     "tool_name": "Bash",
+     "input": {
+      "command": "cargo test -p foo"
+     }
+    }
+   },
+   "after_ms": 25
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "cmd-1",
+    "text": "   Compiling foo v0.3.1 (/work/repo/crates/foo)\n"
+   },
+   "after_ms": 318
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "cmd-1",
+    "text": "    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.21s\n"
+   },
+   "after_ms": 92
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "cmd-1",
+    "text": "     Running tests/header.rs\n"
+   },
+   "after_ms": 576
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "cmd-1",
+    "text": "running 47 tests\n"
+   },
+   "after_ms": 266
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "cmd-1",
+    "text": "test header::content_length_crlf ... FAILED\n"
+   },
+   "after_ms": 349
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "cmd-1",
+    "text": "test result: FAILED. 46 passed; 1 failed\n"
+   },
+   "after_ms": 368
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_updated",
+    "key": "cmd-1",
+    "meta": {
+     "title": "cargo test -p foo",
+     "tool_name": "Bash",
+     "input": {
+      "command": "cargo test -p foo"
+     },
+     "exit_code": 101
+    }
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_completed",
+    "key": "cmd-1",
+    "status": "failed"
+   },
+   "after_ms": 2
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_started",
+    "key": "edit-1",
+    "kind": "file_change",
+    "meta": {
+     "title": "Edit crates/foo/src/header.rs",
+     "tool_name": "Edit",
+     "paths": [
+      "crates/foo/src/header.rs"
+     ]
+    }
+   },
+   "after_ms": 700
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_completed",
+    "key": "edit-1",
+    "status": "completed"
+   },
+   "after_ms": 60
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "usage",
+    "usage": {
+     "input": 24110,
+     "output": 1310,
+     "cached_input": 20480,
+     "reasoning": 0,
+     "context_window": 200000
+    }
+   },
+   "after_ms": 10
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_started",
+    "key": "msg-2",
+    "kind": "assistant_message"
+   },
+   "after_ms": 450
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "Th"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "e fa"
+   },
+   "after_ms": 28
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ilure c"
+   },
+   "after_ms": 34
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ame fro"
+   },
+   "after_ms": 19
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "m "
+   },
+   "after_ms": 29
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "`parse_h"
+   },
+   "after_ms": 27
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "eader` t"
+   },
+   "after_ms": 27
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "rea"
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ting a t"
+   },
+   "after_ms": 16
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "raili"
+   },
+   "after_ms": 17
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ng `\\"
+   },
+   "after_ms": 29
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "r` a"
+   },
+   "after_ms": 18
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "s part "
+   },
+   "after_ms": 34
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "of"
+   },
+   "after_ms": 18
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": " t"
+   },
+   "after_ms": 33
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "he v"
+   },
+   "after_ms": 32
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "alu"
+   },
+   "after_ms": 26
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "e,"
+   },
+   "after_ms": 17
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": " so\n`"
+   },
+   "after_ms": 34
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "Content-"
+   },
+   "after_ms": 19
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "Length"
+   },
+   "after_ms": 26
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": ": 42\\r`"
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": " pa"
+   },
+   "after_ms": 18
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "rsed as a"
+   },
+   "after_ms": 29
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "n error o"
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "n CRLF"
+   },
+   "after_ms": 17
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": " inp"
+   },
+   "after_ms": 18
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "uts.\n\n#"
+   },
+   "after_ms": 23
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "# What I "
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ch"
+   },
+   "after_ms": 21
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "anged\n\n"
+   },
+   "after_ms": 19
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "1."
+   },
+   "after_ms": 31
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": " **`cr"
+   },
+   "after_ms": 35
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ate"
+   },
+   "after_ms": 23
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "s/foo/s"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "rc/head"
+   },
+   "after_ms": 22
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "er.rs`*"
+   },
+   "after_ms": 35
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "*: `p"
+   },
+   "after_ms": 34
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "arse_"
+   },
+   "after_ms": 22
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "header` "
+   },
+   "after_ms": 22
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "now s"
+   },
+   "after_ms": 31
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "trips one"
+   },
+   "after_ms": 26
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": " t"
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "railin"
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "g `\\r`"
+   },
+   "after_ms": 21
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": " before"
+   },
+   "after_ms": 29
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": " splitt"
+   },
+   "after_ms": 26
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ing"
+   },
+   "after_ms": 22
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "\n  "
+   },
+   "after_ms": 22
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": " on `:`. "
+   },
+   "after_ms": 21
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "Both li"
+   },
+   "after_ms": 21
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ne ending"
+   },
+   "after_ms": 34
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "s "
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "are val"
+   },
+   "after_ms": 35
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "id "
+   },
+   "after_ms": 18
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "on the w"
+   },
+   "after_ms": 21
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ire and t"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "he old c"
+   },
+   "after_ms": 35
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ode onl"
+   },
+   "after_ms": 17
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "y accept"
+   },
+   "after_ms": 29
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ed `\\n`."
+   },
+   "after_ms": 17
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "\n2. "
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "**`c"
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "rate"
+   },
+   "after_ms": 33
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "s/foo/tes"
+   },
+   "after_ms": 35
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ts/h"
+   },
+   "after_ms": 34
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "eader.rs`"
+   },
+   "after_ms": 26
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "**: "
+   },
+   "after_ms": 32
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "adde"
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "d "
+   },
+   "after_ms": 35
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "`cr"
+   },
+   "after_ms": 31
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "lf_a"
+   },
+   "after_ms": 28
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "nd_lf"
+   },
+   "after_ms": 21
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "_p"
+   },
+   "after_ms": 23
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "arse_"
+   },
+   "after_ms": 24
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "the_s"
+   },
+   "after_ms": 33
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ame`, w"
+   },
+   "after_ms": 23
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "hich fee"
+   },
+   "after_ms": 19
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ds"
+   },
+   "after_ms": 26
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": " the same"
+   },
+   "after_ms": 33
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "\n   head"
+   },
+   "after_ms": 31
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "er b"
+   },
+   "after_ms": 32
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "lock"
+   },
+   "after_ms": 31
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": " w"
+   },
+   "after_ms": 29
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ith "
+   },
+   "after_ms": 34
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "bo"
+   },
+   "after_ms": 19
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "th e"
+   },
+   "after_ms": 19
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ndings an"
+   },
+   "after_ms": 34
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "d c"
+   },
+   "after_ms": 32
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "om"
+   },
+   "after_ms": 25
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "pares the"
+   },
+   "after_ms": 18
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": " p"
+   },
+   "after_ms": 22
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "arsed"
+   },
+   "after_ms": 23
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": " m"
+   },
+   "after_ms": 18
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "aps.\n\n```"
+   },
+   "after_ms": 32
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ru"
+   },
+   "after_ms": 17
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "st\nfn par"
+   },
+   "after_ms": 25
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "se_he"
+   },
+   "after_ms": 23
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ader(line"
+   },
+   "after_ms": 31
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": ": &str) -"
+   },
+   "after_ms": 31
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "> Res"
+   },
+   "after_ms": 31
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ult<(&"
+   },
+   "after_ms": 32
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "str, "
+   },
+   "after_ms": 29
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "&str"
+   },
+   "after_ms": 28
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "), "
+   },
+   "after_ms": 27
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "HeaderErr"
+   },
+   "after_ms": 25
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "or>"
+   },
+   "after_ms": 22
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": " {\n    l"
+   },
+   "after_ms": 17
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "et li"
+   },
+   "after_ms": 24
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ne "
+   },
+   "after_ms": 19
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "= line."
+   },
+   "after_ms": 19
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "strip_"
+   },
+   "after_ms": 19
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "suffix('\\"
+   },
+   "after_ms": 22
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "r')"
+   },
+   "after_ms": 27
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": ".unwrap_o"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "r(lin"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "e);\n    "
+   },
+   "after_ms": 31
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "let (nam"
+   },
+   "after_ms": 25
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "e, value"
+   },
+   "after_ms": 21
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": ") = lin"
+   },
+   "after_ms": 25
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "e.s"
+   },
+   "after_ms": 26
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "pl"
+   },
+   "after_ms": 25
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "it_once('"
+   },
+   "after_ms": 29
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": ":'"
+   },
+   "after_ms": 27
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": ").ok_or"
+   },
+   "after_ms": 31
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "(Heade"
+   },
+   "after_ms": 31
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "rEr"
+   },
+   "after_ms": 18
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ror::"
+   },
+   "after_ms": 18
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "NoC"
+   },
+   "after_ms": 23
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "olon)?"
+   },
+   "after_ms": 16
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": ";\n  "
+   },
+   "after_ms": 23
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "  Ok"
+   },
+   "after_ms": 28
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "((name"
+   },
+   "after_ms": 27
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": ".tri"
+   },
+   "after_ms": 32
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "m(), valu"
+   },
+   "after_ms": 25
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "e.t"
+   },
+   "after_ms": 23
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ri"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "m()))\n}\n"
+   },
+   "after_ms": 17
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "```\n\n#"
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "# V"
+   },
+   "after_ms": 23
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "eri"
+   },
+   "after_ms": 34
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ficat"
+   },
+   "after_ms": 17
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ion\n\n`"
+   },
+   "after_ms": 18
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "cargo tes"
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "t -p fo"
+   },
+   "after_ms": 32
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "o` now p"
+   },
+   "after_ms": 23
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "asse"
+   },
+   "after_ms": 16
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "s: 48"
+   },
+   "after_ms": 18
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": " tes"
+   },
+   "after_ms": 23
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ts"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": ", 0 f"
+   },
+   "after_ms": 24
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ailure"
+   },
+   "after_ms": 31
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "s. Th"
+   },
+   "after_ms": 24
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "e previou"
+   },
+   "after_ms": 31
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "sly "
+   },
+   "after_ms": 23
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "failing"
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "\n`head"
+   },
+   "after_ms": 16
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "er"
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "::con"
+   },
+   "after_ms": 31
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "tent_leng"
+   },
+   "after_ms": 22
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "th_crlf` "
+   },
+   "after_ms": 18
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "passes, "
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "and the "
+   },
+   "after_ms": 31
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "new ro"
+   },
+   "after_ms": 21
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "und-t"
+   },
+   "after_ms": 25
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "rip t"
+   },
+   "after_ms": 35
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "est "
+   },
+   "after_ms": 27
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "guards "
+   },
+   "after_ms": 16
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "the "
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "oth"
+   },
+   "after_ms": 35
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "er dir"
+   },
+   "after_ms": 28
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ecti"
+   },
+   "after_ms": 16
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "on."
+   },
+   "after_ms": 27
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "\n\n## N"
+   },
+   "after_ms": 34
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "otes\n"
+   },
+   "after_ms": 24
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "\n-"
+   },
+   "after_ms": 29
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": " I l"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "eft `p"
+   },
+   "after_ms": 29
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ar"
+   },
+   "after_ms": 23
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "se_head"
+   },
+   "after_ms": 25
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "er_stri"
+   },
+   "after_ms": 22
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ct"
+   },
+   "after_ms": 24
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "` alo"
+   },
+   "after_ms": 26
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ne: "
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "it is o"
+   },
+   "after_ms": 27
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "nly"
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": " used "
+   },
+   "after_ms": 31
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "by th"
+   },
+   "after_ms": 22
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "e "
+   },
+   "after_ms": 17
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "fuzz t"
+   },
+   "after_ms": 17
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "arge"
+   },
+   "after_ms": 27
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "t,"
+   },
+   "after_ms": 27
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": " w"
+   },
+   "after_ms": 24
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "hich f"
+   },
+   "after_ms": 35
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "eeds "
+   },
+   "after_ms": 17
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "LF i"
+   },
+   "after_ms": 34
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "nput.\n- "
+   },
+   "after_ms": 25
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "If you wa"
+   },
+   "after_ms": 19
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "nt, I "
+   },
+   "after_ms": 34
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "can "
+   },
+   "after_ms": 16
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "also mak"
+   },
+   "after_ms": 31
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "e th"
+   },
+   "after_ms": 31
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "e "
+   },
+   "after_ms": 33
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "fuzz "
+   },
+   "after_ms": 17
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ta"
+   },
+   "after_ms": 16
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "rget"
+   },
+   "after_ms": 35
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": " altern"
+   },
+   "after_ms": 18
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ate line"
+   },
+   "after_ms": 29
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": " e"
+   },
+   "after_ms": 35
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "nd"
+   },
+   "after_ms": 35
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ings "
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "so thi"
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "s class o"
+   },
+   "after_ms": 17
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "f b"
+   },
+   "after_ms": 31
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ug "
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "shows\n"
+   },
+   "after_ms": 17
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "  up t"
+   },
+   "after_ms": 22
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "here "
+   },
+   "after_ms": 22
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "first.\n"
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_completed",
+    "key": "msg-2",
+    "status": "completed"
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "usage",
+    "usage": {
+     "input": 26890,
+     "output": 2240,
+     "cached_input": 24064,
+     "reasoning": 0,
+     "context_window": 200000
+    }
+   },
+   "after_ms": 5
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "rate_limits",
+    "windows": [
+     {
+      "label": "5h",
+      "used_percent": 12
+     },
+     {
+      "label": "weekly",
+      "used_percent": 31
+     }
+    ]
+   },
+   "after_ms": 3
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "turn_completed",
+    "outcome": {
+     "type": "completed"
+    }
+   },
+   "after_ms": 4
+  },
+  {
+   "type": "expect_outbound",
+   "label": "close",
+   "frame": {
+    "type": "close"
+   }
+  },
+  {
+   "type": "exit",
+   "status": "success"
+  }
+ ]
+}

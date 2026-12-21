@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-local-daemon-status"
+description = "Enables the local_daemon_status command without any pre-configured scope."
+commands.allow = ["local_daemon_status"]
+
+[[permission]]
+identifier = "deny-local-daemon-status"
+description = "Denies the local_daemon_status command without any pre-configured scope."
+commands.deny = ["local_daemon_status"]

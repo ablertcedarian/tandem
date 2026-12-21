@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Merged into the generated Xcode project's Info.plist by `tauri ios init/build` (docs/IOS-RELEASE.md). -->
+<plist version="1.0">
+<dict>
+  <key>NSCameraUsageDescription</key>
+  <string>tandem uses the camera to scan the pairing QR code your daemon shows.</string>
+  <!-- Direct routes on this Wi-Fi (LAN addresses) need the Local Network permission; iOS asks
+       the first time the app connects to one. No Bonjour browsing, so no NSBonjourServices.
+       Native sockets: ATS does not apply, so no NSAppTransportSecurity exceptions either. -->
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>tandem connects directly to your computer on this network to reach your daemon.</string>
+  <!-- tandem://pair#… and tandem://join#… (pairing QR, invite links) open the app's Join page. -->
+  <key>CFBundleURLTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleURLName</key>
+      <string>dev.tandem.mobile</string>
+      <key>CFBundleURLSchemes</key>
+      <array>
+        <string>tandem</string>
+      </array>
+    </dict>
+  </array>
+  <key>UIBackgroundModes</key>
+  <array>
+    <string>remote-notification</string>
+  </array>
+</dict>
+</plist>

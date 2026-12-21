@@ -1,0 +1,31 @@
+[package]
+name = "tandem-shim"
+description = "Per-session supervisor that holds a harness child's stdio across daemon restarts (SPEC §4.4)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "tandem-shim"
+path = "src/bin/tandem-shim.rs"
+
+[dependencies]
+jsonl-rpc.workspace = true
+tokio.workspace = true
+bytes.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+libc.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+clap.workspace = true
+parking_lot.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

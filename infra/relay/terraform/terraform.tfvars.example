@@ -1,0 +1,14 @@
+# The existing GCP project the relay deploys into (required).
+project_id = "<your-gcp-project>"
+region = "us-central1"
+
+# After pushing the image (README):
+# relay_image = "us-central1-docker.pkg.dev/<your-gcp-project>/tandem-relay/relay:0.0.1"
+
+# Optional
+# relay_domain = "relay.example.com"
+# guest_domain = "join.example.com"
+# apns_key_id  = "ABCDE12345"
+# apns_team_id = "TEAM123456"
+# apns_topics  = ["dev.tandem.app"]
+# fcm_project_id = "your-firebase-project"

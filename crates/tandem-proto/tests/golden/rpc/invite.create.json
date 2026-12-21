@@ -1,0 +1,15 @@
+{
+  "type": "call",
+  "id": 69,
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "rpc": {
+    "type": "invite.create",
+    "threads": [
+      "01KBGR4F01E40R2081040G2081"
+    ],
+    "role": "viewer",
+    "max_uses": 1,
+    "ttl_secs": 86400,
+    "knock": true
+  }
+}

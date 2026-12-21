@@ -1,0 +1,106 @@
+{
+  "type": "snapshot",
+  "snapshot": {
+    "thread": {
+      "thread_id": "01KBGR4F01E40R2081040G2081",
+      "project_id": "01KBGR4F05EM2RA1850M2GA185",
+      "title": "Fix login redirect",
+      "status": "running",
+      "selection": {
+        "harness": {
+          "kind": "claude"
+        },
+        "account_id": "01KBGR4F06ER38C1G60R30C1G6",
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "mode": "auto-accept-edits",
+        "interaction": "default"
+      },
+      "head_seq": 42,
+      "created_ms": 1764720000000,
+      "updated_ms": 1764720060000,
+      "pinned_ms": 1764720001000,
+      "worktree": {
+        "path": "/home/user/.tandem/worktrees/fix-login",
+        "branch": "tandem/fix-login",
+        "base_branch": "main"
+      },
+      "tainted": false,
+      "watchers": 2
+    },
+    "head_seq": 42,
+    "items": [
+      {
+        "item_id": "01KBGR4F02E81840G2081040G2",
+        "run_id": "01KBGR4F04EG2881040G208104",
+        "ordinal": 7,
+        "kind": "assistant_message",
+        "status": "in_progress",
+        "meta": {},
+        "text": "Looking at the failing test",
+        "text_len": 27
+      }
+    ],
+    "open_requests": [
+      {
+        "request_id": "01KBGR4F07EW3RE1R70W3GE1R7",
+        "run_id": "01KBGR4F04EG2881040G208104",
+        "kind": "user-input",
+        "title": "Which database?",
+        "questions": [
+          {
+            "id": "db",
+            "prompt": "Which database should the store use?",
+            "header": "Storage",
+            "options": [
+              {
+                "label": "SQLite",
+                "description": "embedded"
+              },
+              {
+                "label": "Postgres"
+              }
+            ],
+            "multi_select": false,
+            "allow_free_text": true
+          }
+        ],
+        "opened_ms": 1764720006000
+      }
+    ],
+    "queue": [
+      {
+        "item_id": "01KBGR4F03EC1R60R30C1G60R3",
+        "author": {
+          "principal": "01KBGR4F09F44RJ289144GJ289",
+          "kind": "human",
+          "name": "user"
+        },
+        "input": {
+          "text": "Run the tests and fix what fails.",
+          "attachments": [
+            {
+              "name": "screenshot.png",
+              "mime": "image/png",
+              "blob": {
+                "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+                "size": 48213
+              }
+            }
+          ]
+        },
+        "queued_ms": 1764720007000
+      }
+    ],
+    "active_run": "01KBGR4F04EG2881040G208104",
+    "has_more_before": false,
+    "usage": {
+      "input": 1200,
+      "output": 300,
+      "cached_input": 800,
+      "reasoning": 0,
+      "context_window": 200000,
+      "context_used": 41000
+    }
+  }
+}

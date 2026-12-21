@@ -1,0 +1,8 @@
+{
+  "type": "call",
+  "id": 52,
+  "rpc": {
+    "type": "git.checkpoints",
+    "thread_id": "01KBGR4F01E40R2081040G2081"
+  }
+}

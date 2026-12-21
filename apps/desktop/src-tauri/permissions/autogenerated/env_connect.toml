@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-env-connect"
+description = "Enables the env_connect command without any pre-configured scope."
+commands.allow = ["env_connect"]
+
+[[permission]]
+identifier = "deny-env-connect"
+description = "Denies the env_connect command without any pre-configured scope."
+commands.deny = ["env_connect"]

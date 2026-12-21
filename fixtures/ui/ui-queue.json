@@ -1,0 +1,364 @@
+{
+ "harness": "fake",
+ "protocol": "tandem.adapter.v1",
+ "version": "1",
+ "scenario": "queue a prompt and steer while a turn streams, then stop the queued turn",
+ "metadata": {
+  "synthetic": true
+ },
+ "entries": [
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "session_started",
+    "native_session_id": "ui-queue-1",
+    "model": "fake-large",
+    "caps": {
+     "steer": true,
+     "images": true,
+     "mcp_http": true,
+     "set_model_mid_session": true,
+     "effort": true,
+     "stop_task": true,
+     "plan_mode": true,
+     "modes": [
+      "approval-required",
+      "auto-accept-edits",
+      "auto",
+      "full-access"
+     ]
+    },
+    "models": [
+     {
+      "id": "fake-large",
+      "label": "Fake Large",
+      "efforts": [
+       "low",
+       "medium",
+       "high"
+      ],
+      "default_effort": "medium",
+      "images": true
+     },
+     {
+      "id": "fake-small",
+      "label": "Fake Small",
+      "efforts": [
+       "low",
+       "medium"
+      ]
+     }
+    ],
+    "commands": [
+     {
+      "name": "review",
+      "description": "Review the current diff"
+     },
+     {
+      "name": "init",
+      "description": "Create an AGENTS.md",
+      "argument_hint": "[path]"
+     },
+     {
+      "name": "compact",
+      "description": "Summarize the conversation"
+     },
+     {
+      "name": "deploy",
+      "description": "Ship the branch to staging",
+      "skill": true
+     }
+    ]
+   }
+  },
+  {
+   "type": "expect_outbound",
+   "label": "prompt",
+   "frame": {
+    "type": "send_turn",
+    "text": "$any",
+    "attachments": "$any",
+    "author": "$any",
+    "cap": "$any",
+    "interaction": "$any"
+   }
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "turn_started",
+    "native_turn_id": "t1"
+   },
+   "after_ms": 80
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_started",
+    "key": "msg-1",
+    "kind": "assistant_message"
+   },
+   "after_ms": 50
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "Streaming a long answe"
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "r so the turn stays bu"
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "sy while you queue and"
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": " steer. Streaming a lo"
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "ng answer so the turn "
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "stays busy while you q"
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "ueue and steer. Stream"
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "ing a long answer so t"
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "he turn stays busy whi"
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "le you queue and steer"
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": ". "
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "expect_outbound",
+   "label": "steer",
+   "frame": {
+    "type": "steer",
+    "text": "$any",
+    "attachments": "$any",
+    "author": "$any",
+    "cap": "$any",
+    "interaction": "$any"
+   }
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": " Steer re"
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "ceived, a"
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "djusting."
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_completed",
+    "key": "msg-1",
+    "status": "completed"
+   },
+   "after_ms": 5
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "turn_completed",
+    "outcome": {
+     "type": "completed"
+    }
+   },
+   "after_ms": 5
+  },
+  {
+   "type": "expect_outbound",
+   "label": "queued prompt",
+   "frame": {
+    "type": "send_turn",
+    "text": "$any",
+    "attachments": "$any",
+    "author": "$any",
+    "cap": "$any",
+    "interaction": "$any"
+   }
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "turn_started",
+    "native_turn_id": "t2"
+   },
+   "after_ms": 80
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_started",
+    "key": "msg-2",
+    "kind": "assistant_message"
+   },
+   "after_ms": 50
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "Working o"
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "n the que"
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "ued promp"
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "t"
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "expect_outbound",
+   "label": "stop",
+   "frame": {
+    "type": "interrupt",
+    "cancel_queued": "$any"
+   }
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_completed",
+    "key": "msg-2",
+    "status": "interrupted"
+   },
+   "after_ms": 5
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "turn_completed",
+    "outcome": {
+     "type": "interrupted"
+    }
+   },
+   "after_ms": 5
+  },
+  {
+   "type": "expect_outbound",
+   "label": "close",
+   "frame": {
+    "type": "close"
+   }
+  },
+  {
+   "type": "exit",
+   "status": "success"
+  }
+ ]
+}

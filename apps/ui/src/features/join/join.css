@@ -1,0 +1,54 @@
+/* Join or pair (features/join). */
+.join-page {
+  max-width: 560px;
+}
+.join-page textarea {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  word-break: break-all;
+}
+.join-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+.join-progress .spinner {
+  margin-right: var(--space-1);
+}
+/* The short code both sides compare: big, spaced, on a dotted flight path. */
+.join-sas {
+  position: relative;
+  display: inline-block;
+  margin: var(--space-2) 0 var(--space-3);
+  padding: var(--space-2) var(--space-4) var(--space-3) calc(var(--space-4) + 0.3em);
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: var(--text-display);
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  font-variant-numeric: tabular-nums;
+  user-select: all;
+}
+.join-sas::after {
+  content: "";
+  position: absolute;
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: 7px;
+  height: 3px;
+  background: var(--flight-dots);
+}
+.join-video {
+  width: 100%;
+  max-height: 60vh;
+  background: #000;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.join-card .btn {
+  text-decoration: none;
+  display: inline-block;
+}

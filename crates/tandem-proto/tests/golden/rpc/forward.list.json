@@ -1,0 +1,7 @@
+{
+  "type": "call",
+  "id": 61,
+  "rpc": {
+    "type": "forward.list"
+  }
+}

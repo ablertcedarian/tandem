@@ -1,0 +1,7 @@
+{
+  "type": "call",
+  "id": 74,
+  "rpc": {
+    "type": "settings.schema"
+  }
+}

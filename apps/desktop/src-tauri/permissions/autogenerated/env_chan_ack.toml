@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-env-chan-ack"
+description = "Enables the env_chan_ack command without any pre-configured scope."
+commands.allow = ["env_chan_ack"]
+
+[[permission]]
+identifier = "deny-env-chan-ack"
+description = "Denies the env_chan_ack command without any pre-configured scope."
+commands.deny = ["env_chan_ack"]

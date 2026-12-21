@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-enrollment-set-routes"
+description = "Enables the enrollment_set_routes command without any pre-configured scope."
+commands.allow = ["enrollment_set_routes"]
+
+[[permission]]
+identifier = "deny-enrollment-set-routes"
+description = "Denies the enrollment_set_routes command without any pre-configured scope."
+commands.deny = ["enrollment_set_routes"]

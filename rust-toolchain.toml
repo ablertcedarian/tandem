@@ -1,0 +1,6 @@
+[toolchain]
+channel = "stable"
+components = ["rustfmt", "clippy"]
+# wasm32: the browser transport (apps/ui/scripts/build-wasm.mjs). The musl targets: the static
+# tandemd the desktop app uploads to Linux machines (apps/desktop/scripts/build-tandemd-musl.sh).
+targets = ["wasm32-unknown-unknown", "x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"]

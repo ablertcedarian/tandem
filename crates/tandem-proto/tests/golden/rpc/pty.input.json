@@ -1,0 +1,10 @@
+{
+  "type": "call",
+  "id": 57,
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "rpc": {
+    "type": "pty.input",
+    "pty_id": "01KBGR4F0CFG68R30C1G60R30C",
+    "data": "ls -la\r"
+  }
+}

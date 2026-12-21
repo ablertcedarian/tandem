@@ -1,0 +1,7 @@
+{
+  "type": "call",
+  "id": 101,
+  "rpc": {
+    "type": "network.status"
+  }
+}

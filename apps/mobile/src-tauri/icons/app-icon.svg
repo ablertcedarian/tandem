@@ -1,0 +1,13 @@
+<!-- The iOS app icon: the tandem orbit mark (apps/ui/src/ui/brand.tsx, OrbitMark) on the light
+     theme's background, light-theme colours (styles/theme.css fg, primary and comet).
+     Regenerate the sizes with `pnpm tauri icon src-tauri/icons/app-icon.png` from apps/mobile. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#fdfdf6"/>
+  <g transform="translate(512 512) scale(28) translate(-12 -12)">
+    <g transform="rotate(-32 12 12)" fill="none">
+      <ellipse cx="12" cy="12" rx="10.2" ry="5.4" stroke="#101214" stroke-width="1.4"/>
+      <circle cx="1.8" cy="12" r="2.6" fill="#aeb8f2" stroke="#101214" stroke-width="1.2"/>
+      <circle cx="22.2" cy="12" r="1.9" fill="#e39a62" stroke="#101214" stroke-width="1.2"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,69 @@
+# tandem
+
+tandem runs coding agents (Claude Code, Codex, Gemini through Antigravity's `agy`) on a Linux
+machine you own, and lets you drive them from a Mac app and from your phone. Threads, approvals,
+diffs, worktrees, MCP servers and sign-ins live on that machine, so a turn you start on the laptop
+keeps running when you close it, and you can pick it up on your phone.
+
+```
+Mac app ──ssh──▶ tandemd (your devbox) ──▶ claude / codex / agy
+phone browser ──Tailscale──▶ tandemd (end-to-end encrypted, paired once)
+```
+
+- `crates/tandemd`: the daemon. Runs agents under a shim so they survive daemon restarts,
+  keeps every thread in SQLite, fronts MCP servers, manages git worktrees.
+- `apps/desktop`: the Tauri Mac app. Connects over ssh, installs and updates the daemon and the
+  phone web app on the devbox for you.
+- `apps/ui`: the SolidJS interface, shared by the Mac app and the phone web app.
+
+## Set it up
+
+**Easiest: let an agent do it.** Clone this repo on your Mac, open Claude Code (or another coding
+agent) in it, and say:
+
+> Read docs/SETUP-WITH-AN-AGENT.md and set tandem up for me.
+
+It installs the toolchain, builds the app with your own signing key, gets your devbox ready and
+walks you through the few steps only you can do (signing in, pairing your phone).
+
+**By hand:**
+
+1. **Mac** (Apple Silicon): `sh scripts/setup-dev.sh`, then
+   `ditto target/release/bundle/macos/tandem.app /Applications/tandem.app`.
+   Details: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+2. **Devbox** (any Linux x86_64 or arm64 machine you can `ssh` into with a key):
+   - Add it to `~/.ssh/config` under a short alias (e.g. `Host devbox`) and check
+     `ssh devbox true` works without a password prompt.
+   - Install the agent CLIs you want there: `claude`, `codex`, `agy`. They must be on the
+     PATH of a login shell.
+   - In tandem: **Add machine** → pick the alias. The app uploads and starts the daemon.
+   - Settings → Accounts: sign each agent in. Settings → MCP servers: add servers (OAuth redirect
+     `http://127.0.0.1:47823/oauth/callback` if a server asks you to register an app).
+   - Optional, so the daemon comes back after a reboot: `sh scripts/install-daemon-service.sh devbox`.
+3. **Phone**:
+   - Install [Tailscale](https://tailscale.com) on the devbox and the phone (same tailnet,
+     MagicDNS on).
+   - In the Mac app: Settings → Network access → **Turn on over Tailscale**. It shows the
+     address to open on the phone (`http://<devbox>.<tailnet>.ts.net:47822/`).
+   - Open it in the phone's browser (add it to the home screen), then on the Mac go to
+     Settings → Devices, show the pairing QR code, scan it with the phone and confirm the code.
+
+New threads start in your home directory on the devbox; add a project (sidebar → **Add project**,
+a path on the devbox) to give each thread its own git worktree of that repo. New threads ask
+before running commands; change Settings → New thread defaults → Access to `full-access` if you'd rather
+they never ask.
+
+## Updating
+
+`git pull && sh scripts/setup-dev.sh --no-install-deps`, reinstall the app. On the next connect
+it updates the daemon and the phone web app on the devbox. Running agents keep going.
+
+## Docs
+
+[SPEC](docs/SPEC.md) (design), [DEVELOPMENT](docs/DEVELOPMENT.md) (building),
+[REMOTE](docs/REMOTE.md) (phone, pairing, network), [MCP](docs/MCP.md),
+[SANDBOX](docs/SANDBOX.md), [ACCOUNTS](docs/ACCOUNTS.md).
+
+## License
+
+MIT (see `LICENSE`). Third-party material and its licenses are listed in `THIRD_PARTY_NOTICES.md`.

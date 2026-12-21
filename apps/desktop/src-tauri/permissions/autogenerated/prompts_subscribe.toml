@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-prompts-subscribe"
+description = "Enables the prompts_subscribe command without any pre-configured scope."
+commands.allow = ["prompts_subscribe"]
+
+[[permission]]
+identifier = "deny-prompts-subscribe"
+description = "Denies the prompts_subscribe command without any pre-configured scope."
+commands.deny = ["prompts_subscribe"]

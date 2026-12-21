@@ -1,0 +1,219 @@
+/* Artifacts pane: one artifact at a time, filling the aside (or the phone sheet). */
+.thread-aside:has(.artifacts-panel) .side-panel-body,
+.phone-sheet-body:has(.artifacts-panel) {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.artifacts-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.artifact-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.artifact-toolbar,
+.artifact-actions,
+.artifact-link-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.artifact-actions {
+  flex-wrap: wrap;
+  padding-top: var(--space-1);
+  padding-bottom: var(--space-1);
+}
+
+.artifact-link-bar .spacer {
+  flex: 1;
+}
+
+.artifact-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
+.artifact-link-bar {
+  background: var(--bg-sunken);
+}
+
+.artifact-link-bar code {
+  word-break: break-all;
+}
+
+.artifact-heading {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.artifact-title {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.artifact-versions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.artifact-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Interactive pages fill the pane; they bring their own colours (white, like any page). */
+.artifact-frame {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.artifact-frame .isolated-frame {
+  flex: 1;
+  height: 100%;
+  min-height: 320px;
+}
+
+.artifact-frame-svg {
+  padding: var(--space-3);
+  background: var(--bg-sunken);
+}
+
+.artifact-frame-svg .isolated-frame {
+  border-radius: var(--radius-lg);
+}
+
+.artifact-source {
+  margin: 0;
+  padding: var(--space-3);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  white-space: pre;
+  tab-size: 2;
+}
+
+.artifact-md {
+  padding: var(--space-3) var(--space-4);
+}
+
+.artifact-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.artifact-list-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.artifact-list-item:hover {
+  border-color: var(--border-strong);
+}
+
+.artifact-list-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The transcript card. */
+.artifact-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 var(--space-1);
+}
+
+.artifact-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 420px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-sm);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease-out);
+}
+
+.artifact-card:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+
+.artifact-card:disabled {
+  cursor: default;
+}
+
+.artifact-card-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: var(--radius-sm);
+  background: var(--bg-sunken);
+  color: var(--accent);
+}
+
+.artifact-card-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.artifact-card-title {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.artifact-card-open {
+  color: var(--accent);
+  flex: none;
+}

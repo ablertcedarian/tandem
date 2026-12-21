@@ -1,0 +1,81 @@
+[package]
+name = "tandemd"
+description = "tandem daemon: thread actors, hub, harness drivers, accounts, MCP gateway, git, PTYs, ACL."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "tandemd"
+path = "src/main.rs"
+
+[[bin]]
+name = "tandem"
+path = "src/bin/tandem.rs"
+
+# M5 trust: joins a daemon by link over its dev Noise listener (UI tests' second principal).
+[dependencies]
+tandem-proto.workspace = true
+tandem-wire.workspace = true
+tandem-mux.workspace = true
+bytes.workspace = true
+tandem-store.workspace = true
+tandem-fixtures.workspace = true
+jsonl-rpc.workspace = true
+codex-proto.workspace = true
+tandem-shim.workspace = true
+parking_lot.workspace = true
+tokio.workspace = true
+futures.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+clap.workspace = true
+portable-pty.workspace = true
+vt100.workspace = true
+# Port detection (NETLINK_SOCK_DIAG on Linux, libproc/sysctl on macOS) and the safe
+# repo tandem.json read (O_NOFOLLOW, O_NONBLOCK): no safe std wrapper.
+libc.workspace = true
+# Shadow-home watcher (inotify / FSEvents). Not in [workspace.dependencies] because only
+# tandemd uses it and the root manifest is shared by parallel tracks.
+notify = { version = "8.2", default-features = false, features = ["macos_fsevent"] }
+data-encoding.workspace = true
+snow.workspace = true
+ed25519-dalek.workspace = true
+# MCP gateway (SPEC §7): loopback streamable-HTTP server, upstream HTTP/OAuth client, Codex
+# config.toml import. Declared here (not in the root) for the same reason as `notify`.
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+toml = { version = "0.9", default-features = false, features = ["parse", "serde"] }
+# M5 relay link: `wss://` to the relay (rustls with the webpki roots; ring comes with reqwest).
+tokio-tungstenite = { workspace = true, features = ["rustls-tls-webpki-roots"] }
+# Direct listener TLS (`network.direct.tls_*`, e.g. certificates from `tailscale cert`).
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring"] }
+rustls-pki-types = { version = "1.12", features = ["std"] }
+
+[features]
+# Test-only trust overlay for the relay end-to-end tests (`relay::dev_devices`). Never on in
+# shipped builds; the self dev-dependency below enables it for `cargo test` only.
+relay-test-devices = []
+
+[dev-dependencies]
+tandemd = { path = ".", features = ["relay-test-devices"] }
+tempfile.workspace = true
+# The relay end-to-end test runs a real relay in-process (tests/relay_serve.rs).
+tandem-relay = { path = "../tandem-relay" }
+tandem-client = { path = "../tandem-client" }
+tandem-client-wasm = { path = "../tandem-client-wasm" }
+tokio = { workspace = true, features = ["test-util"] }
+# The M5 end-to-end test's mock APNs (h2c) and its ES256 .p8 key (tests/m5_e2e.rs).
+axum = { version = "0.8", default-features = false, features = ["http1", "http2", "tokio"] }
+p256 = { version = "0.14", default-features = false, features = ["ecdsa", "pem", "std", "alloc"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,9 @@
+{
+  "type": "ok",
+  "id": 47,
+  "result": {
+    "type": "aside",
+    "text": "The router lives in src/router.rs.",
+    "native": true
+  }
+}

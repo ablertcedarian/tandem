@@ -1,0 +1,30 @@
+[package]
+name = "replay-bench"
+description = "bench/replay (SPEC §13): replays fixtures through the fake harness, daemon and a headless client."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "replay"
+path = "src/main.rs"
+
+[dependencies]
+tandemd = { path = "../../crates/tandemd" }
+tandem-fixtures.workspace = true
+tandem-proto.workspace = true
+tandem-store.workspace = true
+tandem-wire.workspace = true
+tokio.workspace = true
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+tempfile.workspace = true
+rusqlite.workspace = true
+libc.workspace = true
+
+[lints]
+workspace = true

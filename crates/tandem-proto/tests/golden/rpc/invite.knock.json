@@ -1,0 +1,16 @@
+{
+  "type": "call",
+  "id": 89,
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "rpc": {
+    "type": "invite.knock",
+    "invite_id": "01KBGR4F0BFC5RP2RB1C5GP2RB",
+    "name": "Bob",
+    "device": {
+      "name": "user's MacBook",
+      "kind": "desktop",
+      "platform": "macos-arm64"
+    },
+    "requested_role": "viewer"
+  }
+}

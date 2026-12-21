@@ -1,0 +1,11 @@
+{
+  "type": "call",
+  "id": 49,
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "rpc": {
+    "type": "mcp.sign_in_complete",
+    "name": "linear",
+    "flow_id": "flow-2",
+    "callback_url": "http://127.0.0.1:43123/cb?code=abc&state=xyz"
+  }
+}

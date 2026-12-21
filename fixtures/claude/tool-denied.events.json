@@ -1,0 +1,530 @@
+[
+  {
+    "type": "session_started",
+    "native_session_id": "01a23dc7-6963-7006-8abd-70347b68155b",
+    "model": "haiku",
+    "caps": {
+      "fork": false,
+      "rollback": true,
+      "steer": true,
+      "plan_mode": true,
+      "images": true,
+      "mcp_http": true,
+      "native_cross_account_resume": false,
+      "set_model_mid_session": true,
+      "effort": true,
+      "stop_task": true,
+      "rollback_by_fork": true,
+      "modes": [
+        "approval-required",
+        "auto-accept-edits",
+        "auto",
+        "full-access"
+      ]
+    },
+    "models": [
+      {
+        "id": "default",
+        "label": "Default (recommended)",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "images": true
+      },
+      {
+        "id": "opus",
+        "label": "Opus 5.5",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "images": true
+      },
+      {
+        "id": "fable",
+        "label": "Fable 5.2",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "images": true
+      },
+      {
+        "id": "sonnet",
+        "label": "Sonnet 5.5",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "images": true
+      },
+      {
+        "id": "haiku",
+        "label": "Haiku 5.5",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "images": true
+      },
+      {
+        "id": "claude-fable-5-1",
+        "label": "Fable 5.1",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "images": true
+      },
+      {
+        "id": "claude-haiku-4-5-20251001",
+        "label": "Haiku 4.5",
+        "images": true
+      },
+      {
+        "id": "claude-sonnet-5",
+        "label": "Sonnet 5",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "images": true
+      },
+      {
+        "id": "claude-opus-5",
+        "label": "Opus 5",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "images": true
+      },
+      {
+        "id": "claude-fable-5",
+        "label": "Fable 5",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "images": true
+      },
+      {
+        "id": "claude-opus-4-8",
+        "label": "Opus 4.8",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "images": true
+      },
+      {
+        "id": "claude-opus-4-7",
+        "label": "Opus 4.7",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "images": true
+      },
+      {
+        "id": "claude-opus-4-6",
+        "label": "Opus 4.6",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "max"
+        ],
+        "images": true
+      },
+      {
+        "id": "claude-sonnet-4-6",
+        "label": "Sonnet 4.6",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "max"
+        ],
+        "images": true
+      }
+    ],
+    "commands": [
+      {
+        "name": "deep-research",
+        "description": "Deep research harness — fan-out web searches, fetch sources, adversarially verify claims, synthesize a cited report. (dynamic workflow)"
+      },
+      {
+        "name": "design",
+        "description": "Grant or revoke Claude agent access to your Design projects",
+        "argument_hint": "consent | revoke"
+      },
+      {
+        "name": "design-sync",
+        "description": "Sync a React design system to Claude Design. Bundles the real component code (from Storybook or a bare package) and uploads it. Use when the user runs /design-sync or says \"sync my design system to Claude Design.\"",
+        "argument_hint": "[<project hint, e.g. \"Acme DS\">]"
+      },
+      {
+        "name": "dataviz",
+        "description": "Use this skill whenever you are about to create ANY chart, graph, plot, dashboard, or data visualization, in ANY output medium — an HTML or React artifact, inline SVG, plotting code in any library (matplotlib, plotly, d3, Recharts, …), an image/PNG you will render and upload, or a chart shared into Slack. Read it BEFORE writing the first line of chart code, choosing chart colors, building a stat tile / meter / KPI row, or laying out a dashboard. When the destination is a first-party document connector (host-designated, never self-described) that renders live charts, hand it the rows (inline, or as an uploaded data file the chart cites) rather than a rendered PNG/SVG — a picture of a chart loses hover, data inspection and per-value comments. Produces visualizations that read as one system — elegant, accessible, consistent in light and dark — using a brand-neutral placeholder palette you swap for your own. Teaches a design-system-agnostic method: a form heuristic, a color formula with a runnable validator, mark specs, and interaction rules. A validated default palette is documented in `references/palette.md` — swap that file's values for your brand's. Triggers on: \"chart\", \"graph\", \"plot\", \"data viz\", \"visualization\", \"dashboard\", \"analytics\", \"visualize data\", \"categorical colors\", \"sequential / diverging palette\", \"stat tile\", \"sparkline\", \"heatmap\", \"legend\", \"axis\", \"tooltip\", \"chart colors\", \"color by series\"."
+      },
+      {
+        "name": "update-config",
+        "description": "Use this skill to configure the Claude Code harness via settings.json. Automated behaviors (\"from now on when X\", \"each time X\", \"whenever X\", \"before/after X\") require hooks configured in settings.json - the harness executes these, not Claude, so memory/preferences cannot fulfill them. Also use for: permissions (\"allow X\", \"add permission\", \"move permission to\"), env vars (\"set X=Y\"), hook troubleshooting, or any changes to settings.json/settings.local.json files. Examples: \"allow npm commands\", \"add bq permission to global settings\", \"move permission to user settings\", \"set DEBUG=true\", \"when claude stops show X\". For simple settings like theme/model, suggest the /config command."
+      },
+      {
+        "name": "verify",
+        "description": "Verify that a code change actually does what it's supposed to by exercising it end-to-end and observing behavior — drive the affected flow, not just tests or typecheck. Run before committing nontrivial changes; bootstraps this repo's project verify skill if none exists yet. Don't invoke it on a diff that only touches tests, docs, or other code with no runtime surface to drive (a change to product source always has one) — there's nothing to observe."
+      }
+    ]
+  },
+  {
+    "type": "rate_limits",
+    "windows": [
+      {
+        "label": "5h",
+        "used_percent": 0,
+        "reset_ms": 1796350799717
+      },
+      {
+        "label": "weekly",
+        "used_percent": 55,
+        "reset_ms": 1796673599717
+      }
+    ]
+  },
+  {
+    "type": "turn_started",
+    "native_turn_id": "00000000-0000-4000-8000-000000000004"
+  },
+  {
+    "type": "model_changed",
+    "model": "claude-haiku-5-5"
+  },
+  {
+    "type": "rate_limits",
+    "windows": [
+      {
+        "label": "5h",
+        "used_percent": 0,
+        "reset_ms": 1796350800000
+      },
+      {
+        "label": "weekly",
+        "used_percent": 54,
+        "reset_ms": 1796673600000
+      }
+    ]
+  },
+  {
+    "type": "item_started",
+    "key": "toolu_01C9UbULrWs3UhDiXQiKdgTm",
+    "kind": "command",
+    "meta": {
+      "tool_name": "Bash"
+    }
+  },
+  {
+    "type": "item_updated",
+    "key": "toolu_01C9UbULrWs3UhDiXQiKdgTm",
+    "meta": {
+      "title": "Create made-by-claude.txt and confirm it exists",
+      "tool_name": "Bash",
+      "input": {
+        "command": "touch made-by-claude.txt && ls -l made-by-claude.txt",
+        "description": "Create made-by-claude.txt and confirm it exists"
+      }
+    }
+  },
+  {
+    "type": "request_opened",
+    "key": "1ddd50a1-52e9-41bb-a00b-6835404a3834",
+    "kind": "command",
+    "title": "Bash",
+    "detail": "Create made-by-claude.txt and confirm it exists",
+    "options": [
+      {
+        "decision": "accept",
+        "label": "Allow once"
+      },
+      {
+        "decision": "acceptForSession",
+        "label": "Allow for this session"
+      },
+      {
+        "decision": "acceptAlways",
+        "label": "Always allow Bash(touch made-by-claude.txt && ls -l made-by-claude.txt)"
+      },
+      {
+        "decision": "decline",
+        "label": "Deny"
+      }
+    ],
+    "item": "toolu_01C9UbULrWs3UhDiXQiKdgTm",
+    "raw": {
+      "blocked_path": "/work/project/made-by-claude.txt",
+      "description": "Create made-by-claude.txt and confirm it exists",
+      "display_name": "Bash",
+      "input": {
+        "command": "touch made-by-claude.txt && ls -l made-by-claude.txt",
+        "description": "Create made-by-claude.txt and confirm it exists"
+      },
+      "permission_suggestions": [
+        {
+          "behavior": "allow",
+          "destination": "localSettings",
+          "rules": [
+            {
+              "ruleContent": "touch made-by-claude.txt && ls -l made-by-claude.txt",
+              "toolName": "Bash"
+            }
+          ],
+          "type": "addRules"
+        },
+        {
+          "destination": "session",
+          "directories": [
+            "/work/project"
+          ],
+          "type": "addDirectories"
+        },
+        {
+          "destination": "session",
+          "mode": "acceptEdits",
+          "type": "setMode"
+        }
+      ],
+      "subtype": "can_use_tool",
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01C9UbULrWs3UhDiXQiKdgTm"
+    }
+  },
+  {
+    "type": "item_completed",
+    "key": "toolu_01C9UbULrWs3UhDiXQiKdgTm",
+    "status": "declined",
+    "final_text": "Not now.",
+    "raw": "Error: Not now."
+  },
+  {
+    "type": "item_started",
+    "key": "msg_011ChfVTrYEMVXzh1McUWasW#0",
+    "kind": "reasoning",
+    "meta": {}
+  },
+  {
+    "type": "item_completed",
+    "key": "msg_011ChfVTrYEMVXzh1McUWasW#0",
+    "status": "completed",
+    "final_text": "",
+    "raw": {
+      "message": {
+        "container": null,
+        "content": [
+          {
+            "signature": "CAQS4AUKEAgUGAI4AUIIdGhpbmtpbmcSDHSowxxExSfxyKd4DxoMmv7KFnJkZRV/xOkbIjBFqn/KGUzoupekUga0kdwrJ2nH1OGWZX9If8UfKHcPX5RB+GBlEMLAtKWCFMVCirsq/QSxUJvE8EYLZyQzhRySGuQxmHFSU2dsXdOTsg8kRmVSvq9QTvUOMJ8nRPhMLmOA3An8f6ejlQauVEhkl0Yjd13mHQvKmL4d8FHPUbqilg2x28+5u+Tzy3SUgSFr28c5HZvVKG0hOxIpB19oEohkzpnxxyN320r6bbOBtgxGUP7MD59KmvuF2/UEba6UXawB2lUYn1QkllbSYclDPb/yukT8G/Zualslc1d8FVnHMxf9Gd4QDrqoJrxQwjqpZyZDyf18jAdaUFrrorr3brFuBIiOJhw9M476r33ANKUyUO8Yy+fRZAtOkcnhVTOQnsrEPRkWsu10EDmvJycNHuGgCbDJox1WRYUy6QFOjIf70kPAXTSumNEQUMANpqaul8Ah5dTDoLW+sMYKHR7vRwCbnS7M6lqo7llKqLdd+gkzv0H2bn0QeZhbSiAcjxqaoIjxgocqqvrzwTQy7kWnBjxlQwRLmz8W/J7ypAjppTxus8kSTbsRcnV6Lhwb797YZj9a/rzBmaAXVr15FfIV5NbLx/9Qx1FNVXqsYy+XIMhzlSUBzjUNxbAhQ1qu+7XvJMirQ+t6WROpikTvRnyivX/h/utxlK7bEkBI/FYTrtrw+/k/3Q9EmlJV7c8FjNLaoAJqEWOroOMxYYr9JRVhzaeJ22wQ/QOeuZh0jxSNOrgKt89DzUnJj7lUqv6jiR79nhKzQLX67P2FhZdQefgwUmswkZ+YtB5J6+fVjOn8WvtAg5ohRFDVguihX9V+d/E87B69eaaz50eSXi/qo9KkaV5mLmgB0wnwxd/ryYWh7jkfKNoK/inb+Xb61mgGw5aV7+xcWY+rWlMcGoXGGBfb7noFGAE=",
+            "thinking": "",
+            "type": "thinking"
+          }
+        ],
+        "context_management": null,
+        "diagnostics": null,
+        "id": "msg_011ChfVTrYEMVXzh1McUWasW",
+        "input_transformations": [],
+        "model": "claude-haiku-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 148,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 148,
+          "cache_read_input_tokens": 24544,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 4,
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      },
+      "parent_tool_use_id": null,
+      "request_id": "req_011ChfVTrKLhn5nVFoadtfiW",
+      "session_id": "01a23dc7-6963-7006-8abd-70347b68155b",
+      "thinking_display": "updates",
+      "thinking_duration_ms": 302,
+      "timestamp": "2026-12-03T21:20:11.620Z",
+      "type": "assistant",
+      "uuid": "e96ed5c5-c69f-4e38-bc8e-9de266d27524"
+    }
+  },
+  {
+    "type": "item_started",
+    "key": "msg_011ChfVTrYEMVXzh1McUWasW#1",
+    "kind": "assistant_message",
+    "meta": {}
+  },
+  {
+    "type": "text_delta",
+    "key": "msg_011ChfVTrYEMVXzh1McUWasW#1",
+    "text": "It"
+  },
+  {
+    "type": "text_delta",
+    "key": "msg_011ChfVTrYEMVXzh1McUWasW#1",
+    "text": " didn't work"
+  },
+  {
+    "type": "text_delta",
+    "key": "msg_011ChfVTrYEMVXzh1McUWasW#1",
+    "text": ": the `touch` command"
+  },
+  {
+    "type": "text_delta",
+    "key": "msg_011ChfVTrYEMVXzh1McUWasW#1",
+    "text": " was declined "
+  },
+  {
+    "type": "text_delta",
+    "key": "msg_011ChfVTrYEMVXzh1McUWasW#1",
+    "text": "(\"Not now.\""
+  },
+  {
+    "type": "text_delta",
+    "key": "msg_011ChfVTrYEMVXzh1McUWasW#1",
+    "text": "), so `"
+  },
+  {
+    "type": "text_delta",
+    "key": "msg_011ChfVTrYEMVXzh1McUWasW#1",
+    "text": "made-by-claude.tx"
+  },
+  {
+    "type": "text_delta",
+    "key": "msg_011ChfVTrYEMVXzh1McUWasW#1",
+    "text": "t` was not created."
+  },
+  {
+    "type": "item_completed",
+    "key": "msg_011ChfVTrYEMVXzh1McUWasW#1",
+    "status": "completed",
+    "final_text": "It didn't work: the `touch` command was declined (\"Not now.\"), so `made-by-claude.txt` was not created.",
+    "raw": {
+      "message": {
+        "container": null,
+        "content": [
+          {
+            "text": "It didn't work: the `touch` command was declined (\"Not now.\"), so `made-by-claude.txt` was not created.",
+            "type": "text"
+          }
+        ],
+        "context_management": null,
+        "diagnostics": null,
+        "id": "msg_011ChfVTrYEMVXzh1McUWasW",
+        "input_transformations": [],
+        "model": "claude-haiku-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 148,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 148,
+          "cache_read_input_tokens": 24544,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 4,
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      },
+      "parent_tool_use_id": null,
+      "request_id": "req_011ChfVTrKLhn5nVFoadtfiW",
+      "session_id": "01a23dc7-6963-7006-8abd-70347b68155b",
+      "timestamp": "2026-12-03T21:20:11.768Z",
+      "type": "assistant",
+      "uuid": "fc0164de-cd08-4553-b4b8-23c4d752ebdb"
+    }
+  },
+  {
+    "type": "usage",
+    "usage": {
+      "input": 49240,
+      "output": 203,
+      "cached_input": 37931,
+      "reasoning": 54,
+      "context_window": 1000000,
+      "context_used": 24788
+    }
+  },
+  {
+    "type": "turn_identified",
+    "native_turn_id": "fc0164de-cd08-4553-b4b8-23c4d752ebdb"
+  },
+  {
+    "type": "turn_completed",
+    "outcome": {
+      "type": "completed"
+    }
+  },
+  {
+    "type": "rate_limits",
+    "windows": [
+      {
+        "label": "5h",
+        "used_percent": 0,
+        "reset_ms": 1796350799906
+      },
+      {
+        "label": "weekly",
+        "used_percent": 55,
+        "reset_ms": 1796673599906
+      }
+    ]
+  },
+  {
+    "type": "exited",
+    "code": 0
+  }
+]

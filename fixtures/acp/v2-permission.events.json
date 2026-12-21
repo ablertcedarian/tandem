@@ -1,0 +1,117 @@
+[
+  {
+    "type": "session_started",
+    "native_session_id": "31f4eded-9e45-4bf8-ad76-d64c5d89eaba",
+    "caps": {
+      "fork": false,
+      "rollback": false,
+      "steer": true,
+      "plan_mode": false,
+      "images": false,
+      "mcp_http": false,
+      "native_cross_account_resume": false,
+      "set_model_mid_session": true,
+      "effort": false,
+      "stop_task": false,
+      "rollback_by_fork": false,
+      "modes": [
+        "approval-required",
+        "auto-accept-edits",
+        "auto",
+        "full-access"
+      ]
+    }
+  },
+  {
+    "type": "turn_started"
+  },
+  {
+    "type": "request_opened",
+    "key": "rpc:0",
+    "kind": "file-read",
+    "title": "Read project files",
+    "options": [
+      {
+        "decision": "accept",
+        "label": "Allow"
+      },
+      {
+        "decision": "decline",
+        "label": "Reject"
+      }
+    ],
+    "raw": {
+      "options": [
+        {
+          "kind": "allow_once",
+          "name": "Allow",
+          "optionId": "allow"
+        },
+        {
+          "kind": "reject_once",
+          "name": "Reject",
+          "optionId": "reject"
+        }
+      ],
+      "sessionId": "31f4eded-9e45-4bf8-ad76-d64c5d89eaba",
+      "subject": {
+        "toolCall": {
+          "kind": "read",
+          "status": "pending",
+          "title": "Read project files",
+          "toolCallId": "b8ebb3f8-9dc9-4d1e-bcc7-cf6854c2f898"
+        },
+        "type": "tool_call"
+      },
+      "title": "Read project files?"
+    }
+  },
+  {
+    "type": "item_started",
+    "key": "b8ebb3f8-9dc9-4d1e-bcc7-cf6854c2f898",
+    "kind": "tool_call",
+    "meta": {},
+    "raw": {
+      "sessionUpdate": "tool_call_update",
+      "status": "completed",
+      "toolCallId": "b8ebb3f8-9dc9-4d1e-bcc7-cf6854c2f898"
+    }
+  },
+  {
+    "type": "item_completed",
+    "key": "b8ebb3f8-9dc9-4d1e-bcc7-cf6854c2f898",
+    "status": "completed",
+    "raw": {
+      "sessionUpdate": "tool_call_update",
+      "status": "completed",
+      "toolCallId": "b8ebb3f8-9dc9-4d1e-bcc7-cf6854c2f898"
+    }
+  },
+  {
+    "type": "item_started",
+    "key": "msg-4f19948d-394a-4202-b6a9-27a0fd6876b2",
+    "kind": "assistant_message",
+    "meta": {}
+  },
+  {
+    "type": "text_delta",
+    "key": "msg-4f19948d-394a-4202-b6a9-27a0fd6876b2",
+    "text": "Hello from the v2 implementation."
+  },
+  {
+    "type": "item_completed",
+    "key": "msg-4f19948d-394a-4202-b6a9-27a0fd6876b2",
+    "status": "completed",
+    "final_text": "Hello from the v2 implementation."
+  },
+  {
+    "type": "turn_completed",
+    "outcome": {
+      "type": "completed"
+    }
+  },
+  {
+    "type": "exited",
+    "code": 0
+  }
+]

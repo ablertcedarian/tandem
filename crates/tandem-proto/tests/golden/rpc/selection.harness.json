@@ -1,0 +1,13 @@
+{
+  "type": "call",
+  "id": 31,
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "rpc": {
+    "type": "selection.harness",
+    "thread_id": "01KBGR4F01E40R2081040G2081",
+    "harness": {
+      "kind": "acp",
+      "agent": "gemini"
+    }
+  }
+}

@@ -1,0 +1,469 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		19421504DAEC700ACC09BBB5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2E5A5DE459C91DEE33FB3BC2 /* Assets.xcassets */; };
+		1DF063BFF2994F3F83573200 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B208721345ED2596627FCDD0 /* WebKit.framework */; };
+		34FB036A8F0702190C637F5D /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C2CA978FEC92FC53ED8301AD /* Security.framework */; };
+		475D9AEF581EF7D2D460F299 /* assets in Resources */ = {isa = PBXBuildFile; fileRef = 9945949A6E7F4EDA991CA5D3 /* assets */; };
+		4D52EA6BA9A1D71627C9993A /* main.mm in Sources */ = {isa = PBXBuildFile; fileRef = 80B76C06F2BD5C1BA45A8939 /* main.mm */; };
+		595922C7EFBD7ABBA03857F8 /* libapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = D716DD5DD69FD905AED611C1 /* libapp.a */; };
+		5B473108B00E22DA7876EF51 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 96E0CF8CC3043F41CD3D3F01 /* Metal.framework */; };
+		609634A0C55929968B5604BD /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 012AF99454D2B855C5A4C113 /* LaunchScreen.storyboard */; };
+		82554777A32D999257AA1F54 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 84FD2002C2D4AC7970DA86EA /* UIKit.framework */; };
+		B6C9699FB268B9BCB3E6D25C /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 90791A70C326A471092B7724 /* QuartzCore.framework */; };
+		B71ACA21EBC42FFEEB5EFF10 /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1329440896EA173CC5CDCA16 /* MetalKit.framework */; };
+		C91C2DE93891E4882AB03369 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 28FB05569C3DBD27C491F99C /* CoreGraphics.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		00C078139FEF0A261CC5CE8D /* tandem-mobile_iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "tandem-mobile_iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		012AF99454D2B855C5A4C113 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		0DBFF5614DD51923FC497F7F /* state.rs */ = {isa = PBXFileReference; path = state.rs; sourceTree = "<group>"; };
+		1329440896EA173CC5CDCA16 /* MetalKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MetalKit.framework; path = System/Library/Frameworks/MetalKit.framework; sourceTree = SDKROOT; };
+		1829928AA55FF612BD350EAF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		28FB05569C3DBD27C491F99C /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
+		2E5A5DE459C91DEE33FB3BC2 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		3954C0B61DE8DB2334AA9F04 /* lib.rs */ = {isa = PBXFileReference; path = lib.rs; sourceTree = "<group>"; };
+		4A3AD9BD8DF67BBBE7204DB4 /* main.rs */ = {isa = PBXFileReference; path = main.rs; sourceTree = "<group>"; };
+		80B76C06F2BD5C1BA45A8939 /* main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = main.mm; sourceTree = "<group>"; };
+		84FD2002C2D4AC7970DA86EA /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
+		90791A70C326A471092B7724 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
+		935D0846EF3EAF2BF7940434 /* commands.rs */ = {isa = PBXFileReference; path = commands.rs; sourceTree = "<group>"; };
+		96E0CF8CC3043F41CD3D3F01 /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
+		9945949A6E7F4EDA991CA5D3 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = assets; sourceTree = SOURCE_ROOT; };
+		A2FB95B3AE1D84C75B0D7133 /* bindings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bindings.h; sourceTree = "<group>"; };
+		B208721345ED2596627FCDD0 /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
+		B2B4127FCC00340858FE63CA /* tandem-mobile_iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "tandem-mobile_iOS.entitlements"; sourceTree = "<group>"; };
+		C2CA978FEC92FC53ED8301AD /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
+		D716DD5DD69FD905AED611C1 /* libapp.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libapp.a; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		C47EE3C324DFB6D61F04CC32 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				595922C7EFBD7ABBA03857F8 /* libapp.a in Frameworks */,
+				C91C2DE93891E4882AB03369 /* CoreGraphics.framework in Frameworks */,
+				5B473108B00E22DA7876EF51 /* Metal.framework in Frameworks */,
+				B71ACA21EBC42FFEEB5EFF10 /* MetalKit.framework in Frameworks */,
+				B6C9699FB268B9BCB3E6D25C /* QuartzCore.framework in Frameworks */,
+				34FB036A8F0702190C637F5D /* Security.framework in Frameworks */,
+				82554777A32D999257AA1F54 /* UIKit.framework in Frameworks */,
+				1DF063BFF2994F3F83573200 /* WebKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		136EE50EE53D606DAFA7F6F5 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				00C078139FEF0A261CC5CE8D /* tandem-mobile_iOS.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		1A183C4388AFD08C71E9FCDA /* src */ = {
+			isa = PBXGroup;
+			children = (
+				935D0846EF3EAF2BF7940434 /* commands.rs */,
+				3954C0B61DE8DB2334AA9F04 /* lib.rs */,
+				4A3AD9BD8DF67BBBE7204DB4 /* main.rs */,
+				0DBFF5614DD51923FC497F7F /* state.rs */,
+			);
+			name = src;
+			path = ../../src;
+			sourceTree = "<group>";
+		};
+		4EAC6B575624C806C7806700 /* tandem-mobile_iOS */ = {
+			isa = PBXGroup;
+			children = (
+				1829928AA55FF612BD350EAF /* Info.plist */,
+				B2B4127FCC00340858FE63CA /* tandem-mobile_iOS.entitlements */,
+			);
+			path = "tandem-mobile_iOS";
+			sourceTree = "<group>";
+		};
+		6EE103072699BD12A4B8872C /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				BE582745DE44A050CD93CA88 /* tandem-mobile */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		9CB092530AE1326E97B2D928 = {
+			isa = PBXGroup;
+			children = (
+				9945949A6E7F4EDA991CA5D3 /* assets */,
+				2E5A5DE459C91DEE33FB3BC2 /* Assets.xcassets */,
+				012AF99454D2B855C5A4C113 /* LaunchScreen.storyboard */,
+				A0C9B2669E7A3F9ADC647DDD /* Externals */,
+				6EE103072699BD12A4B8872C /* Sources */,
+				1A183C4388AFD08C71E9FCDA /* src */,
+				4EAC6B575624C806C7806700 /* tandem-mobile_iOS */,
+				A5674DCB638D5673D90E2F3B /* Frameworks */,
+				136EE50EE53D606DAFA7F6F5 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A0C9B2669E7A3F9ADC647DDD /* Externals */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Externals;
+			sourceTree = "<group>";
+		};
+		A5674DCB638D5673D90E2F3B /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				28FB05569C3DBD27C491F99C /* CoreGraphics.framework */,
+				D716DD5DD69FD905AED611C1 /* libapp.a */,
+				96E0CF8CC3043F41CD3D3F01 /* Metal.framework */,
+				1329440896EA173CC5CDCA16 /* MetalKit.framework */,
+				90791A70C326A471092B7724 /* QuartzCore.framework */,
+				C2CA978FEC92FC53ED8301AD /* Security.framework */,
+				84FD2002C2D4AC7970DA86EA /* UIKit.framework */,
+				B208721345ED2596627FCDD0 /* WebKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		BE582745DE44A050CD93CA88 /* tandem-mobile */ = {
+			isa = PBXGroup;
+			children = (
+				80B76C06F2BD5C1BA45A8939 /* main.mm */,
+				C332AE34F4E93029E4D50743 /* bindings */,
+			);
+			path = "tandem-mobile";
+			sourceTree = "<group>";
+		};
+		C332AE34F4E93029E4D50743 /* bindings */ = {
+			isa = PBXGroup;
+			children = (
+				A2FB95B3AE1D84C75B0D7133 /* bindings.h */,
+			);
+			path = bindings;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		FF0F2E6E4C7CA60C5B8E9605 /* tandem-mobile_iOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2E2A54923E39A361186A6209 /* Build configuration list for PBXNativeTarget "tandem-mobile_iOS" */;
+			buildPhases = (
+				F1587AD02D92EAC4FD536733 /* Build Rust Code */,
+				49AC130C79CF2216CE4D164A /* Sources */,
+				8951302C05D4C74BD84265C7 /* Resources */,
+				C47EE3C324DFB6D61F04CC32 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "tandem-mobile_iOS";
+			packageProductDependencies = (
+			);
+			productName = "tandem-mobile_iOS";
+			productReference = 00C078139FEF0A261CC5CE8D /* tandem-mobile_iOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		469675FD35505DAB34789CAC /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					FF0F2E6E4C7CA60C5B8E9605 = {
+						DevelopmentTeam = 0;
+					};
+				};
+			};
+			buildConfigurationList = 384BB5F0D8E41AC600DF47C5 /* Build configuration list for PBXProject "tandem-mobile" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 9CB092530AE1326E97B2D928;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 136EE50EE53D606DAFA7F6F5 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				FF0F2E6E4C7CA60C5B8E9605 /* tandem-mobile_iOS */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		8951302C05D4C74BD84265C7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				19421504DAEC700ACC09BBB5 /* Assets.xcassets in Resources */,
+				609634A0C55929968B5604BD /* LaunchScreen.storyboard in Resources */,
+				475D9AEF581EF7D2D460F299 /* assets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		F1587AD02D92EAC4FD536733 /* Build Rust Code */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Build Rust Code";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(SRCROOT)/Externals/x86_64/${CONFIGURATION}/libapp.a",
+				"$(SRCROOT)/Externals/arm64/${CONFIGURATION}/libapp.a",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "pnpm tauri ios xcode-script -v --platform \"${PLATFORM_DISPLAY_NAME:?}\" --sdk-root \"${SDKROOT:?}\" --framework-search-paths \"${FRAMEWORK_SEARCH_PATHS:?}\" --header-search-paths \"${HEADER_SEARCH_PATHS:?}\" --gcc-preprocessor-definitions \"${GCC_PREPROCESSOR_DEFINITIONS:-}\" --configuration \"${CONFIGURATION:?}\" ${FORCE_COLOR} ${ARCHS:?}\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		49AC130C79CF2216CE4D164A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4D52EA6BA9A1D71627C9993A /* main.mm in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		472B0B9F5D749925A098C834 /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ARCHS = (
+					arm64,
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "tandem-mobile_iOS/tandem-mobile_iOS.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_BITCODE = NO;
+				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\".\"",
+				);
+				INFOPLIST_FILE = "tandem-mobile_iOS/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.tandem.mobile;
+				PRODUCT_NAME = "tandem";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALID_ARCHS = arm64;
+			};
+			name = debug;
+		};
+		49DE27CEAEECB862E3506F36 /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = release;
+		};
+		C0D0CF4DFAD8D1E603D0C46A /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ARCHS = (
+					arm64,
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "tandem-mobile_iOS/tandem-mobile_iOS.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_BITCODE = NO;
+				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\".\"",
+				);
+				INFOPLIST_FILE = "tandem-mobile_iOS/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.tandem.mobile;
+				PRODUCT_NAME = "tandem";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALID_ARCHS = arm64;
+			};
+			name = release;
+		};
+		C966812A1279F569D9D218E3 /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2E2A54923E39A361186A6209 /* Build configuration list for PBXNativeTarget "tandem-mobile_iOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				472B0B9F5D749925A098C834 /* debug */,
+				C0D0CF4DFAD8D1E603D0C46A /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
+		384BB5F0D8E41AC600DF47C5 /* Build configuration list for PBXProject "tandem-mobile" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C966812A1279F569D9D218E3 /* debug */,
+				49DE27CEAEECB862E3506F36 /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 469675FD35505DAB34789CAC /* Project object */;
+}

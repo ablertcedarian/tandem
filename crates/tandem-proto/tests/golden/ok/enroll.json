@@ -1,0 +1,8 @@
+{
+  "type": "ok",
+  "id": 38,
+  "result": {
+    "type": "enroll",
+    "state": "awaiting_confirmation"
+  }
+}

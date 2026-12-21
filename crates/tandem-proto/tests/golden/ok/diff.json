@@ -1,0 +1,46 @@
+{
+  "type": "ok",
+  "id": 24,
+  "result": {
+    "type": "diff",
+    "diff": {
+      "target": {
+        "type": "branch",
+        "base": "main"
+      },
+      "files": [
+        {
+          "path": "src/login.rs",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 1,
+          "binary": false,
+          "hunks": [
+            {
+              "old_start": 10,
+              "old_lines": 3,
+              "new_start": 10,
+              "new_lines": 3,
+              "header": "fn redirect()",
+              "lines": [
+                {
+                  "kind": "context",
+                  "text": "let url = base();"
+                },
+                {
+                  "kind": "remove",
+                  "text": "url.push('/')"
+                },
+                {
+                  "kind": "add",
+                  "text": "url.trim_end('/')"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "truncated": false
+    }
+  }
+}

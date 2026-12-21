@@ -1,0 +1,515 @@
+[
+  {
+    "type": "session_started",
+    "native_session_id": "01a23dc7-78de-76d0-ac91-f8130faa4acb",
+    "model": "haiku",
+    "caps": {
+      "fork": false,
+      "rollback": true,
+      "steer": true,
+      "plan_mode": true,
+      "images": true,
+      "mcp_http": true,
+      "native_cross_account_resume": false,
+      "set_model_mid_session": true,
+      "effort": true,
+      "stop_task": true,
+      "rollback_by_fork": true,
+      "modes": [
+        "approval-required",
+        "auto-accept-edits",
+        "auto",
+        "full-access"
+      ]
+    },
+    "models": [
+      {
+        "id": "default",
+        "label": "Default (recommended)",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "images": true
+      },
+      {
+        "id": "opus",
+        "label": "Opus 5.5",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "images": true
+      },
+      {
+        "id": "fable",
+        "label": "Fable 5.2",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "images": true
+      },
+      {
+        "id": "sonnet",
+        "label": "Sonnet 5.5",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "images": true
+      },
+      {
+        "id": "haiku",
+        "label": "Haiku 5.5",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "images": true
+      },
+      {
+        "id": "claude-fable-5-1",
+        "label": "Fable 5.1",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "images": true
+      },
+      {
+        "id": "claude-haiku-4-5-20251001",
+        "label": "Haiku 4.5",
+        "images": true
+      },
+      {
+        "id": "claude-sonnet-5",
+        "label": "Sonnet 5",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "images": true
+      },
+      {
+        "id": "claude-opus-5",
+        "label": "Opus 5",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "images": true
+      },
+      {
+        "id": "claude-fable-5",
+        "label": "Fable 5",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "images": true
+      },
+      {
+        "id": "claude-opus-4-8",
+        "label": "Opus 4.8",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "images": true
+      },
+      {
+        "id": "claude-opus-4-7",
+        "label": "Opus 4.7",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "images": true
+      },
+      {
+        "id": "claude-opus-4-6",
+        "label": "Opus 4.6",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "max"
+        ],
+        "images": true
+      },
+      {
+        "id": "claude-sonnet-4-6",
+        "label": "Sonnet 4.6",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "max"
+        ],
+        "images": true
+      }
+    ],
+    "commands": [
+      {
+        "name": "deep-research",
+        "description": "Deep research harness — fan-out web searches, fetch sources, adversarially verify claims, synthesize a cited report. (dynamic workflow)"
+      },
+      {
+        "name": "design",
+        "description": "Grant or revoke Claude agent access to your Design projects",
+        "argument_hint": "consent | revoke"
+      },
+      {
+        "name": "design-sync",
+        "description": "Sync a React design system to Claude Design. Bundles the real component code (from Storybook or a bare package) and uploads it. Use when the user runs /design-sync or says \"sync my design system to Claude Design.\"",
+        "argument_hint": "[<project hint, e.g. \"Acme DS\">]"
+      },
+      {
+        "name": "dataviz",
+        "description": "Use this skill whenever you are about to create ANY chart, graph, plot, dashboard, or data visualization, in ANY output medium — an HTML or React artifact, inline SVG, plotting code in any library (matplotlib, plotly, d3, Recharts, …), an image/PNG you will render and upload, or a chart shared into Slack. Read it BEFORE writing the first line of chart code, choosing chart colors, building a stat tile / meter / KPI row, or laying out a dashboard. When the destination is a first-party document connector (host-designated, never self-described) that renders live charts, hand it the rows (inline, or as an uploaded data file the chart cites) rather than a rendered PNG/SVG — a picture of a chart loses hover, data inspection and per-value comments. Produces visualizations that read as one system — elegant, accessible, consistent in light and dark — using a brand-neutral placeholder palette you swap for your own. Teaches a design-system-agnostic method: a form heuristic, a color formula with a runnable validator, mark specs, and interaction rules. A validated default palette is documented in `references/palette.md` — swap that file's values for your brand's. Triggers on: \"chart\", \"graph\", \"plot\", \"data viz\", \"visualization\", \"dashboard\", \"analytics\", \"visualize data\", \"categorical colors\", \"sequential / diverging palette\", \"stat tile\", \"sparkline\", \"heatmap\", \"legend\", \"axis\", \"tooltip\", \"chart colors\", \"color by series\"."
+      },
+      {
+        "name": "update-config",
+        "description": "Use this skill to configure the Claude Code harness via settings.json. Automated behaviors (\"from now on when X\", \"each time X\", \"whenever X\", \"before/after X\") require hooks configured in settings.json - the harness executes these, not Claude, so memory/preferences cannot fulfill them. Also use for: permissions (\"allow X\", \"add permission\", \"move permission to\"), env vars (\"set X=Y\"), hook troubleshooting, or any changes to settings.json/settings.local.json files. Examples: \"allow npm commands\", \"add bq permission to global settings\", \"move permission to user settings\", \"set DEBUG=true\", \"when claude stops show X\". For simple settings like theme/model, suggest the /config command."
+      },
+      {
+        "name": "verify",
+        "description": "Verify that a code change actually does what it's supposed to by exercising it end-to-end and observing behavior — drive the affected flow, not just tests or typecheck. Run before committing nontrivial changes; bootstraps this repo's project verify skill if none exists yet. Don't invoke it on a diff that only touches tests, docs, or other code with no runtime surface to drive (a change to product source always has one) — there's nothing to observe."
+      }
+    ]
+  },
+  {
+    "type": "rate_limits",
+    "windows": [
+      {
+        "label": "5h",
+        "used_percent": 0,
+        "reset_ms": 1796350799717
+      },
+      {
+        "label": "weekly",
+        "used_percent": 55,
+        "reset_ms": 1796673599717
+      }
+    ]
+  },
+  {
+    "type": "turn_started",
+    "native_turn_id": "00000000-0000-4000-8000-000000000004"
+  },
+  {
+    "type": "model_changed",
+    "model": "claude-haiku-5-5"
+  },
+  {
+    "type": "rate_limits",
+    "windows": [
+      {
+        "label": "5h",
+        "used_percent": 0,
+        "reset_ms": 1796350800000
+      },
+      {
+        "label": "weekly",
+        "used_percent": 54,
+        "reset_ms": 1796673600000
+      }
+    ]
+  },
+  {
+    "type": "item_started",
+    "key": "toolu_0163tnXMuGqxwa5o6cRrSnUL",
+    "kind": "command",
+    "meta": {
+      "tool_name": "Bash"
+    }
+  },
+  {
+    "type": "item_updated",
+    "key": "toolu_0163tnXMuGqxwa5o6cRrSnUL",
+    "meta": {
+      "title": "Print numbers 1 through 400, one per line",
+      "tool_name": "Bash",
+      "input": {
+        "command": "seq 1 400",
+        "description": "Print numbers 1 through 400, one per line"
+      }
+    }
+  },
+  {
+    "type": "item_completed",
+    "key": "toolu_0163tnXMuGqxwa5o6cRrSnUL",
+    "status": "completed",
+    "final_text": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n101\n102\n103\n104\n105\n106\n107\n108\n109\n110\n111\n112\n113\n114\n115\n116\n117\n118\n119\n120\n121\n122\n123\n124\n125\n126\n127\n128\n129\n130\n131\n132\n133\n134\n135\n136\n137\n138\n139\n140\n141\n142\n143\n144\n145\n146\n147\n148\n149\n150\n151\n152\n153\n154\n155\n156\n157\n158\n159\n160\n161\n162\n163\n164\n165\n166\n167\n168\n169\n170\n171\n172\n173\n174\n175\n176\n177\n178\n179\n180\n181\n182\n183\n184\n185\n186\n187\n188\n189\n190\n191\n192\n193\n194\n195\n196\n197\n198\n199\n200\n201\n202\n203\n204\n205\n206\n207\n208\n209\n210\n211\n212\n213\n214\n215\n216\n217\n218\n219\n220\n221\n222\n223\n224\n225\n226\n227\n228\n229\n230\n231\n232\n233\n234\n235\n236\n237\n238\n239\n240\n241\n242\n243\n244\n245\n246\n247\n248\n249\n250\n251\n252\n253\n254\n255\n256\n257\n258\n259\n260\n261\n262\n263\n264\n265\n266\n267\n268\n269\n270\n271\n272\n273\n274\n275\n276\n277\n278\n279\n280\n281\n282\n283\n284\n285\n286\n287\n288\n289\n290\n291\n292\n293\n294\n295\n296\n297\n298\n299\n300\n301\n302\n303\n304\n305\n306\n307\n308\n309\n310\n311\n312\n313\n314\n315\n316\n317\n318\n319\n320\n321\n322\n323\n324\n325\n326\n327\n328\n329\n330\n331\n332\n333\n334\n335\n336\n337\n338\n339\n340\n341\n342\n343\n344\n345\n346\n347\n348\n349\n350\n351\n352\n353\n354\n355\n356\n357\n358\n359\n360\n361\n362\n363\n364\n365\n366\n367\n368\n369\n370\n371\n372\n373\n374\n375\n376\n377\n378\n379\n380\n381\n382\n383\n384\n385\n386\n387\n388\n389\n390\n391\n392\n393\n394\n395\n396\n397\n398\n399\n400",
+    "raw": {
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false,
+      "stderr": "",
+      "stdout": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n101\n102\n103\n104\n105\n106\n107\n108\n109\n110\n111\n112\n113\n114\n115\n116\n117\n118\n119\n120\n121\n122\n123\n124\n125\n126\n127\n128\n129\n130\n131\n132\n133\n134\n135\n136\n137\n138\n139\n140\n141\n142\n143\n144\n145\n146\n147\n148\n149\n150\n151\n152\n153\n154\n155\n156\n157\n158\n159\n160\n161\n162\n163\n164\n165\n166\n167\n168\n169\n170\n171\n172\n173\n174\n175\n176\n177\n178\n179\n180\n181\n182\n183\n184\n185\n186\n187\n188\n189\n190\n191\n192\n193\n194\n195\n196\n197\n198\n199\n200\n201\n202\n203\n204\n205\n206\n207\n208\n209\n210\n211\n212\n213\n214\n215\n216\n217\n218\n219\n220\n221\n222\n223\n224\n225\n226\n227\n228\n229\n230\n231\n232\n233\n234\n235\n236\n237\n238\n239\n240\n241\n242\n243\n244\n245\n246\n247\n248\n249\n250\n251\n252\n253\n254\n255\n256\n257\n258\n259\n260\n261\n262\n263\n264\n265\n266\n267\n268\n269\n270\n271\n272\n273\n274\n275\n276\n277\n278\n279\n280\n281\n282\n283\n284\n285\n286\n287\n288\n289\n290\n291\n292\n293\n294\n295\n296\n297\n298\n299\n300\n301\n302\n303\n304\n305\n306\n307\n308\n309\n310\n311\n312\n313\n314\n315\n316\n317\n318\n319\n320\n321\n322\n323\n324\n325\n326\n327\n328\n329\n330\n331\n332\n333\n334\n335\n336\n337\n338\n339\n340\n341\n342\n343\n344\n345\n346\n347\n348\n349\n350\n351\n352\n353\n354\n355\n356\n357\n358\n359\n360\n361\n362\n363\n364\n365\n366\n367\n368\n369\n370\n371\n372\n373\n374\n375\n376\n377\n378\n379\n380\n381\n382\n383\n384\n385\n386\n387\n388\n389\n390\n391\n392\n393\n394\n395\n396\n397\n398\n399\n400"
+    }
+  },
+  {
+    "type": "item_started",
+    "key": "msg_011ChfVUAE6xdL9JABZcFMSy#0",
+    "kind": "assistant_message",
+    "meta": {}
+  },
+  {
+    "type": "text_delta",
+    "key": "msg_011ChfVUAE6xdL9JABZcFMSy#0",
+    "text": "1"
+  },
+  {
+    "type": "text_delta",
+    "key": "msg_011ChfVUAE6xdL9JABZcFMSy#0",
+    "text": "\n2\n3\n4\n5"
+  },
+  {
+    "type": "text_delta",
+    "key": "msg_011ChfVUAE6xdL9JABZcFMSy#0",
+    "text": "\n6\n7\n8\n9"
+  },
+  {
+    "type": "text_delta",
+    "key": "msg_011ChfVUAE6xdL9JABZcFMSy#0",
+    "text": "\n10\n11\n12\n13"
+  },
+  {
+    "type": "text_delta",
+    "key": "msg_011ChfVUAE6xdL9JABZcFMSy#0",
+    "text": "\n14\n15\n16\n17"
+  },
+  {
+    "type": "text_delta",
+    "key": "msg_011ChfVUAE6xdL9JABZcFMSy#0",
+    "text": "\n18\n19\n20\n21"
+  },
+  {
+    "type": "text_delta",
+    "key": "msg_011ChfVUAE6xdL9JABZcFMSy#0",
+    "text": "\n22\n23\n24\n25"
+  },
+  {
+    "type": "item_completed",
+    "key": "msg_011ChfVUAE6xdL9JABZcFMSy#0",
+    "status": "interrupted",
+    "final_text": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25",
+    "raw": {
+      "aborted": true,
+      "message": {
+        "container": null,
+        "content": [
+          {
+            "text": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25",
+            "type": "text"
+          }
+        ],
+        "context_management": null,
+        "diagnostics": null,
+        "id": "msg_011ChfVUAE6xdL9JABZcFMSy",
+        "input_transformations": [],
+        "model": "claude-haiku-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 915,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 915,
+          "cache_read_input_tokens": 24529,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 2,
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      },
+      "parent_tool_use_id": null,
+      "request_id": "req_011ChfVU9zies3MXrMCGebud",
+      "session_id": "01a23dc7-78de-76d0-ac91-f8130faa4acb",
+      "timestamp": "2026-12-03T21:20:15.379Z",
+      "type": "assistant",
+      "uuid": "455ee6f0-1b5a-4812-a5c9-80ef9e9f92b4"
+    }
+  },
+  {
+    "type": "usage",
+    "usage": {
+      "input": 24531,
+      "output": 87,
+      "cached_input": 13387,
+      "reasoning": 0,
+      "context_window": 1000000,
+      "context_used": 24618
+    }
+  },
+  {
+    "type": "turn_identified",
+    "native_turn_id": "455ee6f0-1b5a-4812-a5c9-80ef9e9f92b4"
+  },
+  {
+    "type": "turn_completed",
+    "outcome": {
+      "type": "interrupted"
+    }
+  },
+  {
+    "type": "rate_limits",
+    "windows": [
+      {
+        "label": "5h",
+        "used_percent": 0,
+        "reset_ms": 1796350800482
+      },
+      {
+        "label": "weekly",
+        "used_percent": 55,
+        "reset_ms": 1796673600482
+      }
+    ]
+  },
+  {
+    "type": "turn_started",
+    "native_turn_id": "00000000-0000-4000-8000-000000000008"
+  },
+  {
+    "type": "item_started",
+    "key": "msg_011ChfVUEHRum9RW8Wgmka4D#0",
+    "kind": "assistant_message",
+    "meta": {}
+  },
+  {
+    "type": "text_delta",
+    "key": "msg_011ChfVUEHRum9RW8Wgmka4D#0",
+    "text": "ok"
+  },
+  {
+    "type": "item_completed",
+    "key": "msg_011ChfVUEHRum9RW8Wgmka4D#0",
+    "status": "completed",
+    "final_text": "ok",
+    "raw": {
+      "message": {
+        "container": null,
+        "content": [
+          {
+            "text": "ok",
+            "type": "text"
+          }
+        ],
+        "context_management": null,
+        "diagnostics": null,
+        "id": "msg_011ChfVUEHRum9RW8Wgmka4D",
+        "input_transformations": [],
+        "model": "claude-haiku-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 98,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 98,
+          "cache_read_input_tokens": 25444,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 4,
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      },
+      "parent_tool_use_id": null,
+      "request_id": "req_011ChfVUE91EYL6YtNXTd9Z6",
+      "session_id": "01a23dc7-78de-76d0-ac91-f8130faa4acb",
+      "timestamp": "2026-12-03T21:20:16.295Z",
+      "type": "assistant",
+      "user_message_uuid": "00000000-0000-4000-8000-000000000008",
+      "user_message_uuids": [
+        "00000000-0000-4000-8000-000000000008"
+      ],
+      "uuid": "1077d3a1-4afc-4135-be75-9d3ac9f20d86"
+    }
+  },
+  {
+    "type": "usage",
+    "usage": {
+      "input": 25544,
+      "output": 4,
+      "cached_input": 25444,
+      "reasoning": 0,
+      "context_window": 1000000,
+      "context_used": 25548
+    }
+  },
+  {
+    "type": "turn_identified",
+    "native_turn_id": "1077d3a1-4afc-4135-be75-9d3ac9f20d86"
+  },
+  {
+    "type": "turn_completed",
+    "outcome": {
+      "type": "completed"
+    }
+  },
+  {
+    "type": "rate_limits",
+    "windows": [
+      {
+        "label": "5h",
+        "used_percent": 0,
+        "reset_ms": 1796350800419
+      },
+      {
+        "label": "weekly",
+        "used_percent": 55,
+        "reset_ms": 1796673600419
+      }
+    ]
+  },
+  {
+    "type": "exited",
+    "code": 0
+  }
+]

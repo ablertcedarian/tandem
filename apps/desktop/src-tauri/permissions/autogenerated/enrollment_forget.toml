@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-enrollment-forget"
+description = "Enables the enrollment_forget command without any pre-configured scope."
+commands.allow = ["enrollment_forget"]
+
+[[permission]]
+identifier = "deny-enrollment-forget"
+description = "Denies the enrollment_forget command without any pre-configured scope."
+commands.deny = ["enrollment_forget"]

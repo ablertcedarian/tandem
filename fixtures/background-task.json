@@ -1,0 +1,391 @@
+{
+ "harness": "fake",
+ "protocol": "tandem.adapter.v1",
+ "version": "1",
+ "scenario": "turn with a background task that outlives the turn",
+ "metadata": {
+  "synthetic": true,
+  "description": "A background command keeps streaming after turn_completed until stop_task."
+ },
+ "entries": [
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "session_started",
+    "native_session_id": "fake-bg-1",
+    "model": "fake-large",
+    "caps": {
+     "steer": true,
+     "images": true,
+     "mcp_http": true,
+     "set_model_mid_session": true,
+     "effort": true,
+     "stop_task": true,
+     "plan_mode": true,
+     "modes": [
+      "approval-required",
+      "auto-accept-edits",
+      "auto",
+      "full-access"
+     ]
+    }
+   }
+  },
+  {
+   "type": "expect_outbound",
+   "label": "prompt",
+   "frame": {
+    "type": "send_turn",
+    "text": "Start the dev server in the background and tell me when it's up.",
+    "attachments": [],
+    "author": "$any",
+    "cap": "auto",
+    "interaction": "default"
+   }
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "turn_started",
+    "native_turn_id": "t1"
+   },
+   "after_ms": 150
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_started",
+    "key": "task-bg-1",
+    "kind": "command",
+    "meta": {
+     "title": "pnpm dev",
+     "tool_name": "Bash",
+     "input": {
+      "command": "pnpm dev",
+      "run_in_background": true
+     },
+     "task_id": "bg-1"
+    },
+    "raw": {
+     "type": "tool_use",
+     "id": "toolu_bg",
+     "task_id": "bg-1"
+    }
+   },
+   "after_ms": 600
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "task-bg-1",
+    "text": "> web@0.1.0 dev\n> vite\n"
+   },
+   "after_ms": 300
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_started",
+    "key": "msg-1",
+    "kind": "assistant_message"
+   },
+   "after_ms": 200
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "The dev "
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "ser"
+   },
+   "after_ms": 33
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "ver is"
+   },
+   "after_ms": 19
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": " star"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "ting"
+   },
+   "after_ms": 28
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": " in th"
+   },
+   "after_ms": 38
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "e back"
+   },
+   "after_ms": 37
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "grou"
+   },
+   "after_ms": 18
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "nd (task "
+   },
+   "after_ms": 19
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "bg-1). I'"
+   },
+   "after_ms": 26
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "ll "
+   },
+   "after_ms": 40
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "keep "
+   },
+   "after_ms": 39
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "watching "
+   },
+   "after_ms": 27
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "its ou"
+   },
+   "after_ms": 32
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "tput; you"
+   },
+   "after_ms": 32
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": " ca"
+   },
+   "after_ms": 35
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "n sto"
+   },
+   "after_ms": 27
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "p i"
+   },
+   "after_ms": 33
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "t "
+   },
+   "after_ms": 27
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "any time."
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_completed",
+    "key": "msg-1",
+    "status": "completed"
+   },
+   "after_ms": 10
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "usage",
+    "usage": {
+     "input": 3020,
+     "output": 64,
+     "cached_input": 2048,
+     "reasoning": 0,
+     "context_window": 200000
+    }
+   },
+   "after_ms": 4
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "turn_completed",
+    "outcome": {
+     "type": "completed"
+    }
+   },
+   "after_ms": 5
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "task-bg-1",
+    "text": "\n  VITE v6.2.0  ready in 1184 ms\n\n  ➜  Local:   http://localhost:5173/\n"
+   },
+   "after_ms": 1200
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "notice",
+    "level": "info",
+    "message": "Background task bg-1 is still running"
+   },
+   "after_ms": 50
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "task-bg-1",
+    "text": "12:01:44 [vite] hmr update /src/App.tsx\n"
+   },
+   "after_ms": 4000
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "task-bg-1",
+    "text": "12:01:52 [vite] hmr update /src/App.tsx, /src/index.css\n"
+   },
+   "after_ms": 8000
+  },
+  {
+   "type": "expect_outbound",
+   "label": "stop task",
+   "frame": {
+    "type": "stop_task",
+    "task_id": "bg-1"
+   }
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_updated",
+    "key": "task-bg-1",
+    "meta": {
+     "title": "pnpm dev",
+     "tool_name": "Bash",
+     "input": {
+      "command": "pnpm dev",
+      "run_in_background": true
+     },
+     "exit_code": 143,
+     "task_id": "bg-1"
+    }
+   },
+   "after_ms": 40
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_completed",
+    "key": "task-bg-1",
+    "status": "interrupted"
+   },
+   "after_ms": 2
+  },
+  {
+   "type": "expect_outbound",
+   "label": "close",
+   "frame": {
+    "type": "close"
+   }
+  },
+  {
+   "type": "exit",
+   "status": "success"
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+{
+  "type": "call",
+  "id": 64,
+  "rpc": {
+    "type": "settings.get",
+    "scope": {
+      "type": "daemon"
+    }
+  }
+}

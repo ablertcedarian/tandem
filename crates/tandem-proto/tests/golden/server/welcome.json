@@ -1,0 +1,19 @@
+{
+  "type": "welcome",
+  "proto": 1,
+  "daemon_version": "0.0.1",
+  "daemon_id": "D8ZR2N6X4V0Q1M3K5J7H9G2F4E",
+  "caps": [
+    "zstd"
+  ],
+  "principal": {
+    "id": "01KBGR4F09F44RJ289144GJ289",
+    "kind": "owner",
+    "name": "user"
+  },
+  "roles": [
+    {
+      "role": "owner"
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+ "harness": "fake",
+ "protocol": "tandem.adapter.v1",
+ "version": "1",
+ "scenario": "one short answer about a second after the prompt",
+ "metadata": {
+  "synthetic": true
+ },
+ "entries": [
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "session_started",
+    "native_session_id": "ui-short-1",
+    "model": "fake-large",
+    "caps": {
+     "steer": true,
+     "images": true,
+     "mcp_http": true,
+     "set_model_mid_session": true,
+     "effort": true,
+     "stop_task": true,
+     "plan_mode": true,
+     "modes": [
+      "approval-required",
+      "auto-accept-edits",
+      "auto",
+      "full-access"
+     ]
+    },
+    "models": [
+     {
+      "id": "fake-large",
+      "label": "Fake Large",
+      "efforts": [
+       "low",
+       "medium",
+       "high"
+      ],
+      "default_effort": "medium",
+      "images": true
+     },
+     {
+      "id": "fake-small",
+      "label": "Fake Small",
+      "efforts": [
+       "low",
+       "medium"
+      ]
+     }
+    ],
+    "commands": [
+     {
+      "name": "review",
+      "description": "Review the current diff"
+     },
+     {
+      "name": "init",
+      "description": "Create an AGENTS.md",
+      "argument_hint": "[path]"
+     },
+     {
+      "name": "compact",
+      "description": "Summarize the conversation"
+     },
+     {
+      "name": "deploy",
+      "description": "Ship the branch to staging",
+      "skill": true
+     }
+    ]
+   }
+  },
+  {
+   "type": "expect_outbound",
+   "label": "prompt",
+   "frame": {
+    "type": "send_turn",
+    "text": "$any",
+    "attachments": "$any",
+    "author": "$any",
+    "cap": "$any",
+    "interaction": "$any"
+   }
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "turn_started",
+    "native_turn_id": "t1"
+   },
+   "after_ms": 80
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_started",
+    "key": "msg-1",
+    "kind": "assistant_message"
+   },
+   "after_ms": 400
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "Done: th"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "e build "
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "is green"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "."
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_completed",
+    "key": "msg-1",
+    "status": "completed"
+   },
+   "after_ms": 5
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "turn_completed",
+    "outcome": {
+     "type": "completed"
+    }
+   },
+   "after_ms": 5
+  },
+  {
+   "type": "expect_outbound",
+   "label": "close",
+   "frame": {
+    "type": "close"
+   }
+  },
+  {
+   "type": "exit",
+   "status": "success"
+  }
+ ]
+}

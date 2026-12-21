@@ -1,0 +1,24 @@
+{
+  "type": "ok",
+  "id": 21,
+  "result": {
+    "type": "mcp_import",
+    "report": {
+      "added": [
+        "linear"
+      ],
+      "updated": [
+        "github"
+      ],
+      "skipped": [
+        {
+          "name": "local-db",
+          "reason": "plaintext secret in env"
+        }
+      ],
+      "needs_trust": [
+        "sentry"
+      ]
+    }
+  }
+}

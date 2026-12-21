@@ -1,0 +1,5 @@
+{
+  "type": "goaway",
+  "reason": "upgrade_required",
+  "min_client": "0.2.0"
+}

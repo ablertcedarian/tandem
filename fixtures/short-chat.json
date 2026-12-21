@@ -1,0 +1,326 @@
+{
+ "harness": "fake",
+ "protocol": "tandem.adapter.v1",
+ "version": "1",
+ "scenario": "short chat turn",
+ "metadata": {
+  "synthetic": true,
+  "description": "One prompt, one streamed sentence, close."
+ },
+ "entries": [
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "session_started",
+    "native_session_id": "fake-short-1",
+    "model": "fake-small",
+    "caps": {
+     "steer": true,
+     "images": true,
+     "modes": [
+      "approval-required",
+      "full-access"
+     ]
+    }
+   }
+  },
+  {
+   "type": "expect_outbound",
+   "label": "prompt",
+   "frame": {
+    "type": "send_turn",
+    "text": "What does tandem do, in one sentence?",
+    "attachments": [],
+    "author": "$any",
+    "cap": "approval-required",
+    "interaction": "default"
+   }
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "turn_started",
+    "native_turn_id": "t1"
+   },
+   "after_ms": 140
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_started",
+    "key": "msg-1",
+    "kind": "assistant_message"
+   },
+   "after_ms": 380
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "tandem "
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "is a"
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": " c"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "ont"
+   },
+   "after_ms": 29
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "ro"
+   },
+   "after_ms": 34
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "l pla"
+   },
+   "after_ms": 19
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "ne "
+   },
+   "after_ms": 31
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "that dri"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "ves t"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "he codin"
+   },
+   "after_ms": 19
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "g a"
+   },
+   "after_ms": 25
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "ge"
+   },
+   "after_ms": 36
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "nts you "
+   },
+   "after_ms": 19
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "alrea"
+   },
+   "after_ms": 19
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "dy u"
+   },
+   "after_ms": 27
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "se from "
+   },
+   "after_ms": 22
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "one"
+   },
+   "after_ms": 36
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": " fast "
+   },
+   "after_ms": 35
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "desk"
+   },
+   "after_ms": 21
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "top, "
+   },
+   "after_ms": 29
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "pho"
+   },
+   "after_ms": 35
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "ne "
+   },
+   "after_ms": 36
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "an"
+   },
+   "after_ms": 37
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "d web"
+   },
+   "after_ms": 33
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": " UI."
+   },
+   "after_ms": 28
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_completed",
+    "key": "msg-1",
+    "status": "completed"
+   },
+   "after_ms": 12
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "usage",
+    "usage": {
+     "input": 1830,
+     "output": 27,
+     "cached_input": 1536,
+     "reasoning": 0,
+     "context_window": 200000
+    }
+   },
+   "after_ms": 4
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "turn_completed",
+    "outcome": {
+     "type": "completed"
+    }
+   },
+   "after_ms": 6
+  },
+  {
+   "type": "expect_outbound",
+   "label": "close",
+   "frame": {
+    "type": "close"
+   }
+  },
+  {
+   "type": "exit",
+   "status": "success"
+  }
+ ]
+}

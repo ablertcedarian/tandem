@@ -1,0 +1,4 @@
+/gen/schemas
+/gen/apple/build
+/gen/apple/*.xcodeproj/xcuserdata
+/target

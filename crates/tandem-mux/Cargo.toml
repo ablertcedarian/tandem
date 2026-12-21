@@ -1,0 +1,23 @@
+[package]
+name = "tandem-mux"
+description = "tandem L2: framing, channels, credit flow control, priority scheduling. Sans-IO, wasm-safe."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+bytes.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+criterion.workspace = true
+
+[[bench]]
+name = "frame"
+harness = false
+
+[lints]
+workspace = true

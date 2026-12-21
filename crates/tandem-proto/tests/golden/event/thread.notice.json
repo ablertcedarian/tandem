@@ -1,0 +1,17 @@
+{
+  "type": "event",
+  "thread_id": "01KBGR4F01E40R2081040G2081",
+  "seq": 8,
+  "at_ms": 1764720000800,
+  "author": {
+    "principal": "01KBGR4F09F44RJ289144GJ289",
+    "kind": "human",
+    "name": "user"
+  },
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "event": {
+    "type": "thread.notice",
+    "level": "warning",
+    "message": "claude exited; resume available"
+  }
+}

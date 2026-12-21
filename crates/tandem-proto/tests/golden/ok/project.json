@@ -1,0 +1,13 @@
+{
+  "type": "ok",
+  "id": 2,
+  "result": {
+    "type": "project",
+    "project": {
+      "project_id": "01KBGR4F05EM2RA1850M2GA185",
+      "name": "tandem",
+      "path": "/home/user/tandem",
+      "created_ms": 1764720000000
+    }
+  }
+}

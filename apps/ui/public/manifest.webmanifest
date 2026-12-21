@@ -1,0 +1,10 @@
+{
+  "name": "tandem",
+  "short_name": "tandem",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fbfcf3",
+  "theme_color": "#fbfcf3",
+  "icons": [{ "src": "/apple-touch-icon.png", "sizes": "256x256", "type": "image/png" }]
+}

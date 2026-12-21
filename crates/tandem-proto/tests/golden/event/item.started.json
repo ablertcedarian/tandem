@@ -1,0 +1,32 @@
+{
+  "type": "event",
+  "thread_id": "01KBGR4F01E40R2081040G2081",
+  "seq": 15,
+  "at_ms": 1764720001500,
+  "author": {
+    "principal": "01KBGR4F09F44RJ289144GJ289",
+    "kind": "human",
+    "name": "user"
+  },
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "event": {
+    "type": "item.started",
+    "item_id": "01KBGR4F02E81840G2081040G2",
+    "run_id": "01KBGR4F04EG2881040G208104",
+    "ordinal": 8,
+    "kind": "command",
+    "meta": {
+      "title": "Run tests",
+      "tool_name": "Bash",
+      "input": {
+        "command": "cargo test",
+        "timeout": 120000
+      },
+      "paths": [
+        "crates/tandem-proto/src/id.rs"
+      ],
+      "exit_code": 0,
+      "task_id": "bg-1"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "type": "call",
+  "id": 70,
+  "rpc": {
+    "type": "invite.list"
+  }
+}

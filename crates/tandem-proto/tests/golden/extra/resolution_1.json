@@ -1,0 +1,19 @@
+{
+  "type": "event",
+  "thread_id": "01KBGR4F01E40R2081040G2081",
+  "seq": 61,
+  "at_ms": 1764720006100,
+  "author": {
+    "principal": "01KBGR4F09F44RJ289144GJ289",
+    "kind": "human",
+    "name": "user"
+  },
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "event": {
+    "type": "request.resolved",
+    "request_id": "01KBGR4F07EW3RE1R70W3GE1R7",
+    "resolution": {
+      "type": "interrupted"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "call",
+  "id": 41,
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "rpc": {
+    "type": "account.remove",
+    "account_id": "01KBGR4F06ER38C1G60R30C1G6"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "type": "call",
+  "id": 17,
+  "rpc": {
+    "type": "shell.subscribe"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "ok",
+  "id": 7,
+  "result": {
+    "type": "history",
+    "items": [
+      {
+        "item_id": "01KBGR4F02E81840G2081040G2",
+        "run_id": "01KBGR4F04EG2881040G208104",
+        "ordinal": 7,
+        "kind": "assistant_message",
+        "status": "in_progress",
+        "meta": {},
+        "text": "Looking at the failing test",
+        "text_len": 27
+      }
+    ],
+    "has_more_before": true
+  }
+}

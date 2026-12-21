@@ -1,0 +1,14 @@
+{
+  "type": "knock",
+  "invite_id": "01KBGR4F0BFC5RP2RB1C5GP2RB",
+  "principal_id": "01KBGR4F0EFR78W3GE1R70W3GE",
+  "name": "Bob",
+  "requested_role": "driver",
+  "at_ms": 1764720011000,
+  "device": {
+    "name": "Bob's laptop",
+    "kind": "web",
+    "platform": "web"
+  },
+  "key_fingerprint": "7K2Q-9DXM-A1BC-4"
+}

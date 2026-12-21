@@ -1,0 +1,25 @@
+[package]
+name = "tandem-proto"
+description = "tandem L3 message catalog: ids, RPCs, events, enums. wasm-safe."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+thiserror.workspace = true
+# relay::daemon_id_for / key_fingerprint (pure Rust, wasm-safe).
+sha2.workspace = true
+specta.workspace = true
+specta-typescript.workspace = true
+specta-serde.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

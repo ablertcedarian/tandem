@@ -1,0 +1,12 @@
+{
+  "type": "call",
+  "id": 50,
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "rpc": {
+    "type": "mcp.import",
+    "dry_run": true,
+    "trust": [
+      "sentry"
+    ]
+  }
+}

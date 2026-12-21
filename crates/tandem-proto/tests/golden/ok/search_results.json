@@ -1,0 +1,15 @@
+{
+  "type": "ok",
+  "id": 6,
+  "result": {
+    "type": "search_results",
+    "hits": [
+      {
+        "thread_id": "01KBGR4F01E40R2081040G2081",
+        "item_id": "01KBGR4F02E81840G2081040G2",
+        "title": "Fix login redirect",
+        "snippet": "…the <b>redirect</b> loops when…"
+      }
+    ]
+  }
+}

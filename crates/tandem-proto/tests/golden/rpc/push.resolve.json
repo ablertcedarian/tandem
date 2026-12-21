@@ -1,0 +1,8 @@
+{
+  "type": "call",
+  "id": 100,
+  "rpc": {
+    "type": "push.resolve",
+    "opaque": "q0W9s2Lk7xYz"
+  }
+}

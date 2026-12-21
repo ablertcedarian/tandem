@@ -1,0 +1,13 @@
+{
+  "type": "shell",
+  "gseq": 9019,
+  "change": {
+    "type": "relay",
+    "status": {
+      "state": "online",
+      "url": "wss://relay.tandem.dev",
+      "daemon_id": "01JD2Z8Q4M5N6P7R8S9T0V1W2X",
+      "clients": 2
+    }
+  }
+}

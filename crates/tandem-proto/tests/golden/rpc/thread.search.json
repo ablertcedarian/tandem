@@ -1,0 +1,9 @@
+{
+  "type": "call",
+  "id": 11,
+  "rpc": {
+    "type": "thread.search",
+    "query": "redirect",
+    "limit": 20
+  }
+}

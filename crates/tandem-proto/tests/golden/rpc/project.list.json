@@ -1,0 +1,7 @@
+{
+  "type": "call",
+  "id": 2,
+  "rpc": {
+    "type": "project.list"
+  }
+}

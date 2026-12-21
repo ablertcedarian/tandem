@@ -1,0 +1,30 @@
+{
+  "type": "ok",
+  "id": 18,
+  "result": {
+    "type": "usage",
+    "usage": {
+      "account_id": "01KBGR4F06ER38C1G60R30C1G6",
+      "windows": [
+        {
+          "label": "5h",
+          "used_percent": 37,
+          "reset_ms": 1764723600000
+        },
+        {
+          "label": "weekly",
+          "used_percent": 12
+        }
+      ],
+      "tokens": {
+        "input": 12000,
+        "output": 900,
+        "cached_input": 10500,
+        "reasoning": 300,
+        "context_window": 200000,
+        "context_used": 48000
+      },
+      "as_of_ms": 1764720000000
+    }
+  }
+}

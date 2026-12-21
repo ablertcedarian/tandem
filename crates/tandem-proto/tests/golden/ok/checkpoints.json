@@ -1,0 +1,17 @@
+{
+  "type": "ok",
+  "id": 23,
+  "result": {
+    "type": "checkpoints",
+    "checkpoints": [
+      {
+        "run_id": "01KBGR4F04EG2881040G208104",
+        "ordinal": 3,
+        "ref_name": "refs/tandem/checkpoints/01KBGR4F01E40R2081040G2081/3",
+        "state": "captured",
+        "files_changed": 2,
+        "captured_ms": 1764720009000
+      }
+    ]
+  }
+}

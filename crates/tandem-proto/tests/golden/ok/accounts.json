@@ -1,0 +1,20 @@
+{
+  "type": "ok",
+  "id": 15,
+  "result": {
+    "type": "accounts",
+    "accounts": [
+      {
+        "account_id": "01KBGR4F06ER38C1G60R30C1G6",
+        "harness": {
+          "kind": "claude"
+        },
+        "label": "Work Max",
+        "kind": "subscription",
+        "auth": "signed_in",
+        "identity": "user@example.com",
+        "is_default": true
+      }
+    ]
+  }
+}

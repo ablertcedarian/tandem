@@ -1,0 +1,21 @@
+{
+  "type": "shell",
+  "gseq": 9009,
+  "change": {
+    "type": "mcp_upsert",
+    "server": {
+      "name": "linear",
+      "scope": {
+        "type": "global"
+      },
+      "transport": {
+        "type": "http",
+        "url": "https://mcp.linear.app/mcp"
+      },
+      "status": "needs_sign_in",
+      "tool_count": 23,
+      "source": "~/.claude.json",
+      "shared_with_members": false
+    }
+  }
+}

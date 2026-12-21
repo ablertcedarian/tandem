@@ -1,0 +1,495 @@
+[
+  {
+    "type": "session_started",
+    "native_session_id": "01a23df0-5a58-7ba2-95d9-d0d8022339de",
+    "model": "gpt-5.6-luna",
+    "caps": {
+      "fork": false,
+      "rollback": true,
+      "steer": true,
+      "plan_mode": true,
+      "images": true,
+      "mcp_http": true,
+      "native_cross_account_resume": false,
+      "set_model_mid_session": true,
+      "effort": true,
+      "stop_task": false,
+      "rollback_by_fork": false,
+      "modes": [
+        "approval-required",
+        "auto-accept-edits",
+        "auto",
+        "full-access"
+      ]
+    },
+    "models": [
+      {
+        "id": "gpt-6.2-sol",
+        "label": "GPT-6.2-Sol",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "medium",
+        "images": true
+      },
+      {
+        "id": "gpt-6.2-astra",
+        "label": "GPT-6.2-Astra",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "low",
+        "images": true
+      },
+      {
+        "id": "gpt-6.1-terra",
+        "label": "GPT-6.1 Terra",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "low",
+        "images": true
+      },
+      {
+        "id": "gpt-6.1-sol",
+        "label": "GPT-6.1-Sol",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "medium",
+        "images": true
+      },
+      {
+        "id": "gpt-6-astra",
+        "label": "GPT-6-Astra",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "low",
+        "images": true
+      },
+      {
+        "id": "gpt-6-sol",
+        "label": "GPT-6-Sol",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "medium",
+        "images": true
+      },
+      {
+        "id": "gpt-6-luna",
+        "label": "GPT-6-Luna",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "medium",
+        "images": true
+      },
+      {
+        "id": "gpt-5.6-sol",
+        "label": "GPT-5.6-Sol",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "medium",
+        "images": true
+      },
+      {
+        "id": "gpt-5.6-terra",
+        "label": "GPT-5.6-Terra",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "medium",
+        "images": true
+      },
+      {
+        "id": "gpt-5.6-luna",
+        "label": "GPT-5.6-Luna",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "medium",
+        "images": true
+      }
+    ],
+    "commands": [
+      {
+        "name": "cloud-environment:cloud-desktop",
+        "description": "Open an app in shared Chrome, test a user flow, inspect a Linux window, capture the screen, or hand control to the user. Diagnose missing Cloud desktop tools and Browser Use errors.",
+        "skill": true
+      },
+      {
+        "name": "cloud-environment:cloud-environment-runtime",
+        "description": "Use when a task needs guidance on denied GitHub pushes, workspace files, tools, setup, SSH, network access, or service previews on a managed Codex Cloud computer.",
+        "skill": true
+      },
+      {
+        "name": "google-drive:google-docs",
+        "description": "Create and edit native Google Docs through connected tools.",
+        "skill": true
+      },
+      {
+        "name": "google-drive:google-drive",
+        "description": "Use this skill to find and manage files in Google Drive, including organizing files, managing sharing, exporting files, and checking revision history. When a request also involves editing a file's contents, use the corresponding Docs, Sheets, or Slides skill in this plugin.",
+        "skill": true
+      },
+      {
+        "name": "google-drive:google-drive-comments",
+        "description": "Write, reply to, and resolve Google Drive comments on Docs, Sheets, Slides, and Drive files with evidence-backed location context. Use when the user asks to leave comments, review a file with comments, respond to comment threads, or resolve Drive comments.",
+        "skill": true
+      },
+      {
+        "name": "google-drive:google-sheets",
+        "description": "Analyze and edit connected Google Sheets with range precision. Use when the user wants to create Google Sheets, find a spreadsheet, inspect tabs or ranges, search rows, plan formulas, create or repair charts, clean or restructure tables, write concise summaries, or make explicit cell-range updates.",
+        "skill": true
+      }
+    ]
+  },
+  {
+    "type": "turn_started",
+    "native_turn_id": "01a23df0-5aeb-7853-8678-88155307f481"
+  },
+  {
+    "type": "item_started",
+    "key": "rs_0688ee50429bc46c016b11e785f10c87d2932fec98497ed53e",
+    "kind": "reasoning",
+    "meta": {},
+    "raw": {
+      "completedAtMs": null,
+      "content": [],
+      "id": "rs_0688ee50429bc46c016b11e785f10c87d2932fec98497ed53e",
+      "startedAtMs": 1796335493988,
+      "summary": [],
+      "type": "reasoning"
+    }
+  },
+  {
+    "type": "item_completed",
+    "key": "rs_0688ee50429bc46c016b11e785f10c87d2932fec98497ed53e",
+    "status": "completed",
+    "raw": {
+      "completedAtMs": 1796335494344,
+      "content": [],
+      "id": "rs_0688ee50429bc46c016b11e785f10c87d2932fec98497ed53e",
+      "startedAtMs": 1796335493988,
+      "summary": [],
+      "type": "reasoning"
+    }
+  },
+  {
+    "type": "item_started",
+    "key": "msg_0688ee50429bc46c016b11e78651c087d2a5ba50453f141ba2",
+    "kind": "assistant_message",
+    "meta": {
+      "title": "commentary"
+    },
+    "raw": {
+      "completedAtMs": null,
+      "delivery": null,
+      "id": "msg_0688ee50429bc46c016b11e78651c087d2a5ba50453f141ba2",
+      "memoryCitation": null,
+      "moderation": null,
+      "phase": "commentary",
+      "questions": null,
+      "startedAtMs": 1796335494355,
+      "text": "",
+      "type": "agentMessage"
+    }
+  },
+  {
+    "type": "item_completed",
+    "key": "msg_0688ee50429bc46c016b11e78651c087d2a5ba50453f141ba2",
+    "status": "completed",
+    "final_text": "",
+    "raw": {
+      "completedAtMs": 1796335494609,
+      "delivery": null,
+      "id": "msg_0688ee50429bc46c016b11e78651c087d2a5ba50453f141ba2",
+      "memoryCitation": null,
+      "moderation": null,
+      "phase": "commentary",
+      "questions": null,
+      "startedAtMs": 1796335494355,
+      "text": "",
+      "type": "agentMessage"
+    }
+  },
+  {
+    "type": "item_started",
+    "key": "exec-31bfa089-687d-43f7-a7b1-21fa6a0dc152",
+    "kind": "command",
+    "meta": {
+      "title": "/bin/bash -lc 'touch made-by-codex.txt'",
+      "tool_name": "shell",
+      "input": {
+        "command": "/bin/bash -lc 'touch made-by-codex.txt'",
+        "cwd": "/work/repo"
+      }
+    },
+    "raw": {
+      "aggregatedOutput": null,
+      "command": "/bin/bash -lc 'touch made-by-codex.txt'",
+      "commandActions": [
+        {
+          "command": "touch made-by-codex.txt",
+          "type": "unknown"
+        }
+      ],
+      "completedAtMs": null,
+      "cwd": "/work/repo",
+      "durationMs": null,
+      "exitCode": null,
+      "id": "exec-31bfa089-687d-43f7-a7b1-21fa6a0dc152",
+      "pluginId": null,
+      "processId": null,
+      "scriptPath": null,
+      "source": "agent",
+      "startedAtMs": 1796335496385,
+      "status": "inProgress",
+      "type": "commandExecution"
+    }
+  },
+  {
+    "type": "request_opened",
+    "key": "rpc:0",
+    "kind": "command",
+    "title": "Run command",
+    "detail": "/bin/bash -lc 'touch made-by-codex.txt'\nMay I run the requested command to create made-by-codex.txt?",
+    "options": [
+      {
+        "decision": "accept",
+        "label": "Yes"
+      },
+      {
+        "decision": "acceptAlways",
+        "label": "Yes, and don't ask again for `touch made-by-codex.txt`"
+      },
+      {
+        "decision": "cancel",
+        "label": "No, and stop the turn"
+      }
+    ],
+    "item": "exec-31bfa089-687d-43f7-a7b1-21fa6a0dc152",
+    "raw": {
+      "availableDecisions": [
+        "accept",
+        {
+          "acceptWithExecpolicyAmendment": {
+            "execpolicy_amendment": [
+              "touch",
+              "made-by-codex.txt"
+            ]
+          }
+        },
+        "cancel"
+      ],
+      "command": "/bin/bash -lc 'touch made-by-codex.txt'",
+      "commandActions": [
+        {
+          "command": "touch made-by-codex.txt",
+          "type": "unknown"
+        }
+      ],
+      "cwd": "/work/repo",
+      "environmentId": "local",
+      "itemId": "exec-31bfa089-687d-43f7-a7b1-21fa6a0dc152",
+      "kind": "command",
+      "proposedExecpolicyAmendment": [
+        "touch",
+        "made-by-codex.txt"
+      ],
+      "reason": "May I run the requested command to create made-by-codex.txt?",
+      "startedAtMs": 1796335496385,
+      "threadId": "01a23df0-5a58-7ba2-95d9-d0d8022339de",
+      "turnId": "01a23df0-5aeb-7853-8678-88155307f481"
+    }
+  },
+  {
+    "type": "item_updated",
+    "key": "exec-31bfa089-687d-43f7-a7b1-21fa6a0dc152",
+    "meta": {
+      "title": "/bin/bash -lc 'touch made-by-codex.txt'",
+      "tool_name": "shell",
+      "input": {
+        "command": "/bin/bash -lc 'touch made-by-codex.txt'",
+        "cwd": "/work/repo"
+      },
+      "exit_code": 0
+    }
+  },
+  {
+    "type": "item_completed",
+    "key": "exec-31bfa089-687d-43f7-a7b1-21fa6a0dc152",
+    "status": "completed",
+    "raw": {
+      "aggregatedOutput": null,
+      "command": "/bin/bash -lc 'touch made-by-codex.txt'",
+      "commandActions": [
+        {
+          "command": "touch made-by-codex.txt",
+          "type": "unknown"
+        }
+      ],
+      "completedAtMs": 1796335496469,
+      "cwd": "/work/repo",
+      "durationMs": 0,
+      "exitCode": 0,
+      "id": "exec-31bfa089-687d-43f7-a7b1-21fa6a0dc152",
+      "pluginId": null,
+      "processId": "87669",
+      "scriptPath": null,
+      "source": "unifiedExecStartup",
+      "startedAtMs": 1796335496385,
+      "status": "completed",
+      "type": "commandExecution"
+    }
+  },
+  {
+    "type": "usage",
+    "usage": {
+      "input": 14537,
+      "output": 108,
+      "cached_input": 10112,
+      "reasoning": 19,
+      "context_window": 258400,
+      "context_used": 14645
+    }
+  },
+  {
+    "type": "rate_limits"
+  },
+  {
+    "type": "item_started",
+    "key": "rs_0688ee50429bc46c016b11e7897b3487d28f0c20fafdcf8305",
+    "kind": "reasoning",
+    "meta": {},
+    "raw": {
+      "completedAtMs": null,
+      "content": [],
+      "id": "rs_0688ee50429bc46c016b11e7897b3487d28f0c20fafdcf8305",
+      "startedAtMs": 1796335497521,
+      "summary": [],
+      "type": "reasoning"
+    }
+  },
+  {
+    "type": "item_completed",
+    "key": "rs_0688ee50429bc46c016b11e7897b3487d28f0c20fafdcf8305",
+    "status": "completed",
+    "raw": {
+      "completedAtMs": 1796335497800,
+      "content": [],
+      "id": "rs_0688ee50429bc46c016b11e7897b3487d28f0c20fafdcf8305",
+      "startedAtMs": 1796335497521,
+      "summary": [],
+      "type": "reasoning"
+    }
+  },
+  {
+    "type": "item_started",
+    "key": "msg_0688ee50429bc46c016b11e789c10487d29038cede47021ecf",
+    "kind": "assistant_message",
+    "meta": {},
+    "raw": {
+      "completedAtMs": null,
+      "delivery": null,
+      "id": "msg_0688ee50429bc46c016b11e789c10487d29038cede47021ecf",
+      "memoryCitation": null,
+      "moderation": null,
+      "phase": "final_answer",
+      "questions": null,
+      "startedAtMs": 1796335497806,
+      "text": "",
+      "type": "agentMessage"
+    }
+  },
+  {
+    "type": "text_delta",
+    "key": "msg_0688ee50429bc46c016b11e789c10487d29038cede47021ecf",
+    "text": "done"
+  },
+  {
+    "type": "item_completed",
+    "key": "msg_0688ee50429bc46c016b11e789c10487d29038cede47021ecf",
+    "status": "completed",
+    "final_text": "done",
+    "raw": {
+      "completedAtMs": 1796335497871,
+      "delivery": null,
+      "id": "msg_0688ee50429bc46c016b11e789c10487d29038cede47021ecf",
+      "memoryCitation": null,
+      "moderation": null,
+      "phase": "final_answer",
+      "questions": null,
+      "startedAtMs": 1796335497806,
+      "text": "done",
+      "type": "agentMessage"
+    }
+  },
+  {
+    "type": "usage",
+    "usage": {
+      "input": 29205,
+      "output": 124,
+      "cached_input": 24448,
+      "reasoning": 28,
+      "context_window": 258400,
+      "context_used": 14684
+    }
+  },
+  {
+    "type": "rate_limits"
+  },
+  {
+    "type": "turn_completed",
+    "outcome": {
+      "type": "completed"
+    }
+  },
+  {
+    "type": "exited",
+    "code": 0
+  }
+]

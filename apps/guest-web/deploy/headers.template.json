@@ -1,0 +1,22 @@
+{
+  "_doc": "Response headers the CDN / load balancer must send for the guest web (SPEC 10.7). {{CSP}} is the build's policy from hashes.json (`csp`). Two backends: the app (every path but the frame host) and the frame host (`/v/*/frame-host.html`), because the frame host needs its own CSP. deploy/README.md maps this onto Cloud CDN backend buckets.",
+  "common": {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
+    "Cross-Origin-Resource-Policy": "same-origin",
+    "Permissions-Policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), interest-cohort=()"
+  },
+  "app": {
+    "Content-Security-Policy": "{{CSP}}; frame-ancestors 'none'",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "X-Frame-Options": "DENY"
+  },
+  "frameHost": {
+    "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'"
+  },
+  "cache": {
+    "versioned": "public, max-age=31536000, immutable",
+    "pointer": "no-cache, max-age=0"
+  }
+}

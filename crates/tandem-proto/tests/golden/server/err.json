@@ -1,0 +1,9 @@
+{
+  "type": "err",
+  "id": 2,
+  "error": {
+    "code": "unimplemented",
+    "message": "git.revert is not implemented yet",
+    "trace_id": "01JB8K2W3X"
+  }
+}

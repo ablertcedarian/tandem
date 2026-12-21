@@ -1,0 +1,259 @@
+[
+  {
+    "type": "session_started",
+    "native_session_id": "01a23df0-3c95-7871-9072-1fcc4be6f646",
+    "model": "gpt-5.6-luna",
+    "caps": {
+      "fork": false,
+      "rollback": true,
+      "steer": true,
+      "plan_mode": true,
+      "images": true,
+      "mcp_http": true,
+      "native_cross_account_resume": false,
+      "set_model_mid_session": true,
+      "effort": true,
+      "stop_task": false,
+      "rollback_by_fork": false,
+      "modes": [
+        "approval-required",
+        "auto-accept-edits",
+        "auto",
+        "full-access"
+      ]
+    },
+    "models": [
+      {
+        "id": "gpt-6.2-sol",
+        "label": "GPT-6.2-Sol",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "medium",
+        "images": true
+      },
+      {
+        "id": "gpt-6.2-astra",
+        "label": "GPT-6.2-Astra",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "low",
+        "images": true
+      },
+      {
+        "id": "gpt-6.1-terra",
+        "label": "GPT-6.1 Terra",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "low",
+        "images": true
+      },
+      {
+        "id": "gpt-6.1-sol",
+        "label": "GPT-6.1-Sol",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "medium",
+        "images": true
+      },
+      {
+        "id": "gpt-6-astra",
+        "label": "GPT-6-Astra",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "low",
+        "images": true
+      },
+      {
+        "id": "gpt-6-sol",
+        "label": "GPT-6-Sol",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "medium",
+        "images": true
+      },
+      {
+        "id": "gpt-6-luna",
+        "label": "GPT-6-Luna",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "medium",
+        "images": true
+      },
+      {
+        "id": "gpt-5.6-sol",
+        "label": "GPT-5.6-Sol",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "medium",
+        "images": true
+      },
+      {
+        "id": "gpt-5.6-terra",
+        "label": "GPT-5.6-Terra",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "medium",
+        "images": true
+      },
+      {
+        "id": "gpt-5.6-luna",
+        "label": "GPT-5.6-Luna",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "medium",
+        "images": true
+      }
+    ],
+    "commands": [
+      {
+        "name": "cloud-environment:cloud-desktop",
+        "description": "Open an app in shared Chrome, test a user flow, inspect a Linux window, capture the screen, or hand control to the user. Diagnose missing Cloud desktop tools and Browser Use errors.",
+        "skill": true
+      },
+      {
+        "name": "cloud-environment:cloud-environment-runtime",
+        "description": "Use when a task needs guidance on denied GitHub pushes, workspace files, tools, setup, SSH, network access, or service previews on a managed Codex Cloud computer.",
+        "skill": true
+      },
+      {
+        "name": "google-drive:google-docs",
+        "description": "Create and edit native Google Docs through connected tools.",
+        "skill": true
+      },
+      {
+        "name": "google-drive:google-drive",
+        "description": "Use this skill to find and manage files in Google Drive, including organizing files, managing sharing, exporting files, and checking revision history. When a request also involves editing a file's contents, use the corresponding Docs, Sheets, or Slides skill in this plugin.",
+        "skill": true
+      },
+      {
+        "name": "google-drive:google-drive-comments",
+        "description": "Write, reply to, and resolve Google Drive comments on Docs, Sheets, Slides, and Drive files with evidence-backed location context. Use when the user asks to leave comments, review a file with comments, respond to comment threads, or resolve Drive comments.",
+        "skill": true
+      },
+      {
+        "name": "google-drive:google-sheets",
+        "description": "Analyze and edit connected Google Sheets with range precision. Use when the user wants to create Google Sheets, find a spreadsheet, inspect tabs or ranges, search rows, plan formulas, create or repair charts, clean or restructure tables, write concise summaries, or make explicit cell-range updates.",
+        "skill": true
+      }
+    ]
+  },
+  {
+    "type": "turn_started",
+    "native_turn_id": "01a23df0-3f18-7ce3-adb2-52191c701379"
+  },
+  {
+    "type": "item_started",
+    "key": "msg_0ca07f64f9753af3016b11e780468c87d2b69b697f88b48cc9",
+    "kind": "assistant_message",
+    "meta": {},
+    "raw": {
+      "completedAtMs": null,
+      "delivery": null,
+      "id": "msg_0ca07f64f9753af3016b11e780468c87d2b69b697f88b48cc9",
+      "memoryCitation": null,
+      "moderation": null,
+      "phase": "final_answer",
+      "questions": null,
+      "startedAtMs": 1796335488334,
+      "text": "",
+      "type": "agentMessage"
+    }
+  },
+  {
+    "type": "text_delta",
+    "key": "msg_0ca07f64f9753af3016b11e780468c87d2b69b697f88b48cc9",
+    "text": "ok"
+  },
+  {
+    "type": "item_completed",
+    "key": "msg_0ca07f64f9753af3016b11e780468c87d2b69b697f88b48cc9",
+    "status": "completed",
+    "final_text": "ok",
+    "raw": {
+      "completedAtMs": 1796335488399,
+      "delivery": null,
+      "id": "msg_0ca07f64f9753af3016b11e780468c87d2b69b697f88b48cc9",
+      "memoryCitation": null,
+      "moderation": null,
+      "phase": "final_answer",
+      "questions": null,
+      "startedAtMs": 1796335488334,
+      "text": "ok",
+      "type": "agentMessage"
+    }
+  },
+  {
+    "type": "usage",
+    "usage": {
+      "input": 14516,
+      "output": 5,
+      "cached_input": 14208,
+      "reasoning": 0,
+      "context_window": 258400,
+      "context_used": 14521
+    }
+  },
+  {
+    "type": "rate_limits"
+  },
+  {
+    "type": "turn_completed",
+    "outcome": {
+      "type": "completed"
+    }
+  },
+  {
+    "type": "exited",
+    "code": 0
+  }
+]

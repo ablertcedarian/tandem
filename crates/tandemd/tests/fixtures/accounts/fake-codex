@@ -1,0 +1,38 @@
+#!/bin/sh
+# Fake `codex` CLI for account tests: device-code login approved by a file the test writes,
+# API-key login from stdin, and an app-server that answers initialize and account/read.
+dir="${CODEX_HOME:-$HOME/.codex}"
+case "$1" in
+login)
+  case "$2" in
+  --device-auth)
+    printf 'Follow these steps to sign in with ChatGPT using device code authorization:\n\n'
+    printf '1. Open this link in your browser and sign in to your account\n'
+    printf '   \033[94mhttps://auth.openai.com/codex/device\033[0m\n\n'
+    printf '2. Enter this one-time code \033[90m(expires in 15 minutes)\033[0m\n'
+    printf '   \033[94mABCD-EFGH2\033[0m\n'
+    i=0
+    while [ ! -f "$dir/approve" ]; do
+      sleep 0.05
+      i=$((i + 1))
+      [ "$i" -gt 400 ] && exit 1
+    done
+    mv "$dir/approve" "$dir/fake-account.json"
+    echo "Successfully logged in"
+    exit 0 ;;
+  --with-api-key)
+    read -r key || exit 1
+    [ -n "$key" ] || exit 1
+    printf '{"type":"apiKey"}' > "$dir/fake-account.json"
+    exit 0 ;;
+  esac ;;
+app-server)
+  while read -r line; do
+    case "$line" in
+      *'"method":"initialize"'*) echo '{"id":1,"result":{"userAgent":"fake"}}' ;;
+      *'"method":"account/read"'*)
+        if [ -f "$dir/fake-account.json" ]; then acct=$(cat "$dir/fake-account.json"); else acct=null; fi
+        echo "{\"id\":2,\"result\":{\"account\":$acct,\"requiresOpenaiAuth\":true}}" ;;
+    esac
+  done ;;
+esac

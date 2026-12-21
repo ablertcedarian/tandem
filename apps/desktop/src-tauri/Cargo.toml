@@ -1,0 +1,65 @@
+[package]
+name = "tandem-desktop"
+description = "tandem desktop shell (Tauri 2, macOS first)."
+version = "0.0.1"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+publish = false
+
+# Its own workspace: Tauri pulls in WebKitGTK on Linux, which the daemon/relay workspace and
+# its CI must not need. Shares the repository's target dir via .cargo/config.toml.
+[workspace]
+
+[lib]
+name = "tandem_desktop"
+crate-type = ["rlib", "staticlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8", features = [] }
+
+[dependencies]
+tandem-client = { path = "../../../crates/tandem-client" }
+tandem-proto = { path = "../../../crates/tandem-proto" }
+tandem-wire = { path = "../../../crates/tandem-wire" }
+base64 = "0.22"
+tauri = { version = "2.13", features = [] }
+tauri-plugin-updater = "2.14"
+tauri-plugin-process = "2.4"
+tauri-plugin-notification = "2.8"
+tauri-plugin-opener = "2.7"
+tauri-plugin-window-state = "2.5"
+tokio = { version = "1.54", features = ["full"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+bytes = "1.12"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", features = ["NSString", "NSError"] }
+objc2-service-management = { version = "0.3", features = ["SMAppService"] }
+keyring = { version = "3", features = ["apple-native"] }
+
+# Relay enrollment and device key: keychain items with ThisDeviceOnly accessibility.
+[target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
+# OSX_10_15: `use_protected_keychain` (the data-protection keychain) on macOS.
+security-framework = { version = "3.7", features = ["OSX_10_15"] }
+
+[dev-dependencies]
+tempfile = "3.27"
+
+[lints.rust]
+unsafe_code = "deny"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+dbg_macro = "warn"
+todo = "deny"
+unimplemented = "deny"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "debuginfo"

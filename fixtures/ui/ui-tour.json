@@ -1,0 +1,833 @@
+{
+ "harness": "fake",
+ "protocol": "tandem.adapter.v1",
+ "version": "1",
+ "scenario": "transcript tour: reasoning, tools, command output, edit, subagent, usage, markdown; then a second turn",
+ "metadata": {
+  "synthetic": true
+ },
+ "entries": [
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "session_started",
+    "native_session_id": "ui-tour-1",
+    "model": "fake-large",
+    "caps": {
+     "steer": true,
+     "images": true,
+     "mcp_http": true,
+     "set_model_mid_session": true,
+     "effort": true,
+     "stop_task": true,
+     "plan_mode": true,
+     "modes": [
+      "approval-required",
+      "auto-accept-edits",
+      "auto",
+      "full-access"
+     ]
+    },
+    "models": [
+     {
+      "id": "fake-large",
+      "label": "Fake Large",
+      "efforts": [
+       "low",
+       "medium",
+       "high"
+      ],
+      "default_effort": "medium",
+      "images": true
+     },
+     {
+      "id": "fake-small",
+      "label": "Fake Small",
+      "efforts": [
+       "low",
+       "medium"
+      ]
+     }
+    ],
+    "commands": [
+     {
+      "name": "review",
+      "description": "Review the current diff"
+     },
+     {
+      "name": "init",
+      "description": "Create an AGENTS.md",
+      "argument_hint": "[path]"
+     },
+     {
+      "name": "compact",
+      "description": "Summarize the conversation"
+     },
+     {
+      "name": "deploy",
+      "description": "Ship the branch to staging",
+      "skill": true
+     }
+    ]
+   }
+  },
+  {
+   "type": "expect_outbound",
+   "label": "prompt",
+   "frame": {
+    "type": "send_turn",
+    "text": "$any",
+    "attachments": "$any",
+    "author": "$any",
+    "cap": "$any",
+    "interaction": "$any"
+   }
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "turn_started",
+    "native_turn_id": "t1"
+   },
+   "after_ms": 100
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_started",
+    "key": "rs-1",
+    "kind": "reasoning"
+   },
+   "after_ms": 150
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "The failin"
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "g test nam"
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "e points a"
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "t the head"
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "er parser;"
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": " read it f"
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "rs-1",
+    "text": "irst."
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_completed",
+    "key": "rs-1",
+    "status": "completed"
+   },
+   "after_ms": 5
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_started",
+    "key": "read-1",
+    "kind": "tool_call",
+    "meta": {
+     "title": "Read crates/foo/src/header.rs",
+     "tool_name": "Read",
+     "input": {
+      "file_path": "crates/foo/src/header.rs"
+     },
+     "paths": [
+      "crates/foo/src/header.rs"
+     ]
+    }
+   },
+   "after_ms": 40
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_completed",
+    "key": "read-1",
+    "status": "completed",
+    "final_text": "(212 lines)"
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_started",
+    "key": "cmd-1",
+    "kind": "command",
+    "meta": {
+     "title": "cargo test -p foo",
+     "tool_name": "Bash",
+     "input": {
+      "command": "cargo test -p foo"
+     }
+    }
+   },
+   "after_ms": 40
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "cmd-1",
+    "text": "test header::case_0 ... ok\n"
+   },
+   "after_ms": 10
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "cmd-1",
+    "text": "test header::case_1 ... ok\n"
+   },
+   "after_ms": 10
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "cmd-1",
+    "text": "test header::case_2 ... ok\n"
+   },
+   "after_ms": 10
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "cmd-1",
+    "text": "test header::case_3 ... ok\n"
+   },
+   "after_ms": 10
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "cmd-1",
+    "text": "test header::case_4 ... ok\n"
+   },
+   "after_ms": 10
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "cmd-1",
+    "text": "test header::case_5 ... ok\n"
+   },
+   "after_ms": 10
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "cmd-1",
+    "text": "test header::case_6 ... ok\n"
+   },
+   "after_ms": 10
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "cmd-1",
+    "text": "test header::case_7 ... ok\n"
+   },
+   "after_ms": 10
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "cmd-1",
+    "text": "test header::case_8 ... ok\n"
+   },
+   "after_ms": 10
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "cmd-1",
+    "text": "test header::case_9 ... ok\n"
+   },
+   "after_ms": 10
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "cmd-1",
+    "text": "test header::case_10 ... ok\n"
+   },
+   "after_ms": 10
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "cmd-1",
+    "text": "test header::case_11 ... ok\n"
+   },
+   "after_ms": 10
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_updated",
+    "key": "cmd-1",
+    "meta": {
+     "title": "cargo test -p foo",
+     "tool_name": "Bash",
+     "input": {
+      "command": "cargo test -p foo"
+     },
+     "exit_code": 0
+    }
+   },
+   "after_ms": 10
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_completed",
+    "key": "cmd-1",
+    "status": "completed"
+   },
+   "after_ms": 5
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_started",
+    "key": "edit-1",
+    "kind": "file_change",
+    "meta": {
+     "title": "Edit crates/foo/src/header.rs",
+     "tool_name": "Edit",
+     "paths": [
+      "crates/foo/src/header.rs"
+     ]
+    }
+   },
+   "after_ms": 40
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_completed",
+    "key": "edit-1",
+    "status": "completed"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_started",
+    "key": "sub-1",
+    "kind": "subagent",
+    "meta": {
+     "title": "Explore the other parsers",
+     "tool_name": "Task"
+    }
+   },
+   "after_ms": 40
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_started",
+    "key": "sub-1-grep",
+    "kind": "tool_call",
+    "meta": {
+     "title": "Grep split_header",
+     "tool_name": "Grep",
+     "input": {
+      "pattern": "split_header"
+     }
+    },
+    "parent": "sub-1"
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_completed",
+    "key": "sub-1-grep",
+    "status": "completed",
+    "final_text": "3 matches"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_started",
+    "key": "sub-1-msg",
+    "kind": "assistant_message",
+    "parent": "sub-1"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "sub-1-msg",
+    "text": "Only the he"
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "sub-1-msg",
+    "text": "ader parser"
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "sub-1-msg",
+    "text": " splits on "
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "sub-1-msg",
+    "text": "bare newlin"
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "sub-1-msg",
+    "text": "es."
+   },
+   "after_ms": 15
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_completed",
+    "key": "sub-1-msg",
+    "status": "completed"
+   },
+   "after_ms": 5
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_completed",
+    "key": "sub-1",
+    "status": "completed",
+    "final_text": "Only the header parser is affected."
+   },
+   "after_ms": 10
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "usage",
+    "usage": {
+     "input": 48000,
+     "output": 2000,
+     "cached_input": 40000,
+     "reasoning": 0,
+     "context_window": 200000,
+     "context_used": 50000
+    }
+   },
+   "after_ms": 5
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_started",
+    "key": "msg-1",
+    "kind": "assistant_message"
+   },
+   "after_ms": 30
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "The CRLF fail"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "ures come fro"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "m `split_head"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "er`, which on"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "ly splits on "
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "`\\n`.\n\n| Test"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": " | Before | A"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "fter |\n|---|-"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "--|---|\n| `cr"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "lf_header` | "
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "fail | pass |"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "\n| `lf_header"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "` | pass | pa"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "ss |\n\n```rust"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "\nlet line = l"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "ine.strip_suf"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "fix('\\r').unw"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "rap_or(line);"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "\n```\n\nAll **1"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "2** header te"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-1",
+    "text": "sts pass now."
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_completed",
+    "key": "msg-1",
+    "status": "completed"
+   },
+   "after_ms": 5
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "turn_completed",
+    "outcome": {
+     "type": "completed"
+    }
+   },
+   "after_ms": 5
+  },
+  {
+   "type": "expect_outbound",
+   "label": "second prompt",
+   "frame": {
+    "type": "send_turn",
+    "text": "$any",
+    "attachments": "$any",
+    "author": "$any",
+    "cap": "$any",
+    "interaction": "$any"
+   }
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "turn_started",
+    "native_turn_id": "t2"
+   },
+   "after_ms": 80
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_started",
+    "key": "msg-2",
+    "kind": "assistant_message"
+   },
+   "after_ms": 40
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "Thanks, "
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "I read b"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "oth atta"
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "text_delta",
+    "key": "msg-2",
+    "text": "chments."
+   },
+   "after_ms": 20
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "item_completed",
+    "key": "msg-2",
+    "status": "completed"
+   },
+   "after_ms": 5
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "usage",
+    "usage": {
+     "input": 90000,
+     "output": 2400,
+     "context_window": 200000,
+     "context_used": 160000
+    }
+   },
+   "after_ms": 5
+  },
+  {
+   "type": "emit_inbound",
+   "frame": {
+    "type": "turn_completed",
+    "outcome": {
+     "type": "completed"
+    }
+   },
+   "after_ms": 5
+  },
+  {
+   "type": "expect_outbound",
+   "label": "close",
+   "frame": {
+    "type": "close"
+   }
+  },
+  {
+   "type": "exit",
+   "status": "success"
+  }
+ ]
+}

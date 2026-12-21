@@ -1,0 +1,22 @@
+{
+  "type": "ok",
+  "id": 12,
+  "result": {
+    "type": "harnesses",
+    "harnesses": [
+      {
+        "harness": {
+          "kind": "claude"
+        },
+        "installed": true,
+        "version": "2.3.1",
+        "meets_floor": true,
+        "caps": [
+          "steer",
+          "plan_mode",
+          "images"
+        ]
+      }
+    ]
+  }
+}

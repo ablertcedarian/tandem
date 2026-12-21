@@ -1,0 +1,93 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "bench/replay"]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+publish = false
+
+# Every external dependency is declared here once so parallel agents never edit this file.
+# Crates opt in with `foo.workspace = true` and may add features locally.
+[workspace.dependencies]
+# internal
+tandem-proto = { path = "crates/tandem-proto" }
+tandem-mux = { path = "crates/tandem-mux" }
+tandem-wire = { path = "crates/tandem-wire" }
+tandem-store = { path = "crates/tandem-store" }
+tandem-fixtures = { path = "crates/tandem-fixtures" }
+# M1 (harness drivers)
+jsonl-rpc = { path = "crates/jsonl-rpc" }
+codex-proto = { path = "crates/codex-proto" }
+tandem-shim = { path = "crates/tandem-shim" }
+
+# async + sync
+tokio = { version = "1.54", features = ["full"] }
+futures = "0.3.34"
+parking_lot = "0.13"
+crossbeam-channel = "0.5.17"
+
+# serde + types
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+uuid = { version = "1.29", features = ["v7"] }
+bytes = "1.12"
+# specta 2 is still published as release candidates; pin exactly so the generated TS is stable.
+specta = { version = "=2.0.0-rc.28", features = ["derive"] }
+specta-typescript = "=0.0.15"
+specta-serde = "=0.0.15"
+
+# errors + logging
+thiserror = "2.0.21"
+anyhow = "1.0.105"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
+
+# storage, compression, crypto
+rusqlite = { version = "0.43", features = ["bundled"] }
+zstd = "0.14.5"
+snow = "0.10.3"
+sha2 = "0.11"
+# M5: Noise psk derivation (tandem-wire). Ed25519 daemon identity: relay registration and route
+# grants (tandemd relay connector signs, tandem-relay verifies); declared once here so both
+# resolve the same version.
+hkdf = "0.13"
+ed25519-dalek = "2.2"
+data-encoding = "2.11"
+rand = "0.10"
+
+# processes, terminals, transports
+# M1: killpg / setsid / PR_SET_PDEATHSIG have no safe std equivalent.
+libc = "0.2.191"
+portable-pty = "0.9"
+vt100 = "0.18"
+tokio-tungstenite = "0.30"
+clap = { version = "4.6", features = ["derive", "env"] }
+
+# test + bench
+tempfile = "3.27"
+proptest = "1.12"
+criterion = "0.8.2"
+
+# Dependencies are declared ahead of the crates that use them (see the note above).
+[workspace.lints.cargo]
+unused_workspace_dependencies = "allow"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+todo = "deny"
+unimplemented = "deny"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+debug = "line-tables-only"
+
+[profile.bench]
+debug = true

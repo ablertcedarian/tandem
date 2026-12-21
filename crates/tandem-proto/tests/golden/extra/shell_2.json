@@ -1,0 +1,13 @@
+{
+  "type": "shell",
+  "gseq": 9004,
+  "change": {
+    "type": "project_upsert",
+    "project": {
+      "project_id": "01KBGR4F05EM2RA1850M2GA185",
+      "name": "tandem",
+      "path": "/home/user/tandem",
+      "created_ms": 1764720000000
+    }
+  }
+}

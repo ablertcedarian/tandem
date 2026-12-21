@@ -1,0 +1,43 @@
+# Top-level names Claude Code creates in its config dir (CLAUDE_CONFIG_DIR / ~/.claude) that the
+# shadow-home layout (SPEC §6) already classifies. A name not listed here is drift: decide
+# whether it is shared (linked) or private before the next release. Names only; contents are
+# never read. -shm/-wal/.lock suffixes are folded into the base name.
+.claude.json
+CLAUDE.md
+agent-memory
+agents
+backups
+bridge-spawn
+cache
+commands
+credentials.json
+.credentials.json
+downloads
+file-history
+ide
+keybindings.json
+mcp-needs-auth-cache.json
+output-styles
+plans
+plugins
+policy-limits.json
+policy-limits.json.signature.json
+policy-limits.json.stamp.json
+projects
+remote
+remote-settings.json
+remote-settings.json.signature.json
+remote-settings.json.synced-at
+scheduled_tasks
+session-env
+sessions
+settings.json
+settings.local.json
+shell-snapshots
+skills
+state
+statsig
+tasks
+telemetry
+todos
+.last-cleanup

@@ -1,0 +1,12 @@
+{
+  "type": "call",
+  "id": 92,
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "rpc": {
+    "type": "member.set_quota",
+    "member_id": "01KBGR4F0AF858M2GA1850M2GA",
+    "quota": {
+      "turns_per_hour": 10
+    }
+  }
+}

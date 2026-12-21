@@ -1,0 +1,7 @@
+{
+  "type": "call",
+  "id": 99,
+  "rpc": {
+    "type": "relay.status"
+  }
+}

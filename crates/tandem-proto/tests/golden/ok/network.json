@@ -1,0 +1,55 @@
+{
+  "type": "ok",
+  "id": 44,
+  "result": {
+    "type": "network",
+    "status": {
+      "enabled": true,
+      "listening": [
+        "100.101.102.103:47821"
+      ],
+      "tls": false,
+      "routes": [
+        {
+          "kind": "direct",
+          "via": "tailscale",
+          "url": "ws://100.101.102.103:47821"
+        },
+        {
+          "kind": "direct",
+          "via": "magic_dns",
+          "url": "ws://devbox.tail1234.ts.net:47821"
+        },
+        {
+          "kind": "relay",
+          "via": "relay",
+          "url": "wss://relay.example"
+        }
+      ],
+      "clients": 2,
+      "detected": [
+        {
+          "iface": "tailscale0",
+          "ip": "100.101.102.103",
+          "via": "tailscale",
+          "bound": true
+        },
+        {
+          "iface": "eth0",
+          "ip": "192.168.1.20",
+          "via": "lan",
+          "bound": false
+        }
+      ],
+      "tailscale": {
+        "dns_name": "devbox.tail1234.ts.net",
+        "ips": [
+          "100.101.102.103"
+        ]
+      },
+      "web": [
+        "http://100.101.102.103:47822"
+      ]
+    }
+  }
+}

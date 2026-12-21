@@ -1,0 +1,15 @@
+{
+  "type": "call",
+  "id": 91,
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "rpc": {
+    "type": "member.set_cap",
+    "member_id": "01KBGR4F0AF858M2GA1850M2GA",
+    "cap": {
+      "mode": "auto-accept-edits",
+      "exec": "ask",
+      "network": "allow",
+      "writes_outside_worktree": "ask"
+    }
+  }
+}

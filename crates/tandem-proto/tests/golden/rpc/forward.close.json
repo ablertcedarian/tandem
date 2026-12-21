@@ -1,0 +1,9 @@
+{
+  "type": "call",
+  "id": 63,
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "rpc": {
+    "type": "forward.close",
+    "port": 5173
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "ok",
+  "id": 13,
+  "result": {
+    "type": "models",
+    "models": [
+      {
+        "id": "claude-opus-5-5",
+        "label": "Opus 5.5",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "max"
+        ],
+        "default_effort": "high",
+        "images": true
+      }
+    ]
+  }
+}

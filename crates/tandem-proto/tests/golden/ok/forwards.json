@@ -1,0 +1,19 @@
+{
+  "type": "ok",
+  "id": 28,
+  "result": {
+    "type": "forwards",
+    "forwards": [
+      {
+        "port": 5173,
+        "host": "127.0.0.1",
+        "channel_id": "01KBGR4F0DFM6RT38D1M6GT38D",
+        "label": "vite",
+        "detected": true,
+        "thread_id": "01KBGR4F01E40R2081040G2081",
+        "pty_id": "01KBGR4F0CFG68R30C1G60R30C",
+        "pid": 4242
+      }
+    ]
+  }
+}

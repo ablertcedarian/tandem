@@ -1,0 +1,103 @@
+{
+  "type": "ok",
+  "id": 45,
+  "result": {
+    "type": "pull_request",
+    "pr": {
+      "number": 42,
+      "url": "https://github.com/acme/app/pull/42",
+      "title": "Fix login",
+      "state": "open",
+      "is_draft": true,
+      "head_branch": "tandem/fix-login",
+      "head_sha": "9f2c1e0",
+      "checks": {
+        "passed": 3,
+        "failed": 1,
+        "pending": 1,
+        "failing": [
+          "test (ubuntu)"
+        ]
+      },
+      "mergeable": "mergeable",
+      "review_decision": "REVIEW_REQUIRED",
+      "feedback_count": 2
+    },
+    "autofix": {
+      "enabled": true,
+      "fixes": 1,
+      "last_fix_ms": 1700000000000,
+      "last_reason": "1 failing check",
+      "watching": "Watching #42",
+      "last_poll_ms": 1700000060000,
+      "bound_pr": 42,
+      "log": [
+        {
+          "at_ms": 1700000000000,
+          "kind": "started",
+          "text": "Turned on"
+        },
+        {
+          "at_ms": 1700000000000,
+          "kind": "fix",
+          "text": "1 failing check: test (ubuntu)"
+        }
+      ]
+    },
+    "prs": [
+      {
+        "url": "https://github.com/acme/app/pull/42",
+        "source": "branch",
+        "info": {
+          "number": 42,
+          "url": "https://github.com/acme/app/pull/42",
+          "title": "Fix login",
+          "state": "open",
+          "is_draft": true,
+          "head_branch": "tandem/fix-login",
+          "head_sha": "9f2c1e0",
+          "checks": {
+            "passed": 3,
+            "failed": 1,
+            "pending": 1,
+            "failing": [
+              "test (ubuntu)"
+            ]
+          },
+          "mergeable": "mergeable",
+          "review_decision": "REVIEW_REQUIRED",
+          "feedback_count": 2
+        },
+        "autofix": {
+          "enabled": true,
+          "fixes": 1,
+          "last_fix_ms": 1700000000000,
+          "last_reason": "1 failing check",
+          "watching": "Watching #42",
+          "last_poll_ms": 1700000060000,
+          "log": [
+            {
+              "at_ms": 1700000000000,
+              "kind": "started",
+              "text": "Turned on"
+            },
+            {
+              "at_ms": 1700000000000,
+              "kind": "fix",
+              "text": "1 failing check: test (ubuntu)"
+            }
+          ]
+        }
+      },
+      {
+        "url": "https://github.com/acme/infra/pull/7",
+        "source": "added",
+        "note": "Could not resolve to a PullRequest",
+        "autofix": {
+          "enabled": false,
+          "fixes": 0
+        }
+      }
+    ]
+  }
+}

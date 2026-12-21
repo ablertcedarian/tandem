@@ -1,0 +1,13 @@
+{
+  "name": "@tandem/guest-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Browser guest client: the invite-join and viewer/driver subset of apps/ui, built for a versioned immutable bucket (SPEC 10.7). Uses apps/ui's toolchain (run pnpm install in apps/ui first).",
+  "scripts": {
+    "build": "node ../ui/node_modules/vite/bin/vite.js build --config vite.config.ts",
+    "dev": "node ../ui/node_modules/vite/bin/vite.js --config vite.config.ts",
+    "typecheck": "node ../ui/node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
+    "verify": "node scripts/verify-hashes.mjs"
+  }
+}

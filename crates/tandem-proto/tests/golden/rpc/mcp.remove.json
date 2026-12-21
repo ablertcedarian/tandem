@@ -1,0 +1,12 @@
+{
+  "type": "call",
+  "id": 47,
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "rpc": {
+    "type": "mcp.remove",
+    "name": "github",
+    "scope": {
+      "type": "global"
+    }
+  }
+}

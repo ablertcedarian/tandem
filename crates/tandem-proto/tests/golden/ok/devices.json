@@ -1,0 +1,27 @@
+{
+  "type": "ok",
+  "id": 39,
+  "result": {
+    "type": "devices",
+    "devices": [
+      {
+        "device_id": "01KBGR4F0FFW7RY3RF1W7GY3RF",
+        "principal": {
+          "id": "01KBGR4F09F44RJ289144GJ289",
+          "kind": "owner_device",
+          "name": "user's iPhone"
+        },
+        "info": {
+          "name": "user's iPhone",
+          "kind": "phone",
+          "platform": "ios"
+        },
+        "key_fingerprint": "7K2Q-9DXM-A1BC-4",
+        "created_ms": 1764720001000,
+        "last_seen_ms": 1764720020000,
+        "online": true,
+        "push": "apns"
+      }
+    ]
+  }
+}

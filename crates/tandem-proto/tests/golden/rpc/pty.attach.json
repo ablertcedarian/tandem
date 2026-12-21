@@ -1,0 +1,8 @@
+{
+  "type": "call",
+  "id": 56,
+  "rpc": {
+    "type": "pty.attach",
+    "pty_id": "01KBGR4F0CFG68R30C1G60R30C"
+  }
+}

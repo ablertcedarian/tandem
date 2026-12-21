@@ -1,0 +1,9 @@
+{
+  "type": "ok",
+  "id": 41,
+  "result": {
+    "type": "relay_grant",
+    "grant": "eyJ2IjoxfQ.c2ln",
+    "expires_ms": 1772496000000
+  }
+}

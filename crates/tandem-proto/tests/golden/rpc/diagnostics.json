@@ -1,0 +1,7 @@
+{
+  "type": "call",
+  "id": 75,
+  "rpc": {
+    "type": "diagnostics"
+  }
+}

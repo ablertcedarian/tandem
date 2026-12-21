@@ -1,0 +1,35 @@
+{
+  "type": "ok",
+  "id": 46,
+  "result": {
+    "type": "forked",
+    "thread": {
+      "thread_id": "01KBGR4F01E40R2081040G2081",
+      "project_id": "01KBGR4F05EM2RA1850M2GA185",
+      "title": "Fix login redirect",
+      "status": "running",
+      "selection": {
+        "harness": {
+          "kind": "claude"
+        },
+        "account_id": "01KBGR4F06ER38C1G60R30C1G6",
+        "model": "claude-opus-5-5",
+        "effort": "high",
+        "mode": "auto-accept-edits",
+        "interaction": "default"
+      },
+      "head_seq": 42,
+      "created_ms": 1764720000000,
+      "updated_ms": 1764720060000,
+      "pinned_ms": 1764720001000,
+      "worktree": {
+        "path": "/home/user/.tandem/worktrees/fix-login",
+        "branch": "tandem/fix-login",
+        "base_branch": "main"
+      },
+      "tainted": false,
+      "watchers": 2
+    },
+    "prompt": "Try the other approach"
+  }
+}

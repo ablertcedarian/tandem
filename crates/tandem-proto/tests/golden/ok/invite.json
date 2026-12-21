@@ -1,0 +1,20 @@
+{
+  "type": "ok",
+  "id": 31,
+  "result": {
+    "type": "invite",
+    "invite": {
+      "invite_id": "01KBGR4F0BFC5RP2RB1C5GP2RB",
+      "threads": [
+        "01KBGR4F01E40R2081040G2081"
+      ],
+      "role": "viewer",
+      "max_uses": 1,
+      "uses": 0,
+      "expires_ms": 1764806400000,
+      "knock": true,
+      "revoked": false,
+      "link": "https://join.tandem.dev/j#v1.redacted"
+    }
+  }
+}

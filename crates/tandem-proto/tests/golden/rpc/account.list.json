@@ -1,0 +1,7 @@
+{
+  "type": "call",
+  "id": 39,
+  "rpc": {
+    "type": "account.list"
+  }
+}

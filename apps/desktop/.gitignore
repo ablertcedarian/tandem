@@ -1,0 +1,7 @@
+node_modules/
+src-tauri/gen/
+src-tauri/binaries/*
+src-tauri/resources/daemons/*
+!src-tauri/resources/daemons/README.md
+src-tauri/resources/web/*
+!src-tauri/resources/web/README.md

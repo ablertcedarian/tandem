@@ -1,0 +1,10 @@
+# BuildKit reads <Dockerfile>.dockerignore for this Dockerfile only: send just what the relay
+# build needs (the repo root also holds target/, node_modules and app bundles).
+*
+!Cargo.toml
+!Cargo.lock
+!rust-toolchain.toml
+!crates/
+!bench/replay/
+crates/**/target
+crates/**/tests/fixtures

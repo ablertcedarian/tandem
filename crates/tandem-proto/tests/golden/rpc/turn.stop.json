@@ -1,0 +1,10 @@
+{
+  "type": "call",
+  "id": 21,
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "rpc": {
+    "type": "turn.stop",
+    "thread_id": "01KBGR4F01E40R2081040G2081",
+    "run_id": "01KBGR4F04EG2881040G208104"
+  }
+}

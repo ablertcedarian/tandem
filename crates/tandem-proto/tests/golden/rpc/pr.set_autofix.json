@@ -1,0 +1,11 @@
+{
+  "type": "call",
+  "id": 103,
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "rpc": {
+    "type": "pr.set_autofix",
+    "thread_id": "01KBGR4F01E40R2081040G2081",
+    "enabled": true,
+    "pr": "https://github.com/acme/app/pull/42"
+  }
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-relay-env-connect"
+description = "Enables the relay_env_connect command without any pre-configured scope."
+commands.allow = ["relay_env_connect"]
+
+[[permission]]
+identifier = "deny-relay-env-connect"
+description = "Denies the relay_env_connect command without any pre-configured scope."
+commands.deny = ["relay_env_connect"]

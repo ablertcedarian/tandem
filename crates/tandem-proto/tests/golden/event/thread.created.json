@@ -1,0 +1,27 @@
+{
+  "type": "event",
+  "thread_id": "01KBGR4F01E40R2081040G2081",
+  "seq": 1,
+  "at_ms": 1764720000100,
+  "author": {
+    "principal": "01KBGR4F09F44RJ289144GJ289",
+    "kind": "human",
+    "name": "user"
+  },
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "event": {
+    "type": "thread.created",
+    "project_id": "01KBGR4F05EM2RA1850M2GA185",
+    "title": "New thread",
+    "selection": {
+      "harness": {
+        "kind": "claude"
+      },
+      "account_id": "01KBGR4F06ER38C1G60R30C1G6",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "mode": "auto-accept-edits",
+      "interaction": "default"
+    }
+  }
+}

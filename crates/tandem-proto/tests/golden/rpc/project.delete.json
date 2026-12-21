@@ -1,0 +1,9 @@
+{
+  "type": "call",
+  "id": 4,
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "rpc": {
+    "type": "project.delete",
+    "project_id": "01KBGR4F05EM2RA1850M2GA185"
+  }
+}

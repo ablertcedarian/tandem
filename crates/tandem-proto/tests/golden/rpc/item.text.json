@@ -1,0 +1,10 @@
+{
+  "type": "call",
+  "id": 18,
+  "rpc": {
+    "type": "item.text",
+    "thread_id": "01KBGR4F01E40R2081040G2081",
+    "item_id": "01KBGR4F02E81840G2081040G2",
+    "from": 1024
+  }
+}

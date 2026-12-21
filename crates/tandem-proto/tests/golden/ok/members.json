@@ -1,0 +1,38 @@
+{
+  "type": "ok",
+  "id": 30,
+  "result": {
+    "type": "members",
+    "members": [
+      {
+        "member_id": "01KBGR4F0AF858M2GA1850M2GA",
+        "principal": {
+          "id": "01KBGR4F0EFR78W3GE1R70W3GE",
+          "kind": "guest",
+          "name": "Bob"
+        },
+        "thread_id": "01KBGR4F01E40R2081040G2081",
+        "role": "commenter",
+        "joined_ms": 1764720010000,
+        "online": true,
+        "cap": {
+          "mode": "auto-accept-edits",
+          "exec": "deny",
+          "network": "ask",
+          "writes_outside_worktree": "ask"
+        },
+        "quota": {
+          "turns_per_hour": 20,
+          "tokens_per_day": 2000000
+        },
+        "usage": {
+          "turns_last_hour": 3,
+          "tokens_today": 120000
+        }
+      }
+    ],
+    "share": {
+      "pty_view": true
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "ok",
+  "id": 26,
+  "result": {
+    "type": "ptys",
+    "ptys": [
+      {
+        "pty_id": "01KBGR4F0CFG68R30C1G60R30C",
+        "channel_id": "01KBGR4F0DFM6RT38D1M6GT38D",
+        "cols": 120,
+        "rows": 32,
+        "thread_id": "01KBGR4F01E40R2081040G2081",
+        "cwd": "/home/user/tandem",
+        "title": "zsh",
+        "exit": {
+          "code": 0
+        }
+      }
+    ]
+  }
+}

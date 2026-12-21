@@ -1,0 +1,7 @@
+{
+  "type": "call",
+  "id": 90,
+  "rpc": {
+    "type": "member.list_all"
+  }
+}

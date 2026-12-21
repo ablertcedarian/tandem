@@ -1,0 +1,12 @@
+{
+  "type": "ok",
+  "id": 9,
+  "result": {
+    "type": "item_text",
+    "item_id": "01KBGR4F02E81840G2081040G2",
+    "from": 1024,
+    "text": "rest of the text",
+    "text_len": 1040,
+    "complete": false
+  }
+}

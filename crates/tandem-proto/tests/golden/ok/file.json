@@ -1,0 +1,16 @@
+{
+  "type": "ok",
+  "id": 49,
+  "result": {
+    "type": "file",
+    "file": {
+      "path": "docs/PLAN.md",
+      "size": 18,
+      "mime": "text/markdown",
+      "body": {
+        "type": "text",
+        "text": "# Plan\n\n- [ ] ship\n"
+      }
+    }
+  }
+}

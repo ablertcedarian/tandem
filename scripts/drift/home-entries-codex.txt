@@ -1,0 +1,38 @@
+# Top-level names Codex creates in CODEX_HOME (~/.codex) that the shadow-home layout (SPEC §6)
+# already classifies. A name not listed here is drift (for example a bumped sqlite schema
+# suffix): decide shared vs private before the next release. Names only; contents are never
+# read. -shm/-wal/.lock suffixes are folded into the base name.
+AGENTS.md
+app-server-control
+app-server-daemon
+archived_sessions
+attachments
+auth.json
+auth.lock
+cache
+config.toml
+goals_1.sqlite
+history.jsonl
+installation_id
+log
+logs_2.sqlite
+memories_1.sqlite
+models_cache.json
+packages
+plugins
+queue_1.sqlite
+session_index.jsonl
+sessions
+shell_snapshots
+skills
+state_5.sqlite
+thread-writer-locks
+thread_history_1.sqlite
+tmp
+tui-thread-reference-capabilities
+version.json
+visualizations
+worktrees
+.sandbox_migration
+.sqlite-maintenance
+.tmp

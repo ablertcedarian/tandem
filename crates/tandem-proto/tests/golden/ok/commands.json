@@ -1,0 +1,14 @@
+{
+  "type": "ok",
+  "id": 14,
+  "result": {
+    "type": "commands",
+    "commands": [
+      {
+        "name": "review",
+        "description": "Review the current diff",
+        "argument_hint": "[focus]"
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-enrollment-grant-expires"
+description = "Enables the enrollment_grant_expires command without any pre-configured scope."
+commands.allow = ["enrollment_grant_expires"]
+
+[[permission]]
+identifier = "deny-enrollment-grant-expires"
+description = "Denies the enrollment_grant_expires command without any pre-configured scope."
+commands.deny = ["enrollment_grant_expires"]

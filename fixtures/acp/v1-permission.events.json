@@ -1,0 +1,233 @@
+[
+  {
+    "type": "session_started",
+    "native_session_id": "e73e8147ed945ab19856d5056ab385c7",
+    "caps": {
+      "fork": false,
+      "rollback": false,
+      "steer": true,
+      "plan_mode": false,
+      "images": false,
+      "mcp_http": false,
+      "native_cross_account_resume": false,
+      "set_model_mid_session": true,
+      "effort": false,
+      "stop_task": false,
+      "rollback_by_fork": false,
+      "modes": [
+        "approval-required",
+        "auto-accept-edits",
+        "auto",
+        "full-access"
+      ]
+    }
+  },
+  {
+    "type": "turn_started"
+  },
+  {
+    "type": "item_started",
+    "key": "msg-1-1",
+    "kind": "assistant_message",
+    "meta": {}
+  },
+  {
+    "type": "text_delta",
+    "key": "msg-1-1",
+    "text": "I'll help you with that. Let me start by reading some files to understand the current situation."
+  },
+  {
+    "type": "item_completed",
+    "key": "msg-1-1",
+    "status": "completed"
+  },
+  {
+    "type": "item_started",
+    "key": "call_1",
+    "kind": "tool_call",
+    "meta": {
+      "title": "Reading project files",
+      "tool_name": "read",
+      "input": {
+        "path": "/project/README.md"
+      },
+      "paths": [
+        "/project/README.md"
+      ]
+    },
+    "raw": {
+      "kind": "read",
+      "locations": [
+        {
+          "path": "/project/README.md"
+        }
+      ],
+      "rawInput": {
+        "path": "/project/README.md"
+      },
+      "sessionUpdate": "tool_call",
+      "status": "pending",
+      "title": "Reading project files",
+      "toolCallId": "call_1"
+    }
+  },
+  {
+    "type": "item_completed",
+    "key": "call_1",
+    "status": "completed",
+    "final_text": "# My Project\n\nThis is a sample project...",
+    "raw": {
+      "content": [
+        {
+          "content": {
+            "text": "# My Project\n\nThis is a sample project...",
+            "type": "text"
+          },
+          "type": "content"
+        }
+      ],
+      "rawOutput": {
+        "content": "# My Project\n\nThis is a sample project..."
+      },
+      "sessionUpdate": "tool_call_update",
+      "status": "completed",
+      "toolCallId": "call_1"
+    }
+  },
+  {
+    "type": "item_started",
+    "key": "msg-1-2",
+    "kind": "assistant_message",
+    "meta": {}
+  },
+  {
+    "type": "text_delta",
+    "key": "msg-1-2",
+    "text": " Now I understand the project structure. I need to make some changes to improve it."
+  },
+  {
+    "type": "item_completed",
+    "key": "msg-1-2",
+    "status": "completed"
+  },
+  {
+    "type": "item_started",
+    "key": "call_2",
+    "kind": "file_change",
+    "meta": {
+      "title": "Modifying critical configuration file",
+      "tool_name": "edit",
+      "input": {
+        "content": "{\"database\": {\"host\": \"new-host\"}}",
+        "path": "/project/config.json"
+      },
+      "paths": [
+        "/project/config.json"
+      ]
+    },
+    "raw": {
+      "kind": "edit",
+      "locations": [
+        {
+          "path": "/project/config.json"
+        }
+      ],
+      "rawInput": {
+        "content": "{\"database\": {\"host\": \"new-host\"}}",
+        "path": "/project/config.json"
+      },
+      "sessionUpdate": "tool_call",
+      "status": "pending",
+      "title": "Modifying critical configuration file",
+      "toolCallId": "call_2"
+    }
+  },
+  {
+    "type": "request_opened",
+    "key": "rpc:0",
+    "kind": "file-change",
+    "title": "Modifying critical configuration file",
+    "detail": "/home/user/project/config.json",
+    "options": [
+      {
+        "decision": "accept",
+        "label": "Allow this change"
+      },
+      {
+        "decision": "decline",
+        "label": "Skip this change"
+      }
+    ],
+    "item": "call_2",
+    "raw": {
+      "options": [
+        {
+          "kind": "allow_once",
+          "name": "Allow this change",
+          "optionId": "allow"
+        },
+        {
+          "kind": "reject_once",
+          "name": "Skip this change",
+          "optionId": "reject"
+        }
+      ],
+      "sessionId": "e73e8147ed945ab19856d5056ab385c7",
+      "toolCall": {
+        "kind": "edit",
+        "locations": [
+          {
+            "path": "/home/user/project/config.json"
+          }
+        ],
+        "rawInput": {
+          "content": "{\"database\": {\"host\": \"new-host\"}}",
+          "path": "/home/user/project/config.json"
+        },
+        "status": "pending",
+        "title": "Modifying critical configuration file",
+        "toolCallId": "call_2"
+      }
+    }
+  },
+  {
+    "type": "item_completed",
+    "key": "call_2",
+    "status": "completed",
+    "raw": {
+      "rawOutput": {
+        "message": "Configuration updated",
+        "success": true
+      },
+      "sessionUpdate": "tool_call_update",
+      "status": "completed",
+      "toolCallId": "call_2"
+    }
+  },
+  {
+    "type": "item_started",
+    "key": "msg-1-3",
+    "kind": "assistant_message",
+    "meta": {}
+  },
+  {
+    "type": "text_delta",
+    "key": "msg-1-3",
+    "text": " Perfect! I've successfully updated the configuration. The changes have been applied."
+  },
+  {
+    "type": "item_completed",
+    "key": "msg-1-3",
+    "status": "completed"
+  },
+  {
+    "type": "turn_completed",
+    "outcome": {
+      "type": "completed"
+    }
+  },
+  {
+    "type": "exited",
+    "code": 0
+  }
+]

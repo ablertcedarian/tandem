@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-env-disconnect"
+description = "Enables the env_disconnect command without any pre-configured scope."
+commands.allow = ["env_disconnect"]
+
+[[permission]]
+identifier = "deny-env-disconnect"
+description = "Denies the env_disconnect command without any pre-configured scope."
+commands.deny = ["env_disconnect"]

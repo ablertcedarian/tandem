@@ -1,0 +1,26 @@
+[package]
+name = "jsonl-rpc"
+description = "Child-process JSONL / JSON-RPC connections: process groups, bounded writer, pending map, stderr tail."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+tokio.workspace = true
+futures.workspace = true
+parking_lot.workspace = true
+bytes.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+libc.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tempfile.workspace = true
+
+[lints]
+workspace = true

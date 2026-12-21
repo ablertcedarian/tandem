@@ -1,0 +1,32 @@
+[package]
+name = "tandem-wire"
+description = "tandem L0/L1: transports (unix, stdio, dev WebSocket), streaming zstd contexts, Noise sessions."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+tandem-mux.workspace = true
+bytes.workspace = true
+futures.workspace = true
+tokio.workspace = true
+tokio-tungstenite.workspace = true
+snow.workspace = true
+# M5: psk derivation (HKDF-SHA256) and the pairing SAS.
+hkdf.workspace = true
+sha2.workspace = true
+zstd.workspace = true
+libc.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+proptest.workspace = true
+serde_json.workspace = true
+data-encoding.workspace = true
+
+[lints]
+workspace = true

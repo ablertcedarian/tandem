@@ -1,0 +1,8 @@
+{
+  "type": "call",
+  "id": 23,
+  "rpc": {
+    "type": "command.list",
+    "thread_id": "01KBGR4F01E40R2081040G2081"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "type": "call",
+  "id": 86,
+  "rpc": {
+    "type": "device.list"
+  }
+}

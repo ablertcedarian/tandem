@@ -1,0 +1,27 @@
+{
+  "type": "call",
+  "id": 46,
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "rpc": {
+    "type": "mcp.add",
+    "name": "github",
+    "scope": {
+      "type": "project",
+      "project_id": "01KBGR4F05EM2RA1850M2GA185"
+    },
+    "transport": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-github"
+      ],
+      "env": [
+        {
+          "name": "GITHUB_TOKEN",
+          "value": "${GITHUB_TOKEN}"
+        }
+      ]
+    }
+  }
+}

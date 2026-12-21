@@ -1,0 +1,34 @@
+{
+  "type": "ok",
+  "id": 29,
+  "result": {
+    "type": "settings",
+    "settings": {
+      "scope": {
+        "type": "daemon"
+      },
+      "values": {
+        "defaults.mode": "auto"
+      },
+      "effective": {
+        "defaults.mode": "auto",
+        "worktree.per_thread": false
+      },
+      "sources": {
+        "defaults.mode": "daemon",
+        "worktree.per_thread": "repo"
+      },
+      "repo": {
+        "path": "/home/u/src/app/tandem.json",
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "values": {
+          "worktree.per_thread": false
+        },
+        "trusted": true,
+        "errors": [
+          "power.keep_awake: daemon-only setting"
+        ]
+      }
+    }
+  }
+}

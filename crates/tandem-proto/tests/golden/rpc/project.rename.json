@@ -1,0 +1,10 @@
+{
+  "type": "call",
+  "id": 3,
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "rpc": {
+    "type": "project.rename",
+    "project_id": "01KBGR4F05EM2RA1850M2GA185",
+    "name": "tandem (main)"
+  }
+}

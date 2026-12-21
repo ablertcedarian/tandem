@@ -1,0 +1,18 @@
+{
+  "type": "shell",
+  "gseq": 9012,
+  "change": {
+    "type": "sign_in",
+    "account_id": "01KBGR4F06ER38C1G60R30C1G6",
+    "challenge": {
+      "flow_id": "flow-1",
+      "url": "https://claude.ai/oauth/authorize?x",
+      "paste_back": true,
+      "expires_ms": 1764720600000
+    },
+    "state": {
+      "type": "completed",
+      "identity": "org-1"
+    }
+  }
+}

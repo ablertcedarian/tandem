@@ -1,0 +1,12 @@
+{
+  "type": "call",
+  "id": 96,
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "rpc": {
+    "type": "push.register",
+    "platform": "apns",
+    "token": "redacted-apns-token",
+    "environment": "sandbox",
+    "app_id": "dev.tandem.app"
+  }
+}

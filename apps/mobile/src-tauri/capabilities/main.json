@@ -1,0 +1,30 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "main",
+  "description": "The phone app's only window: relay environments and their link commands, content-free push, and the QR scanner. No shell, fs, http or opener plugin in the webview (links go through open_external's http(s) check); agent and guest HTML renders in sandboxed iframes on the tandem-frame: scheme, which no capability covers (SPEC 10.7).",
+  "windows": ["main"],
+  "platforms": ["iOS", "android", "macOS", "linux", "windows"],
+  "permissions": [
+    "core:default",
+    "allow-relay-env-connect",
+    "allow-relay-env-sas",
+    "allow-enrollment-store",
+    "allow-enrollment-load",
+    "allow-enrollment-forget",
+    "allow-enrollment-grant-expires",
+    "allow-enrollment-set-grant",
+    "allow-enrollment-set-routes",
+    "allow-enrollment-routes",
+    "allow-enrollment-set-route-prefs",
+    "allow-route-probe",
+    "allow-env-send",
+    "allow-env-upload",
+    "allow-env-chan-send",
+    "allow-env-chan-ack",
+    "allow-env-chan-close",
+    "allow-env-disconnect",
+    "allow-open-external",
+    "allow-take-opened-link",
+    "tandem-push:default"
+  ]
+}

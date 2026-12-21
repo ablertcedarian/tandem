@@ -1,0 +1,7 @@
+{
+  "type": "call",
+  "id": 60,
+  "rpc": {
+    "type": "pty.list"
+  }
+}

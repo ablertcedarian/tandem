@@ -1,0 +1,27 @@
+{
+  "type": "ok",
+  "id": 34,
+  "result": {
+    "type": "diagnostics",
+    "report": {
+      "daemon_version": "0.0.1",
+      "daemon_id": "D7XK4",
+      "uptime_ms": 61000,
+      "loaded_threads": 2,
+      "connections": 1,
+      "checks": [
+        {
+          "name": "claude",
+          "ok": true,
+          "detail": "/usr/local/bin/claude"
+        }
+      ],
+      "counters": {
+        "hub.resyncs": 0
+      },
+      "log_tail": [
+        "WARN tandemd: accept failed"
+      ]
+    }
+  }
+}

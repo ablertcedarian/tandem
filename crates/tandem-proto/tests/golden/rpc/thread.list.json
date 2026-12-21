@@ -1,0 +1,11 @@
+{
+  "type": "call",
+  "id": 6,
+  "rpc": {
+    "type": "thread.list",
+    "project_id": "01KBGR4F05EM2RA1850M2GA185",
+    "include_archived": false,
+    "cursor": "c2VxOjQy",
+    "limit": 50
+  }
+}

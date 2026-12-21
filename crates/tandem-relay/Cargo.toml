@@ -1,0 +1,47 @@
+[package]
+name = "tandem-relay"
+description = "tandem relay (SPEC §10.1): daemon rendezvous by daemon_id, ciphertext-only splicing, content-free push, OAuth redirect forwarding."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "tandem-relay"
+path = "src/main.rs"
+
+[dependencies]
+tandem-proto.workspace = true
+tandem-wire.workspace = true
+tokio.workspace = true
+futures.workspace = true
+parking_lot.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+ed25519-dalek.workspace = true
+data-encoding.workspace = true
+rand.workspace = true
+bytes.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+clap.workspace = true
+# Declared here (not in the root manifest) like tandemd's axum/reqwest (M1 precedent).
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "ws", "query", "form"] }
+# APNs needs HTTP/2 (ALPN h2 over rustls); FCM HTTP v1 and the metadata token are HTTP/1.1.
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "http2"] }
+# APNs provider tokens are ES256 JWTs signed with the team's .p8 (PKCS#8 P-256) key.
+p256 = { version = "0.14", default-features = false, features = ["ecdsa", "pem", "std"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tokio-tungstenite.workspace = true
+tandem-wire.workspace = true
+axum = { version = "0.8", default-features = false, features = ["http1", "http2", "tokio", "json"] }
+p256 = { version = "0.14", default-features = false, features = ["ecdsa", "pem", "std", "alloc"] }
+
+[lints]
+workspace = true

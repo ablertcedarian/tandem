@@ -1,0 +1,8 @@
+{
+  "type": "call",
+  "id": 78,
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "rpc": {
+    "type": "mcp.transfer_key"
+  }
+}

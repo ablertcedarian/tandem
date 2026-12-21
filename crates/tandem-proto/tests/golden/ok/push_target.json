@@ -1,0 +1,9 @@
+{
+  "type": "ok",
+  "id": 43,
+  "result": {
+    "type": "push_target",
+    "thread_id": "01KBGR4F01E40R2081040G2081",
+    "phase": "waiting_for_approval"
+  }
+}

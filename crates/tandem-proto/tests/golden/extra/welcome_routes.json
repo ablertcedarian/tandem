@@ -1,0 +1,33 @@
+{
+  "type": "welcome",
+  "proto": 1,
+  "daemon_version": "0.0.1",
+  "daemon_id": "D8ZR2N6X4V0Q1M3K5J7H9G2F4E",
+  "caps": [
+    "channels.v1",
+    "zstd"
+  ],
+  "principal": {
+    "id": "01KBGR4F09F44RJ289144GJ289",
+    "kind": "owner",
+    "name": "user"
+  },
+  "roles": [],
+  "routes": [
+    {
+      "kind": "direct",
+      "via": "tailscale",
+      "url": "ws://100.101.102.103:47821"
+    },
+    {
+      "kind": "direct",
+      "via": "magic_dns",
+      "url": "ws://devbox.tail1234.ts.net:47821"
+    },
+    {
+      "kind": "relay",
+      "via": "relay",
+      "url": "wss://relay.example"
+    }
+  ]
+}

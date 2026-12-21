@@ -1,0 +1,8 @@
+{
+  "type": "shell",
+  "gseq": 9007,
+  "change": {
+    "type": "account_removed",
+    "account_id": "01KBGR4F06ER38C1G60R30C1G6"
+  }
+}

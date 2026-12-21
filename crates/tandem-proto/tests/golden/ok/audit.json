@@ -1,0 +1,23 @@
+{
+  "type": "ok",
+  "id": 40,
+  "result": {
+    "type": "audit",
+    "entries": [
+      {
+        "audit_seq": 499,
+        "at_ms": 1764720012000,
+        "actor": {
+          "principal": "01KBGR4F09F44RJ289144GJ289",
+          "kind": "human",
+          "name": "user"
+        },
+        "action": "role_changed",
+        "thread_id": "01KBGR4F01E40R2081040G2081",
+        "target": "01KBGR4F0AF858M2GA1850M2GA",
+        "detail": "viewer -> approver"
+      }
+    ],
+    "next_before": 499
+  }
+}

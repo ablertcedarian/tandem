@@ -1,0 +1,23 @@
+{
+  "type": "ok",
+  "id": 33,
+  "result": {
+    "type": "settings_schema",
+    "settings": [
+      {
+        "key": "defaults.mode",
+        "kind": {
+          "type": "one_of",
+          "choices": [
+            "approval-required",
+            "auto"
+          ]
+        },
+        "nullable": false,
+        "project": true,
+        "default": "auto",
+        "doc": "Runtime mode for new threads."
+      }
+    ]
+  }
+}

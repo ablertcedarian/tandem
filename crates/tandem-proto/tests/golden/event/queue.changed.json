@@ -1,0 +1,39 @@
+{
+  "type": "event",
+  "thread_id": "01KBGR4F01E40R2081040G2081",
+  "seq": 12,
+  "at_ms": 1764720001200,
+  "author": {
+    "principal": "01KBGR4F09F44RJ289144GJ289",
+    "kind": "human",
+    "name": "user"
+  },
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "event": {
+    "type": "queue.changed",
+    "queue": [
+      {
+        "item_id": "01KBGR4F03EC1R60R30C1G60R3",
+        "author": {
+          "principal": "01KBGR4F09F44RJ289144GJ289",
+          "kind": "human",
+          "name": "user"
+        },
+        "input": {
+          "text": "Run the tests and fix what fails.",
+          "attachments": [
+            {
+              "name": "screenshot.png",
+              "mime": "image/png",
+              "blob": {
+                "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+                "size": 48213
+              }
+            }
+          ]
+        },
+        "queued_ms": 1764720007000
+      }
+    ]
+  }
+}

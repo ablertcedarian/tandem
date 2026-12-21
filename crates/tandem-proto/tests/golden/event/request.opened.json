@@ -1,0 +1,40 @@
+{
+  "type": "event",
+  "thread_id": "01KBGR4F01E40R2081040G2081",
+  "seq": 18,
+  "at_ms": 1764720001800,
+  "author": {
+    "principal": "01KBGR4F09F44RJ289144GJ289",
+    "kind": "human",
+    "name": "user"
+  },
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "event": {
+    "type": "request.opened",
+    "request": {
+      "request_id": "01KBGR4F07EW3RE1R70W3GE1R7",
+      "run_id": "01KBGR4F04EG2881040G208104",
+      "item_id": "01KBGR4F03EC1R60R30C1G60R3",
+      "kind": "command",
+      "title": "Run `rm -rf target`?",
+      "detail": "cwd: /home/user/tandem",
+      "options": [
+        {
+          "decision": "accept",
+          "label": "Yes"
+        },
+        {
+          "decision": "acceptForSession",
+          "label": "Yes, don't ask again this session",
+          "warning": "Applies to every rm"
+        },
+        {
+          "decision": "decline",
+          "label": "No"
+        }
+      ],
+      "full_access_override": "ask_rule",
+      "opened_ms": 1764720005000
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "call",
+  "id": 7,
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "rpc": {
+    "type": "thread.rename",
+    "thread_id": "01KBGR4F01E40R2081040G2081",
+    "title": "Fix login redirect"
+  }
+}

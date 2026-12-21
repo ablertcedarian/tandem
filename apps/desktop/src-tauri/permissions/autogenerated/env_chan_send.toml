@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-env-chan-send"
+description = "Enables the env_chan_send command without any pre-configured scope."
+commands.allow = ["env_chan_send"]
+
+[[permission]]
+identifier = "deny-env-chan-send"
+description = "Denies the env_chan_send command without any pre-configured scope."
+commands.deny = ["env_chan_send"]

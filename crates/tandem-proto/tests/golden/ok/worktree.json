@@ -1,0 +1,12 @@
+{
+  "type": "ok",
+  "id": 22,
+  "result": {
+    "type": "worktree",
+    "worktree": {
+      "path": "/home/user/.tandem/worktrees/fix-login",
+      "branch": "tandem/fix-login",
+      "base_branch": "main"
+    }
+  }
+}

@@ -1,0 +1,263 @@
+/* Design tokens: the tandem palette and type, tuned for a dense tool.
+   Light ("paper") is the default: warm cream surfaces, ink text, periwinkle accent.
+   Dark ("night sky") follows the system unless the user picked a theme (data-theme on <html>,
+   set from device settings): deep navy, cream text, periwinkle and lime highlights.
+   Components use only these variables. The dark values are written twice (media query and
+   data-theme) because CSS cannot share a declaration block between the two; keep them in sync. */
+
+/* Vendored variable fonts (SIL OFL 1.1, licenses beside them in /fonts; THIRD_PARTY_NOTICES.md):
+   Instrument Sans for the interface, Bitter (a slab serif) for display. Latin and Latin
+   Extended subsets; other scripts fall back to the system stacks below. */
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("/fonts/InstrumentSans-latin-normal.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("/fonts/InstrumentSans-latin-ext-normal.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("/fonts/InstrumentSans-latin-italic.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("/fonts/InstrumentSans-latin-ext-italic.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Bitter";
+  src: url("/fonts/Bitter-latin-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Bitter";
+  src: url("/fonts/Bitter-latin-ext-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Bitter";
+  src: url("/fonts/Bitter-latin-italic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Bitter";
+  src: url("/fonts/Bitter-latin-ext-italic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Brand primitives: the same in both themes. Prefer the semantic tokens below. */
+  --brand-periwinkle: #aeb8f2;
+  --brand-periwinkle-tint: #dce0fb;
+  --brand-periwinkle-shade: #4f5ba8;
+  --brand-navy: #253241;
+  --brand-navy-shade: #334861;
+  --brand-ink: #101214;
+  --brand-cream: #f7f9e8;
+  --brand-cream-warm: #f1e9d8;
+  --brand-cream-tint: #fefef8;
+  --brand-green: #bfe3c2;
+  --brand-teal: #a8ddd0;
+  --brand-lime: #dde88a;
+  --brand-peach: #f2c6a2;
+
+  /* Surfaces and text */
+  --bg: #fdfdf6;
+  --bg-subtle: #f7f9e8;
+  --bg-sunken: #eff1df;
+  --bg-elevated: #fffffb;
+  --bg-hover: rgb(37 50 65 / 0.06);
+  --fg: #101214;
+  --fg-muted: #51554d;
+  --fg-faint: #85877a;
+  --border: rgb(37 50 65 / 0.13);
+  --border-strong: rgb(37 50 65 / 0.24);
+
+  /* Accent: `--accent` is readable as text and as a fill under `--accent-fg`.
+     `--primary` is the brand periwinkle fill (primary buttons) with `--primary-fg` on top. */
+  --accent: #4f5ba8;
+  --accent-fg: #ffffff;
+  --accent-soft: #dce0fb;
+  --primary: #aeb8f2;
+  --primary-hover: #9eaaee;
+  --primary-fg: #161d2b;
+  --highlight: #dde88a;
+  --highlight-fg: #3c4210;
+
+  /* Status */
+  --danger: #b23a2b;
+  --danger-soft: #fbddd3;
+  --warning: #8a5519;
+  --warning-soft: #ffe4cd;
+  --success: #3a6b44;
+  --success-soft: #def8d6;
+  --info: #2f665b;
+  --info-soft: #d0fdf2;
+
+  /* Code */
+  --code-bg: #e9e9e0;
+  --code-fg: #494942;
+
+  /* Motifs: orbit strokes, stars, the dotted flight path. */
+  --orbit: rgb(37 50 65 / 0.3);
+  --orbit-faint: rgb(37 50 65 / 0.14);
+  --star: #4f5ba8;
+  --star-alt: #b9c43f;
+  --comet: #e39a62;
+  /* `background: var(--flight-dots)` on a 3px-tall box draws a dotted flight path.
+     `background: var(--orbit-glyph)` on an 11px round box draws a ring with one body on it;
+     spin it (see `.orbit-glyph` in app.css) for "running". */
+  --flight-dots: radial-gradient(circle, var(--orbit) 1px, transparent 1.4px) 0 50% / 8px 3px repeat-x;
+  --orbit-glyph: radial-gradient(circle at 50% 1.5px, var(--accent) 0 1.4px, transparent 1.9px),
+    radial-gradient(circle, transparent 0 3.4px, var(--orbit) 3.9px 4.3px, transparent 4.8px);
+
+  /* Elevation: borders first; shadows only whisper. */
+  --shadow-sm: 0 1px 2px rgb(37 50 65 / 0.07);
+  --shadow: 0 1px 2px rgb(37 50 65 / 0.06), 0 12px 32px -8px rgb(37 50 65 / 0.2);
+  --ring: rgb(79 91 168 / 0.32);
+  --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--ring);
+  --backdrop: rgb(37 50 65 / 0.34);
+
+  /* Type */
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Bitter", "Rockwell", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --font-mono: "Geist Mono", "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --text-xs: 11px;
+  --text-sm: 12.5px;
+  --text-md: 14px;
+  --text-lg: 17px;
+  --text-xl: 22px;
+  --text-display: 34px;
+
+  /* Shape, space, motion */
+  --radius-sm: 5px;
+  --radius: 8px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 40px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 120ms;
+  --dur: 220ms;
+  --sidebar-width: 272px;
+  --aside-width: 340px;
+  --measure: 820px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #18212d;
+    --bg-subtle: #141c27;
+    --bg-sunken: #101720;
+    --bg-elevated: #223041;
+    --bg-hover: rgb(174 184 242 / 0.09);
+    --fg: #f1f3e4;
+    --fg-muted: #a8b1bd;
+    --fg-faint: #75818f;
+    --border: rgb(174 184 242 / 0.15);
+    --border-strong: rgb(174 184 242 / 0.28);
+    --accent: #aeb8f2;
+    --accent-fg: #141b28;
+    --accent-soft: #2b3554;
+    --primary: #aeb8f2;
+    --primary-hover: #c1c9f6;
+    --primary-fg: #141b28;
+    --highlight: #dde88a;
+    --highlight-fg: #2c310b;
+    --danger: #ff9c8a;
+    --danger-soft: #45272a;
+    --warning: #f2c6a2;
+    --warning-soft: #40311f;
+    --success: #bfe3c2;
+    --success-soft: #213a32;
+    --info: #a8ddd0;
+    --info-soft: #1d3a3c;
+    --code-bg: #111923;
+    --code-fg: #cfd5dc;
+    --orbit: rgb(174 184 242 / 0.4);
+    --orbit-faint: rgb(174 184 242 / 0.16);
+    --star: #aeb8f2;
+    --star-alt: #dde88a;
+    --comet: #f2c6a2;
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 36px -8px rgb(0 0 0 / 0.6);
+    --ring: rgb(174 184 242 / 0.5);
+    --backdrop: rgb(8 12 18 / 0.6);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #18212d;
+  --bg-subtle: #141c27;
+  --bg-sunken: #101720;
+  --bg-elevated: #223041;
+  --bg-hover: rgb(174 184 242 / 0.09);
+  --fg: #f1f3e4;
+  --fg-muted: #a8b1bd;
+  --fg-faint: #75818f;
+  --border: rgb(174 184 242 / 0.15);
+  --border-strong: rgb(174 184 242 / 0.28);
+  --accent: #aeb8f2;
+  --accent-fg: #141b28;
+  --accent-soft: #2b3554;
+  --primary: #aeb8f2;
+  --primary-hover: #c1c9f6;
+  --primary-fg: #141b28;
+  --highlight: #dde88a;
+  --highlight-fg: #2c310b;
+  --danger: #ff9c8a;
+  --danger-soft: #45272a;
+  --warning: #f2c6a2;
+  --warning-soft: #40311f;
+  --success: #bfe3c2;
+  --success-soft: #213a32;
+  --info: #a8ddd0;
+  --info-soft: #1d3a3c;
+  --code-bg: #111923;
+  --code-fg: #cfd5dc;
+  --orbit: rgb(174 184 242 / 0.4);
+  --orbit-faint: rgb(174 184 242 / 0.16);
+  --star: #aeb8f2;
+  --star-alt: #dde88a;
+  --comet: #f2c6a2;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 36px -8px rgb(0 0 0 / 0.6);
+  --ring: rgb(174 184 242 / 0.5);
+  --backdrop: rgb(8 12 18 / 0.6);
+}

@@ -1,0 +1,17 @@
+{
+  "type": "ok",
+  "id": 36,
+  "result": {
+    "type": "mcp_bundle",
+    "bundle": "AAAAMGJ1bmRsZQ",
+    "servers": [
+      "linear"
+    ],
+    "skipped": [
+      {
+        "name": "local-db",
+        "reason": "project-scoped servers stay on their daemon"
+      }
+    ]
+  }
+}

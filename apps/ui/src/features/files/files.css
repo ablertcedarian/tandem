@@ -1,0 +1,97 @@
+/* Files pane: one file of the thread's directory. The aside widens like the diff pane. */
+.thread-view.has-aside:has(.files-panel) {
+  grid-template-columns: minmax(0, 1fr) min(45vw, 820px);
+}
+
+.thread-aside:has(.files-panel) {
+  overflow: hidden;
+}
+
+.files-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.files-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.files-open {
+  flex: 1;
+  min-width: 0;
+}
+
+.files-path {
+  width: 100%;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+}
+
+.files-meta {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: space-between;
+  padding: var(--space-1) var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.files-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+
+.files-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.files-md {
+  padding: var(--space-3) var(--space-4);
+}
+
+.files-text {
+  margin: 0;
+  padding: var(--space-3);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  white-space: pre;
+  tab-size: 4;
+}
+
+.files-frame {
+  flex: 1;
+  display: flex;
+  margin: var(--space-2);
+}
+
+.files-frame .isolated-frame {
+  flex: 1;
+  min-height: 400px;
+}
+
+.files-heading {
+  margin: var(--space-3) 0 var(--space-1);
+}
+
+.files-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.file-link {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  text-align: left;
+  word-break: break-all;
+}

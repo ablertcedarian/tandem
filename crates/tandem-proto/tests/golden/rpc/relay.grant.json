@@ -1,0 +1,7 @@
+{
+  "type": "call",
+  "id": 98,
+  "rpc": {
+    "type": "relay.grant"
+  }
+}

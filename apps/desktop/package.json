@@ -1,0 +1,16 @@
+{
+  "name": "@tandem/desktop",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "packageManager": "pnpm@9.15.4",
+  "scripts": {
+    "tauri": "tauri",
+    "sidecars": "sh scripts/build-sidecars.sh",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "call",
+  "id": 40,
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "rpc": {
+    "type": "account.add",
+    "harness": {
+      "kind": "codex"
+    },
+    "label": "Personal Pro",
+    "kind": "subscription"
+  }
+}

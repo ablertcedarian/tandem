@@ -1,0 +1,40 @@
+#!/bin/sh
+# Fake `claude` CLI for account tests. It never contacts anything and keeps its state in the
+# config dir it was started with, so tests can see which home a command ran against.
+# Credentials are reported by length only, never echoed.
+dir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+case "$1 $2" in
+"auth login")
+  echo "Opening browser to sign in…"
+  echo "If the browser didn't open, visit:"
+  echo "https://claude.ai/oauth/authorize?fake-$$"
+  printf "Paste code here if prompted > "
+  read -r code || exit 1
+  case "$code" in
+    ok:*)
+      mkdir -p "$dir"
+      printf '{"loggedIn":true,"authMethod":"claude.ai","email":"%s"}\n' "${code#ok:}" > "$dir/fake-status.json"
+      echo "Login successful."
+      exit 0 ;;
+    *)
+      echo "OAuth error: invalid code" >&2
+      exit 1 ;;
+  esac ;;
+"auth status")
+  if [ -n "$ANTHROPIC_API_KEY" ]; then
+    # Like the real CLI: a key login reports the method, no email or org. The key length is
+    # logged next to this script, so tests can still tell which key a command saw.
+    echo "key-len${#ANTHROPIC_API_KEY}" >> "$(dirname "$0")/auth.log"
+    printf '{"loggedIn":true,"authMethod":"api_key"}\n'
+    exit 0
+  fi
+  if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+    echo "tok-len${#CLAUDE_CODE_OAUTH_TOKEN}" >> "$(dirname "$0")/auth.log"
+    printf '{"loggedIn":true,"authMethod":"oauth_token"}\n'
+    exit 0
+  fi
+  if [ -f "$dir/fake-status.json" ]; then cat "$dir/fake-status.json"; else echo '{"loggedIn":false}'; exit 1; fi ;;
+*)
+  echo "fake claude: unsupported: $*" >&2
+  exit 2 ;;
+esac

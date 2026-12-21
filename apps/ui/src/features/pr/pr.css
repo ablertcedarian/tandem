@@ -1,0 +1,316 @@
+/* Pull request chip (thread header) and panel (thread aside). Tokens only. */
+
+.pr-chip {
+  --tone: var(--fg-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill, 999px);
+  color: var(--fg);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  white-space: nowrap;
+  background: var(--bg-elevated);
+  transition:
+    background var(--dur-fast, 0.12s) var(--ease-out, ease-out),
+    border-color var(--dur-fast, 0.12s) var(--ease-out, ease-out);
+}
+
+.pr-chip:hover {
+  background: var(--bg-hover, var(--bg-subtle));
+  border-color: var(--border-strong);
+}
+
+.pr-chip-number {
+  font-weight: 600;
+}
+
+.pr-chip-state {
+  color: var(--fg-muted);
+}
+
+.pr-chip-dot {
+  --tone: var(--fg-muted);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tone);
+  display: inline-block;
+  flex: none;
+}
+
+.pr-chip-autofix {
+  display: inline-flex;
+  color: var(--accent);
+}
+
+.tone-ok { --tone: var(--success); }
+.tone-pending { --tone: var(--warning); }
+.tone-failing,
+.tone-conflict { --tone: var(--danger); }
+.tone-draft { --tone: var(--fg-faint); }
+.tone-merged { --tone: var(--accent); }
+.tone-closed { --tone: var(--fg-faint); }
+
+.pr-chip .pr-chip-dot,
+.pr-checks-summary .pr-chip-dot {
+  background: var(--tone);
+}
+
+.pr-chip.tone-pending .pr-chip-dot {
+  animation: pulse-halo 1.6s ease-in-out infinite;
+}
+
+.pr-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pr-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pr-panel-head .card-title {
+  margin: 0;
+}
+
+.pr-title {
+  font-family: var(--font-display, inherit);
+  font-size: var(--text-lg);
+  color: var(--fg);
+  text-decoration: none;
+  line-height: 1.3;
+}
+
+.pr-title:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--tone);
+}
+
+.pr-title-number {
+  color: var(--fg-muted);
+}
+
+.pr-meta {
+  margin: 0;
+}
+
+.pr-conflict {
+  color: var(--danger);
+}
+
+.pr-checks {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.pr-checks-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.pr-failing {
+  margin: var(--space-2) 0 0;
+  color: var(--danger);
+}
+
+.pr-failing li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pr-switches {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.pr-switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  background: var(--bg-elevated);
+}
+
+.pr-switch.disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.pr-switch-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pr-switch-label {
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+
+/* The checkbox stays in the accessibility tree; the track draws it. */
+.pr-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.pr-switch-track {
+  flex: none;
+  width: 32px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  position: relative;
+  transition: background var(--dur-fast, 0.12s) var(--ease-out, ease-out);
+}
+
+.pr-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-sm, 0 1px 2px rgb(0 0 0 / 0.2));
+  transition: transform var(--dur-fast, 0.12s) var(--ease-out, ease-out);
+}
+
+.pr-switch input:checked + .pr-switch-track {
+  background: var(--primary, var(--accent));
+}
+
+.pr-switch input:checked + .pr-switch-track::after {
+  transform: translateX(14px);
+}
+
+.pr-switch input:focus-visible + .pr-switch-track {
+  box-shadow: var(--focus);
+}
+
+.pr-autofix {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.pr-autofix-status,
+.pr-bound,
+.pr-bind-hint {
+  margin: 0;
+}
+
+.pr-autofix-live {
+  animation: pulse-halo 2.4s ease-in-out infinite;
+}
+
+.pr-autofix-log {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: var(--space-2) 0 0;
+  border-top: 1px solid var(--border);
+}
+
+.pr-autofix-log li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.pr-autofix-log .pr-log-text {
+  overflow-wrap: anywhere;
+}
+
+.pr-autofix-log time {
+  white-space: nowrap;
+}
+
+.pr-log-fix svg {
+  color: var(--accent);
+}
+
+.pr-log-error svg {
+  color: var(--danger);
+}
+
+.pr-log-stopped svg,
+.pr-log-started svg {
+  color: var(--fg-muted);
+}
+
+.pr-bind {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.pr-bind .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.pr-bind-more summary {
+  cursor: pointer;
+  margin-bottom: var(--space-2);
+}
+
+.pr-chip-more {
+  color: var(--fg-muted);
+  font-size: var(--text-xs, var(--text-sm));
+}
+
+.pr-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pr-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.pr-card + .pr-card {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.pr-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.pr-card-head .pr-title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pr-remove {
+  flex: none;
+}

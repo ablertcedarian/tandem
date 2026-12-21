@@ -1,0 +1,40 @@
+[package]
+name = "tandem-client-wasm"
+description = "tandem relay transport for browsers (guest web, SPEC §10.1/§10.2): relay open, Noise_IKpsk2, mux, as a wasm-bindgen RelaySession."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+tandem-proto.workspace = true
+tandem-mux.workspace = true
+bytes.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+data-encoding.workspace = true
+sha2.workspace = true
+hkdf.workspace = true
+snow.workspace = true
+thiserror.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2.100"
+wasm-bindgen-futures = "0.4.50"
+js-sys = "0.3.77"
+web-sys = { version = "0.3.77", features = ["BinaryType", "CloseEvent", "ErrorEvent", "Location", "MessageEvent", "WebSocket", "Window", "console"] }
+# Browser randomness for snow's ephemeral keys and for proto ids.
+getrandom = { version = "0.4", features = ["wasm_js"] }
+uuid = { workspace = true, features = ["js"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+# The pure-Rust core is checked natively against the native implementations it mirrors.
+tandem-wire.workspace = true
+tandem-client = { path = "../tandem-client" }
+
+[lints]
+workspace = true

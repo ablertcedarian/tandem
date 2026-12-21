@@ -1,0 +1,434 @@
+/* Phone shell (shell/phone). Scoped under .phone-app so the desktop shell is untouched. */
+.phone-app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-top: env(safe-area-inset-top);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  background: var(--bg);
+  /* Touch: no double-tap zoom delay on controls, no grey flash. */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.phone-app .btn {
+  min-height: 36px;
+}
+
+.phone-coordinators {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: visible;
+}
+
+.phone-screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.phone-app > .page {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-4);
+  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+}
+
+.phone-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-2) 0 var(--space-3);
+  background: var(--bg-subtle);
+}
+
+/* A dotted flight path under every bar, as under the desktop sidebar's header. */
+.phone-bar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: var(--flight-dots);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.phone-bar .brand {
+  padding-left: var(--space-1);
+}
+
+.phone-bar .btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--fg-muted);
+}
+
+.phone-bar .icon-link {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.phone-bar .icon-link:active {
+  background: var(--bg-hover);
+  color: var(--fg);
+}
+
+.phone-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  position: relative;
+  contain: strict;
+}
+
+.phone-list-spacer {
+  position: relative;
+  width: 100%;
+}
+
+.phone-row-slot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  contain: layout paint;
+}
+
+.phone-env {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 100%;
+  padding: 0 var(--space-2) 0 var(--space-4);
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.phone-env .btn-ghost {
+  display: inline-grid;
+  place-items: center;
+  min-width: 36px;
+  border-radius: var(--radius-pill);
+  color: var(--fg-muted);
+}
+
+.phone-env-route {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.phone-env-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A row in the home list. (`.phone-thread` is also on the thread screen, so scope to the row.) */
+.phone-row-slot .phone-thread {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  height: 100%;
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--border);
+  color: var(--fg);
+  text-decoration: none;
+  transition: background var(--dur-fast);
+}
+
+.phone-row-slot .phone-thread:active {
+  background: var(--accent-soft);
+}
+
+.phone-thread-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.phone-pin {
+  display: inline-grid;
+  flex: none;
+  color: var(--comet);
+}
+
+.phone-thread-meta {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  font-size: var(--text-xs);
+}
+
+.phone-empty {
+  padding: var(--space-3) var(--space-4);
+  margin: 0;
+}
+
+.phone-empty-state {
+  padding: var(--space-5) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.phone-empty-state .btn {
+  text-decoration: none;
+}
+
+/* Toasts sit under the bar, clear of the composer at the bottom. (The toaster is portalled to
+   <body>, so it is matched from there.) */
+body:has(.phone-app) .toaster {
+  top: calc(56px + env(safe-area-inset-top));
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: auto;
+  max-width: none;
+}
+
+.phone-home-panels {
+  padding: var(--space-3);
+  overflow-y: auto;
+  max-height: 50%;
+}
+
+.phone-pending-badge {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+/* ---- thread screen ---- */
+
+.phone-thread-head {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.phone-thread-head .dot {
+  display: inline-block;
+  margin-right: 3px;
+  vertical-align: 1px;
+}
+
+/* A failed run reads as an alert here too, as under the desktop composer. */
+.phone-thread-footer > .card {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.phone-thread-footer > .card > p {
+  margin: 0;
+}
+
+.phone-thread-footer > .card[role="alert"] {
+  background: var(--danger-soft);
+  border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+}
+
+.phone-thread-head .thread-title {
+  font-size: var(--text-lg);
+  line-height: 1.2;
+}
+
+.phone-dot-count {
+  display: inline-block;
+  min-width: 16px;
+  margin-left: 2px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--highlight);
+  color: var(--highlight-fg);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.phone-menu {
+  position: absolute;
+  right: var(--space-2);
+  top: calc(52px + env(safe-area-inset-top));
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 210px;
+  padding: var(--space-1);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  transform-origin: top right;
+  animation: pop-in var(--dur) var(--ease-out);
+}
+
+.phone-menu-item {
+  text-align: left;
+  padding: 11px var(--space-3);
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--fg);
+  font: inherit;
+  font-size: 15px;
+}
+
+.phone-menu-item:active {
+  background: var(--bg-hover);
+}
+
+.phone-thread-main {
+  flex: 1;
+  min-height: 0;
+}
+
+.phone-thread-footer {
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  padding: var(--space-2) var(--space-3);
+  padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 55%;
+  overflow-y: auto;
+}
+
+/* 16px inputs stop iOS Safari from zooming into the composer. */
+.phone-app textarea,
+.phone-app input,
+.phone-app select {
+  font-size: 16px;
+}
+
+.phone-queue {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.phone-queue-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  border: 1px dashed color-mix(in srgb, var(--warning) 45%, transparent);
+  border-radius: var(--radius-pill);
+  background: var(--warning-soft);
+  font-size: var(--text-sm);
+}
+
+.phone-queue-item.is-stale,
+.phone-queue-item.is-failed,
+.phone-queue-item.is-expired {
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  background: var(--danger-soft);
+}
+
+.phone-queue-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.phone-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  padding-top: env(safe-area-inset-top);
+  animation: phone-sheet-in var(--dur) var(--ease-out);
+}
+
+@keyframes phone-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.phone-sheet-title {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  margin: 0;
+}
+
+.phone-sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* The desktop toolbar of the selection bar wraps on a phone. */
+.phone-sheet-body [role="toolbar"] {
+  flex-wrap: wrap;
+}
+
+/* Settings and other full pages stack on a phone. */
+.phone-app .settings {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.phone-app .settings-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  border-right: 0;
+  border-bottom: 1px solid var(--border);
+  width: auto;
+}
+.phone-app .settings-page {
+  padding: var(--space-4);
+}
+
+/* The diff's comment editor uses the full width on a phone. */
+.phone-app .diff-editor {
+  padding-left: var(--space-3);
+}
+
+/* The composer on a phone: no keyboard-shortcut hints (there is no Enter/Shift chord to learn
+   on a touch keyboard), no Write/Preview tabs, and one line tall until there is text. */
+.phone-app .composer-hint,
+.phone-app .composer-tabs {
+  display: none;
+}
+.phone-app .composer .textarea {
+  min-height: 44px;
+  max-height: 40vh;
+  field-sizing: content;
+}

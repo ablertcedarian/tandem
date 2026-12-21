@@ -1,0 +1,10 @@
+{
+  "type": "call",
+  "id": 87,
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "rpc": {
+    "type": "device.rename",
+    "device_id": "01KBGR4F0FFW7RY3RF1W7GY3RF",
+    "name": "work phone"
+  }
+}

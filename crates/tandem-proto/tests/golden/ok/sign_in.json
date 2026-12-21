@@ -1,0 +1,14 @@
+{
+  "type": "ok",
+  "id": 17,
+  "result": {
+    "type": "sign_in",
+    "challenge": {
+      "flow_id": "flow-1",
+      "url": "https://auth.openai.com/codex/device",
+      "user_code": "ABCD-EFGH",
+      "paste_back": false,
+      "expires_ms": 1764720900000
+    }
+  }
+}

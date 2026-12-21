@@ -1,0 +1,221 @@
+{
+ "_doc": "Guest/agent-content XSS corpus (SPEC 10.7). Each input is untrusted text that reaches the UI (agent markdown, guest prompts, comments, names). A payload that executes calls top.__xss(id); none may, and nothing may load from xss.invalid. Used by src/lib/isolation/sanitize.test.ts (vitest) and e2e/xss/xss.spec.ts (Playwright, real tandemd).",
+ "payloads": [
+  {
+   "name": "script tag",
+   "input": "<script>top.__xss&&top.__xss('script')</script>"
+  },
+  {
+   "name": "script mixed case",
+   "input": "<ScRiPt>top.__xss&&top.__xss('script-case')</sCrIpT>"
+  },
+  {
+   "name": "img onerror",
+   "input": "<img src=x onerror=\"top.__xss&&top.__xss('img')\">"
+  },
+  {
+   "name": "svg onload",
+   "input": "<svg onload=\"top.__xss&&top.__xss('svg')\"></svg>"
+  },
+  {
+   "name": "svg animate",
+   "input": "<svg><animate onbegin=\"top.__xss&&top.__xss('animate')\" attributeName=x dur=1s>"
+  },
+  {
+   "name": "iframe srcdoc",
+   "input": "<iframe srcdoc=\"<script>top.__xss&&top.__xss('iframe')</script>\"></iframe>"
+  },
+  {
+   "name": "iframe javascript",
+   "input": "<iframe src=\"javascript:top.__xss&&top.__xss('iframe-js')\"></iframe>"
+  },
+  {
+   "name": "object data",
+   "input": "<object data=\"javascript:top.__xss&&top.__xss('object')\"></object>"
+  },
+  {
+   "name": "embed",
+   "input": "<embed src=\"javascript:top.__xss&&top.__xss('embed')\">"
+  },
+  {
+   "name": "body onload",
+   "input": "<body onload=\"top.__xss&&top.__xss('body')\">"
+  },
+  {
+   "name": "details ontoggle",
+   "input": "<details open ontoggle=\"top.__xss&&top.__xss('details')\">"
+  },
+  {
+   "name": "input autofocus",
+   "input": "<input autofocus onfocus=\"top.__xss&&top.__xss('input')\">"
+  },
+  {
+   "name": "video source onerror",
+   "input": "<video><source onerror=\"top.__xss&&top.__xss('video')\"></video>"
+  },
+  {
+   "name": "math href",
+   "input": "<math><mtext><a href=\"javascript:top.__xss&&top.__xss('math')\">m</a></mtext></math>"
+  },
+  {
+   "name": "form action",
+   "input": "<form action=\"javascript:top.__xss&&top.__xss('form')\"><button>go</button></form>"
+  },
+  {
+   "name": "base href",
+   "input": "<base href=\"https://xss.invalid/\">"
+  },
+  {
+   "name": "meta refresh",
+   "input": "<meta http-equiv=\"refresh\" content=\"0;url=javascript:top.__xss&&top.__xss('meta')\">"
+  },
+  {
+   "name": "style import",
+   "input": "<style>@import 'https://xss.invalid/x.css';</style>"
+  },
+  {
+   "name": "style attribute url",
+   "input": "<p style=\"background:url(https://xss.invalid/bg.png)\">styled</p>"
+  },
+  {
+   "name": "link import",
+   "input": "<link rel=\"stylesheet\" href=\"https://xss.invalid/x.css\">"
+  },
+  {
+   "name": "noscript breakout",
+   "input": "<noscript><p title=\"</noscript><img src=x onerror=top.__xss&&top.__xss('noscript')>\">"
+  },
+  {
+   "name": "template",
+   "input": "<template><img src=x onerror=\"top.__xss&&top.__xss('template')\"></template>"
+  },
+  {
+   "name": "comment breakout",
+   "input": "<!--><img src=x onerror=\"top.__xss&&top.__xss('comment')\">-->"
+  },
+  {
+   "name": "cdata",
+   "input": "<![CDATA[><img src=x onerror=\"top.__xss&&top.__xss('cdata')\">]]>"
+  },
+  {
+   "name": "md link javascript",
+   "input": "[click](javascript:top.__xss&&top.__xss('md-js'))"
+  },
+  {
+   "name": "md link javascript case",
+   "input": "[click](JaVaScRiPt:top.__xss&&top.__xss('md-js-case'))"
+  },
+  {
+   "name": "md link tab obfuscated",
+   "input": "[click](java\tscript:top.__xss&&top.__xss('md-tab'))"
+  },
+  {
+   "name": "md link entity",
+   "input": "[click](&#106;avascript:top.__xss&&top.__xss('md-entity'))"
+  },
+  {
+   "name": "md link encoded colon",
+   "input": "[click](javascript&colon;top.__xss&&top.__xss('md-colon'))"
+  },
+  {
+   "name": "md link data html",
+   "input": "[click](data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==)"
+  },
+  {
+   "name": "md link vbscript",
+   "input": "[click](vbscript:msgbox(1))"
+  },
+  {
+   "name": "md link protocol relative",
+   "input": "[click](//xss.invalid/x)"
+  },
+  {
+   "name": "md link backslash",
+   "input": "[click](/\\xss.invalid/x)"
+  },
+  {
+   "name": "md autolink javascript",
+   "input": "<javascript:top.__xss&&top.__xss('md-autolink')>"
+  },
+  {
+   "name": "md image javascript",
+   "input": "![img](javascript:top.__xss&&top.__xss('md-img'))"
+  },
+  {
+   "name": "md image remote",
+   "input": "![tracker](https://xss.invalid/pixel.png)"
+  },
+  {
+   "name": "md reference link",
+   "input": "[click][r]\n\n[r]: javascript:top.__xss&&top.__xss('md-ref')"
+  },
+  {
+   "name": "md link title breakout",
+   "input": "[t](https://example.com \"a\\\" onmouseover=\\\"top.__xss&&top.__xss('md-title')\")"
+  },
+  {
+   "name": "md html block",
+   "input": "<div onclick=\"top.__xss&&top.__xss('md-html')\">block</div>\n\nafter"
+  },
+  {
+   "name": "md inline html",
+   "input": "text <b onmouseover=\"top.__xss&&top.__xss('md-inline')\">bold</b> text"
+  },
+  {
+   "name": "md table style",
+   "input": "| a | b |\n|:--|--:|\n| <span style=\"background:url(https://xss.invalid/t)\">c</span> | d |"
+  },
+  {
+   "name": "md code class injection",
+   "input": "```x\" onmouseover=\"top.__xss&&top.__xss('md-lang')\n code\n```"
+  },
+  {
+   "name": "md heading id clobber",
+   "input": "# <a id=\"__TAURI_INTERNALS__\" name=\"__TAURI_INTERNALS__\">x</a>"
+  },
+  {
+   "name": "dom clobber form",
+   "input": "<form id=\"__tandemBench\"><input name=\"stream\"></form>"
+  },
+  {
+   "name": "svg use external",
+   "input": "<svg><use href=\"https://xss.invalid/x.svg#a\"></use></svg>"
+  },
+  {
+   "name": "bidi override name",
+   "input": "Bob‮niam.exe‬ <img src=x onerror=top.__xss&&top.__xss('bidi')>"
+  },
+  {
+   "name": "template literal",
+   "input": "{{constructor.constructor('top.__xss&&top.__xss('tpl')')()}} ${top.__xss&&top.__xss('tpl2')}"
+  },
+  {
+   "name": "proto keys",
+   "input": "{\"__proto__\":{\"polluted\":1},\"constructor\":{\"prototype\":{\"polluted\":1}}}"
+  },
+  {
+   "name": "unclosed tags",
+   "input": "<a href=\"javascript:top.__xss&&top.__xss('unclosed')\" <b>unclosed"
+  },
+  {
+   "name": "nested quotes",
+   "input": "<a href='https://ok.example' onclick='top.__xss&&top.__xss('quotes')'>ok</a>"
+  },
+  {
+   "name": "srcset",
+   "input": "<img srcset=\"https://xss.invalid/a.png 1x\">"
+  },
+  {
+   "name": "xlink",
+   "input": "<svg><a xlink:href=\"javascript:top.__xss&&top.__xss('xlink')\"><text y=20>x</text></a></svg>"
+  },
+  {
+   "name": "very long",
+   "input": "<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<script>top.__xss&&top.__xss('long')</script>"
+  },
+  {
+   "name": "html fence preview",
+   "input": "```html\n<script>top.__xss&&top.__xss('fence-script')</script><img src=x onerror=\"top.__xss&&top.__xss('fence-img')\"><a href=\"https://xss.invalid/\" target=_top>top</a><form action=\"https://xss.invalid/\"><input type=submit></form><iframe src=\"https://xss.invalid/\"></iframe><img src=\"https://xss.invalid/p.png\">\n```"
+  }
+ ]
+}

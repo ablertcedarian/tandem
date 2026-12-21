@@ -1,0 +1,10 @@
+{
+  "type": "call",
+  "id": 84,
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "rpc": {
+    "type": "pairing.confirm",
+    "pairing_id": "01KBGR4F0GE089040G2081040G",
+    "sas": "4F7K2Q"
+  }
+}

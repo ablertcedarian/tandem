@@ -1,0 +1,9 @@
+{
+  "type": "call",
+  "id": 71,
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "rpc": {
+    "type": "invite.revoke",
+    "invite_id": "01KBGR4F0BFC5RP2RB1C5GP2RB"
+  }
+}

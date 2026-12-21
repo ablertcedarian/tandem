@@ -1,0 +1,17 @@
+{
+  "type": "shell",
+  "gseq": 9015,
+  "change": {
+    "type": "pairing_pending",
+    "request": {
+      "pairing_id": "01KBGR4F0GE089040G2081040G",
+      "device": {
+        "name": "user's iPhone",
+        "kind": "phone",
+        "platform": "ios"
+      },
+      "key_fingerprint": "7K2Q-9DXM-A1BC-4",
+      "at_ms": 1764720030000
+    }
+  }
+}

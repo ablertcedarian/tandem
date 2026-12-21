@@ -1,0 +1,358 @@
+{
+  "harness": "fake",
+  "protocol": "tandem.adapter.v1",
+  "version": "1",
+  "scenario": "direct-route e2e: a streamed answer, one command approval, then a second turn (sent while a route dies, delivered once)",
+  "metadata": {
+    "synthetic": true
+  },
+  "entries": [
+    {
+      "type": "emit_inbound",
+      "frame": {
+        "type": "session_started",
+        "native_session_id": "ui-direct-1",
+        "model": "fake-large",
+        "caps": {
+          "steer": true,
+          "images": true,
+          "mcp_http": true,
+          "set_model_mid_session": true,
+          "effort": true,
+          "stop_task": true,
+          "plan_mode": true,
+          "modes": [
+            "approval-required",
+            "auto-accept-edits",
+            "auto",
+            "full-access"
+          ]
+        },
+        "models": [
+          {
+            "id": "fake-large",
+            "label": "Fake Large",
+            "efforts": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "default_effort": "medium",
+            "images": true
+          },
+          {
+            "id": "fake-small",
+            "label": "Fake Small",
+            "efforts": [
+              "low",
+              "medium"
+            ]
+          }
+        ],
+        "commands": [
+          {
+            "name": "review",
+            "description": "Review the current diff"
+          },
+          {
+            "name": "init",
+            "description": "Create an AGENTS.md",
+            "argument_hint": "[path]"
+          },
+          {
+            "name": "compact",
+            "description": "Summarize the conversation"
+          },
+          {
+            "name": "deploy",
+            "description": "Ship the branch to staging",
+            "skill": true
+          }
+        ]
+      }
+    },
+    {
+      "type": "expect_outbound",
+      "label": "prompt",
+      "frame": {
+        "type": "send_turn",
+        "text": "$any",
+        "attachments": "$any",
+        "author": "$any",
+        "cap": "$any",
+        "interaction": "$any"
+      }
+    },
+    {
+      "type": "emit_inbound",
+      "frame": {
+        "type": "turn_started",
+        "native_turn_id": "t1"
+      },
+      "after_ms": 80
+    },
+    {
+      "type": "emit_inbound",
+      "frame": {
+        "type": "item_started",
+        "key": "msg-1",
+        "kind": "assistant_message"
+      },
+      "after_ms": 200
+    },
+    {
+      "type": "emit_inbound",
+      "frame": {
+        "type": "text_delta",
+        "key": "msg-1",
+        "text": "Streaming "
+      },
+      "after_ms": 60
+    },
+    {
+      "type": "emit_inbound",
+      "frame": {
+        "type": "text_delta",
+        "key": "msg-1",
+        "text": "over the "
+      },
+      "after_ms": 60
+    },
+    {
+      "type": "emit_inbound",
+      "frame": {
+        "type": "text_delta",
+        "key": "msg-1",
+        "text": "direct "
+      },
+      "after_ms": 60
+    },
+    {
+      "type": "emit_inbound",
+      "frame": {
+        "type": "text_delta",
+        "key": "msg-1",
+        "text": "route: "
+      },
+      "after_ms": 60
+    },
+    {
+      "type": "emit_inbound",
+      "frame": {
+        "type": "text_delta",
+        "key": "msg-1",
+        "text": "checking "
+      },
+      "after_ms": 60
+    },
+    {
+      "type": "emit_inbound",
+      "frame": {
+        "type": "text_delta",
+        "key": "msg-1",
+        "text": "the tests "
+      },
+      "after_ms": 60
+    },
+    {
+      "type": "emit_inbound",
+      "frame": {
+        "type": "text_delta",
+        "key": "msg-1",
+        "text": "first."
+      },
+      "after_ms": 60
+    },
+    {
+      "type": "emit_inbound",
+      "frame": {
+        "type": "item_completed",
+        "key": "msg-1",
+        "status": "completed"
+      },
+      "after_ms": 5
+    },
+    {
+      "type": "emit_inbound",
+      "frame": {
+        "type": "item_started",
+        "key": "cmd-1",
+        "kind": "command",
+        "meta": {
+          "title": "cargo test",
+          "tool_name": "Bash",
+          "input": {
+            "command": "cargo test"
+          }
+        }
+      },
+      "after_ms": 20
+    },
+    {
+      "type": "emit_inbound",
+      "frame": {
+        "type": "request_opened",
+        "key": "req-cmd",
+        "kind": "command",
+        "title": "Run `cargo test`?",
+        "detail": "cwd: /work/repo",
+        "options": [
+          {
+            "decision": "accept",
+            "label": "Yes"
+          },
+          {
+            "decision": "decline",
+            "label": "No"
+          }
+        ],
+        "item": "cmd-1"
+      },
+      "after_ms": 20
+    },
+    {
+      "type": "expect_outbound",
+      "label": "approve command",
+      "frame": {
+        "type": "answer",
+        "key": "req-cmd",
+        "answer": {
+          "type": "approval",
+          "decision": "accept"
+        }
+      }
+    },
+    {
+      "type": "emit_inbound",
+      "frame": {
+        "type": "item_completed",
+        "key": "cmd-1",
+        "status": "completed"
+      },
+      "after_ms": 20
+    },
+    {
+      "type": "emit_inbound",
+      "frame": {
+        "type": "item_started",
+        "key": "msg-2",
+        "kind": "assistant_message"
+      },
+      "after_ms": 20
+    },
+    {
+      "type": "emit_inbound",
+      "frame": {
+        "type": "text_delta",
+        "key": "msg-2",
+        "text": "Approved "
+      },
+      "after_ms": 40
+    },
+    {
+      "type": "emit_inbound",
+      "frame": {
+        "type": "text_delta",
+        "key": "msg-2",
+        "text": "and green."
+      },
+      "after_ms": 40
+    },
+    {
+      "type": "emit_inbound",
+      "frame": {
+        "type": "item_completed",
+        "key": "msg-2",
+        "status": "completed"
+      },
+      "after_ms": 5
+    },
+    {
+      "type": "emit_inbound",
+      "frame": {
+        "type": "turn_completed",
+        "outcome": {
+          "type": "completed"
+        }
+      },
+      "after_ms": 5
+    },
+    {
+      "type": "expect_outbound",
+      "label": "second prompt",
+      "frame": {
+        "type": "send_turn",
+        "text": "$any",
+        "attachments": "$any",
+        "author": "$any",
+        "cap": "$any",
+        "interaction": "$any"
+      }
+    },
+    {
+      "type": "emit_inbound",
+      "frame": {
+        "type": "turn_started",
+        "native_turn_id": "t2"
+      },
+      "after_ms": 80
+    },
+    {
+      "type": "emit_inbound",
+      "frame": {
+        "type": "item_started",
+        "key": "msg-3",
+        "kind": "assistant_message"
+      },
+      "after_ms": 100
+    },
+    {
+      "type": "emit_inbound",
+      "frame": {
+        "type": "text_delta",
+        "key": "msg-3",
+        "text": "Second turn "
+      },
+      "after_ms": 30
+    },
+    {
+      "type": "emit_inbound",
+      "frame": {
+        "type": "text_delta",
+        "key": "msg-3",
+        "text": "arrived once."
+      },
+      "after_ms": 30
+    },
+    {
+      "type": "emit_inbound",
+      "frame": {
+        "type": "item_completed",
+        "key": "msg-3",
+        "status": "completed"
+      },
+      "after_ms": 5
+    },
+    {
+      "type": "emit_inbound",
+      "frame": {
+        "type": "turn_completed",
+        "outcome": {
+          "type": "completed"
+        }
+      },
+      "after_ms": 5
+    },
+    {
+      "type": "expect_outbound",
+      "label": "close",
+      "frame": {
+        "type": "close"
+      }
+    },
+    {
+      "type": "exit",
+      "status": "success"
+    }
+  ]
+}

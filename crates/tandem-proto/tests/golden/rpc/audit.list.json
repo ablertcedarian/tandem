@@ -1,0 +1,10 @@
+{
+  "type": "call",
+  "id": 95,
+  "rpc": {
+    "type": "audit.list",
+    "thread_id": "01KBGR4F01E40R2081040G2081",
+    "before": 500,
+    "limit": 100
+  }
+}

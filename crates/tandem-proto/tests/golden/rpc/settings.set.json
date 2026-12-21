@@ -1,0 +1,14 @@
+{
+  "type": "call",
+  "id": 65,
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "rpc": {
+    "type": "settings.set",
+    "scope": {
+      "type": "project",
+      "project_id": "01KBGR4F05EM2RA1850M2GA185"
+    },
+    "key": "worktree.per_thread",
+    "value": true
+  }
+}

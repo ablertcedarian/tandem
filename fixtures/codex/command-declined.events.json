@@ -1,0 +1,468 @@
+[
+  {
+    "type": "session_started",
+    "native_session_id": "01a23df0-acbb-7d42-8758-3fc8649b6281",
+    "model": "gpt-5.6-luna",
+    "caps": {
+      "fork": false,
+      "rollback": true,
+      "steer": true,
+      "plan_mode": true,
+      "images": true,
+      "mcp_http": true,
+      "native_cross_account_resume": false,
+      "set_model_mid_session": true,
+      "effort": true,
+      "stop_task": false,
+      "rollback_by_fork": false,
+      "modes": [
+        "approval-required",
+        "auto-accept-edits",
+        "auto",
+        "full-access"
+      ]
+    },
+    "models": [
+      {
+        "id": "gpt-6.2-sol",
+        "label": "GPT-6.2-Sol",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "medium",
+        "images": true
+      },
+      {
+        "id": "gpt-6.2-astra",
+        "label": "GPT-6.2-Astra",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "low",
+        "images": true
+      },
+      {
+        "id": "gpt-6.1-terra",
+        "label": "GPT-6.1 Terra",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "low",
+        "images": true
+      },
+      {
+        "id": "gpt-6.1-sol",
+        "label": "GPT-6.1-Sol",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "medium",
+        "images": true
+      },
+      {
+        "id": "gpt-6-astra",
+        "label": "GPT-6-Astra",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "low",
+        "images": true
+      },
+      {
+        "id": "gpt-6-sol",
+        "label": "GPT-6-Sol",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "medium",
+        "images": true
+      },
+      {
+        "id": "gpt-6-luna",
+        "label": "GPT-6-Luna",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "medium",
+        "images": true
+      },
+      {
+        "id": "gpt-5.6-sol",
+        "label": "GPT-5.6-Sol",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "medium",
+        "images": true
+      },
+      {
+        "id": "gpt-5.6-terra",
+        "label": "GPT-5.6-Terra",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "medium",
+        "images": true
+      },
+      {
+        "id": "gpt-5.6-luna",
+        "label": "GPT-5.6-Luna",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "default_effort": "medium",
+        "images": true
+      }
+    ],
+    "commands": [
+      {
+        "name": "cloud-environment:cloud-desktop",
+        "description": "Open an app in shared Chrome, test a user flow, inspect a Linux window, capture the screen, or hand control to the user. Diagnose missing Cloud desktop tools and Browser Use errors.",
+        "skill": true
+      },
+      {
+        "name": "cloud-environment:cloud-environment-runtime",
+        "description": "Use when a task needs guidance on denied GitHub pushes, workspace files, tools, setup, SSH, network access, or service previews on a managed Codex Cloud computer.",
+        "skill": true
+      },
+      {
+        "name": "google-drive:google-docs",
+        "description": "Create and edit native Google Docs through connected tools.",
+        "skill": true
+      },
+      {
+        "name": "google-drive:google-drive",
+        "description": "Use this skill to find and manage files in Google Drive, including organizing files, managing sharing, exporting files, and checking revision history. When a request also involves editing a file's contents, use the corresponding Docs, Sheets, or Slides skill in this plugin.",
+        "skill": true
+      },
+      {
+        "name": "google-drive:google-drive-comments",
+        "description": "Write, reply to, and resolve Google Drive comments on Docs, Sheets, Slides, and Drive files with evidence-backed location context. Use when the user asks to leave comments, review a file with comments, respond to comment threads, or resolve Drive comments.",
+        "skill": true
+      },
+      {
+        "name": "google-drive:google-sheets",
+        "description": "Analyze and edit connected Google Sheets with range precision. Use when the user wants to create Google Sheets, find a spreadsheet, inspect tabs or ranges, search rows, plan formulas, create or repair charts, clean or restructure tables, write concise summaries, or make explicit cell-range updates.",
+        "skill": true
+      }
+    ]
+  },
+  {
+    "type": "turn_started",
+    "native_turn_id": "01a23df0-ad66-7f03-bfe0-c53d84a28858"
+  },
+  {
+    "type": "item_started",
+    "key": "rs_0a26635f8ed196fc016b11e79b4e1487d29bce269e78b7c66e",
+    "kind": "reasoning",
+    "meta": {},
+    "raw": {
+      "completedAtMs": null,
+      "content": [],
+      "id": "rs_0a26635f8ed196fc016b11e79b4e1487d29bce269e78b7c66e",
+      "startedAtMs": 1796335515386,
+      "summary": [],
+      "type": "reasoning"
+    }
+  },
+  {
+    "type": "text_delta",
+    "key": "rs_0a26635f8ed196fc016b11e79b4e1487d29bce269e78b7c66e",
+    "text": "**Preparing exact command execution**"
+  },
+  {
+    "type": "item_completed",
+    "key": "rs_0a26635f8ed196fc016b11e79b4e1487d29bce269e78b7c66e",
+    "status": "completed",
+    "final_text": "**Preparing exact command execution**",
+    "raw": {
+      "completedAtMs": 1796335516092,
+      "content": [],
+      "id": "rs_0a26635f8ed196fc016b11e79b4e1487d29bce269e78b7c66e",
+      "startedAtMs": 1796335515386,
+      "summary": [
+        "**Preparing exact command execution**"
+      ],
+      "type": "reasoning"
+    }
+  },
+  {
+    "type": "item_started",
+    "key": "msg_0a26635f8ed196fc016b11e79c0fe887d2add57ba2c5fa5327",
+    "kind": "assistant_message",
+    "meta": {
+      "title": "commentary"
+    },
+    "raw": {
+      "completedAtMs": null,
+      "delivery": null,
+      "id": "msg_0a26635f8ed196fc016b11e79c0fe887d2add57ba2c5fa5327",
+      "memoryCitation": null,
+      "moderation": null,
+      "phase": "commentary",
+      "questions": null,
+      "startedAtMs": 1796335516097,
+      "text": "",
+      "type": "agentMessage"
+    }
+  },
+  {
+    "type": "text_delta",
+    "key": "msg_0a26635f8ed196fc016b11e79c0fe887d2add57ba2c5fa5327",
+    "text": "I’m requesting approval to run the exact command."
+  },
+  {
+    "type": "item_completed",
+    "key": "msg_0a26635f8ed196fc016b11e79c0fe887d2add57ba2c5fa5327",
+    "status": "completed",
+    "final_text": "I’m requesting approval to run the exact command.",
+    "raw": {
+      "completedAtMs": 1796335516130,
+      "delivery": null,
+      "id": "msg_0a26635f8ed196fc016b11e79c0fe887d2add57ba2c5fa5327",
+      "memoryCitation": null,
+      "moderation": null,
+      "phase": "commentary",
+      "questions": null,
+      "startedAtMs": 1796335516097,
+      "text": "I’m requesting approval to run the exact command.",
+      "type": "agentMessage"
+    }
+  },
+  {
+    "type": "item_started",
+    "key": "exec-f49330b1-54ef-4b46-b3d0-4a1fd8940710",
+    "kind": "command",
+    "meta": {
+      "title": "/bin/bash -lc 'touch made-by-codex.txt'",
+      "tool_name": "shell",
+      "input": {
+        "command": "/bin/bash -lc 'touch made-by-codex.txt'",
+        "cwd": "/work/repo"
+      }
+    },
+    "raw": {
+      "aggregatedOutput": null,
+      "command": "/bin/bash -lc 'touch made-by-codex.txt'",
+      "commandActions": [
+        {
+          "command": "touch made-by-codex.txt",
+          "type": "unknown"
+        }
+      ],
+      "completedAtMs": null,
+      "cwd": "/work/repo",
+      "durationMs": null,
+      "exitCode": null,
+      "id": "exec-f49330b1-54ef-4b46-b3d0-4a1fd8940710",
+      "pluginId": null,
+      "processId": null,
+      "scriptPath": null,
+      "source": "agent",
+      "startedAtMs": 1796335517824,
+      "status": "inProgress",
+      "type": "commandExecution"
+    }
+  },
+  {
+    "type": "request_opened",
+    "key": "rpc:0",
+    "kind": "command",
+    "title": "Run command",
+    "detail": "/bin/bash -lc 'touch made-by-codex.txt'\nMay I run the exact requested command `touch made-by-codex.txt` in the workspace?",
+    "options": [
+      {
+        "decision": "accept",
+        "label": "Yes"
+      },
+      {
+        "decision": "acceptAlways",
+        "label": "Yes, and don't ask again for `touch made-by-codex.txt`"
+      },
+      {
+        "decision": "cancel",
+        "label": "No, and stop the turn"
+      }
+    ],
+    "item": "exec-f49330b1-54ef-4b46-b3d0-4a1fd8940710",
+    "raw": {
+      "availableDecisions": [
+        "accept",
+        {
+          "acceptWithExecpolicyAmendment": {
+            "execpolicy_amendment": [
+              "touch",
+              "made-by-codex.txt"
+            ]
+          }
+        },
+        "cancel"
+      ],
+      "command": "/bin/bash -lc 'touch made-by-codex.txt'",
+      "commandActions": [
+        {
+          "command": "touch made-by-codex.txt",
+          "type": "unknown"
+        }
+      ],
+      "cwd": "/work/repo",
+      "environmentId": "local",
+      "itemId": "exec-f49330b1-54ef-4b46-b3d0-4a1fd8940710",
+      "kind": "command",
+      "proposedExecpolicyAmendment": [
+        "touch",
+        "made-by-codex.txt"
+      ],
+      "reason": "May I run the exact requested command `touch made-by-codex.txt` in the workspace?",
+      "startedAtMs": 1796335517824,
+      "threadId": "01a23df0-acbb-7d42-8758-3fc8649b6281",
+      "turnId": "01a23df0-ad66-7f03-bfe0-c53d84a28858"
+    }
+  },
+  {
+    "type": "item_completed",
+    "key": "exec-f49330b1-54ef-4b46-b3d0-4a1fd8940710",
+    "status": "declined",
+    "raw": {
+      "aggregatedOutput": null,
+      "command": "/bin/bash -lc 'touch made-by-codex.txt'",
+      "commandActions": [
+        {
+          "command": "touch made-by-codex.txt",
+          "type": "unknown"
+        }
+      ],
+      "completedAtMs": 1796335517830,
+      "cwd": "/work/repo",
+      "durationMs": null,
+      "exitCode": null,
+      "id": "exec-f49330b1-54ef-4b46-b3d0-4a1fd8940710",
+      "pluginId": null,
+      "processId": null,
+      "scriptPath": null,
+      "source": "agent",
+      "startedAtMs": 1796335517824,
+      "status": "declined",
+      "type": "commandExecution"
+    }
+  },
+  {
+    "type": "usage",
+    "usage": {
+      "input": 14539,
+      "output": 129,
+      "cached_input": 10112,
+      "reasoning": 18,
+      "context_window": 258400,
+      "context_used": 14668
+    }
+  },
+  {
+    "type": "rate_limits"
+  },
+  {
+    "type": "item_started",
+    "key": "msg_0a26635f8ed196fc016b11e79eec1087d2b1385ace0de40e22",
+    "kind": "assistant_message",
+    "meta": {},
+    "raw": {
+      "completedAtMs": null,
+      "delivery": null,
+      "id": "msg_0a26635f8ed196fc016b11e79eec1087d2b1385ace0de40e22",
+      "memoryCitation": null,
+      "moderation": null,
+      "phase": "final_answer",
+      "questions": null,
+      "startedAtMs": 1796335518948,
+      "text": "",
+      "type": "agentMessage"
+    }
+  },
+  {
+    "type": "text_delta",
+    "key": "msg_0a26635f8ed196fc016b11e79eec1087d2b1385ace0de40e22",
+    "text": "It didn’t work because the approval was declined."
+  },
+  {
+    "type": "item_completed",
+    "key": "msg_0a26635f8ed196fc016b11e79eec1087d2b1385ace0de40e22",
+    "status": "completed",
+    "final_text": "It didn’t work because the approval was declined.",
+    "raw": {
+      "completedAtMs": 1796335519199,
+      "delivery": null,
+      "id": "msg_0a26635f8ed196fc016b11e79eec1087d2b1385ace0de40e22",
+      "memoryCitation": null,
+      "moderation": null,
+      "phase": "final_answer",
+      "questions": null,
+      "startedAtMs": 1796335518948,
+      "text": "It didn’t work because the approval was declined.",
+      "type": "agentMessage"
+    }
+  },
+  {
+    "type": "usage",
+    "usage": {
+      "input": 29267,
+      "output": 143,
+      "cached_input": 24448,
+      "reasoning": 18,
+      "context_window": 258400,
+      "context_used": 14742
+    }
+  },
+  {
+    "type": "rate_limits"
+  },
+  {
+    "type": "turn_completed",
+    "outcome": {
+      "type": "completed"
+    }
+  },
+  {
+    "type": "exited",
+    "code": 0
+  }
+]

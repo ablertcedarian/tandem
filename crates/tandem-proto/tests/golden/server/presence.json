@@ -1,0 +1,13 @@
+{
+  "type": "presence",
+  "thread_id": "01KBGR4F01E40R2081040G2081",
+  "peers": [
+    {
+      "principal_id": "01KBGR4F0EFR78W3GE1R70W3GE",
+      "name": "Bob",
+      "client": "web",
+      "viewing_item": "01KBGR4F02E81840G2081040G2",
+      "typing": false
+    }
+  ]
+}

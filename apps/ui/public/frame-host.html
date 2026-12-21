@@ -1,0 +1,23 @@
+<!doctype html>
+<!--
+  Frame host for interactive untrusted HTML (SPEC 10.7, apps/ui/src/lib/isolation/frame.ts).
+  Always loaded in <iframe sandbox="allow-scripts"> (opaque origin) and served with its own CSP
+  header (no network, inline scripts only, frame-ancestors = the app). It accepts exactly one
+  render message from its parent and replaces itself with that HTML.
+-->
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'" />
+<meta name="referrer" content="no-referrer" />
+<script>
+  (function () {
+    function once(e) {
+      if (e.source !== parent || !e.data || e.data.type !== "tandem:render" || typeof e.data.html !== "string") return;
+      removeEventListener("message", once);
+      document.open();
+      document.write(e.data.html);
+      document.close();
+    }
+    addEventListener("message", once);
+    parent.postMessage({ type: "tandem:ready" }, "*");
+  })();
+</script>

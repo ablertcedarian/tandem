@@ -1,0 +1,9 @@
+{
+  "type": "call",
+  "id": 82,
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "rpc": {
+    "type": "pairing.start",
+    "name_hint": "user's iPhone"
+  }
+}

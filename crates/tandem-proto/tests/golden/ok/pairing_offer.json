@@ -1,0 +1,12 @@
+{
+  "type": "ok",
+  "id": 37,
+  "result": {
+    "type": "pairing_offer",
+    "offer": {
+      "pairing_id": "01KBGR4F0GE089040G2081040G",
+      "link": "tandem://pair#redacted",
+      "expires_ms": 1764720600000
+    }
+  }
+}

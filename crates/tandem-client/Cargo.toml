@@ -1,0 +1,58 @@
+[package]
+name = "tandem-client"
+description = "tandem client core: connections, ssh supervisor, askpass, bootstrap, L3 batching for the desktop shell."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+# build.rs picks the pinned daemon key; `links` hands its source to the desktop build script.
+build = "build.rs"
+links = "tandem_daemon_key"
+
+[[bin]]
+# ssh's SSH_ASKPASS program; shipped as a sidecar of the desktop app (SPEC §9).
+name = "tandem-askpass"
+path = "src/bin/tandem-askpass.rs"
+
+[[bin]]
+# Dev/release signing of the tandemd binaries the app uploads (docs/DESKTOP-RELEASE.md).
+name = "tandem-sign"
+path = "src/bin/tandem-sign.rs"
+
+[[bench]]
+name = "ssh"
+harness = false
+
+[dependencies]
+tandem-proto.workspace = true
+tandem-mux.workspace = true
+tandem-wire.workspace = true
+tokio.workspace = true
+bytes.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+sha2.workspace = true
+data-encoding.workspace = true
+tempfile.workspace = true
+# Compresses the daemon upload (pure Rust backend).
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+# Not in the root manifest on purpose (parallel tracks own it); small, pure Rust.
+minisign-verify = "0.3"
+minisign = { version = "0.10", default-features = false }
+subtle = "2.6"
+# M5 relay transport (src/relay.rs): wss:// to the relay. rustls with ring as its one provider
+# (the same provider reqwest pulls into tandemd), webpki roots so no system store is needed.
+futures.workspace = true
+tokio-tungstenite = { workspace = true, features = ["rustls-tls-webpki-roots"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+# netwatch.rs: getifaddrs(3) for network-change detection in the native shells.
+libc.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true

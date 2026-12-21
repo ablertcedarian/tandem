@@ -1,0 +1,23 @@
+{
+  "type": "ok",
+  "id": 19,
+  "result": {
+    "type": "mcp_servers",
+    "servers": [
+      {
+        "name": "linear",
+        "scope": {
+          "type": "global"
+        },
+        "transport": {
+          "type": "http",
+          "url": "https://mcp.linear.app/mcp"
+        },
+        "status": "needs_sign_in",
+        "tool_count": 23,
+        "source": "~/.claude.json",
+        "shared_with_members": false
+      }
+    ]
+  }
+}

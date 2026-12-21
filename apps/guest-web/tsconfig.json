@@ -1,0 +1,14 @@
+{
+  "extends": "../ui/tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "types": [],
+    "paths": {
+      "solid-js": ["../ui/node_modules/solid-js"],
+      "solid-js/*": ["../ui/node_modules/solid-js/*"],
+      "*": ["../ui/node_modules/*"]
+    }
+  },
+  "include": ["src", "../ui/src"],
+  "exclude": ["../ui/src/**/*.test.ts", "../ui/src/**/*.test.tsx"]
+}

@@ -1,0 +1,10 @@
+{
+  "type": "call",
+  "id": 43,
+  "op_id": "01KBGR4F08F048G2081040G208",
+  "rpc": {
+    "type": "account.sign_in_complete",
+    "account_id": "01KBGR4F06ER38C1G60R30C1G6",
+    "flow_id": "flow-1"
+  }
+}

@@ -95,6 +95,8 @@ set -eu
 dir=$HOME/$1
 want=$2
 pat="^$dir/tandemd --home .* serve\$"
+# A daemon of any installed version (a version bump moves the binary to a new directory).
+any="^$HOME/.tandem/bin/[^/]*/tandemd --home .* serve\$"
 # Stops a daemon and waits for it (TERM, then KILL after 10 s).
 stop() {
   kill -TERM "$1" 2>/dev/null || return 0
@@ -115,14 +117,15 @@ if [ "$unit" = 1 ]; then
   # systemd owns the daemon: stop the unit (KillMode=process: shims and agents stay), stop any
   # daemon an attach started outside it meanwhile (it would hold the instance lock), start.
   systemctl --user stop tandemd.service
-  for p in $(pgrep -f "$pat" || true); do stop "$p"; done
+  for p in $(pgrep -f "$any" || true); do stop "$p"; done
   systemctl --user reset-failed tandemd.service 2>/dev/null || true
   systemctl --user start tandemd.service
 else
-  old=$(pgrep -f "$pat" | head -n 1 || true)
+  old=$(pgrep -f "$any" | head -n 1 || true)
   if [ -n "$old" ]; then
-    # Restart with the same command line it ran with.
-    cmd=$(tr '\0' ' ' < /proc/$old/cmdline)
+    # Restart with the same arguments it ran with, on the new binary (the version may differ).
+    args=$(tr '\0' ' ' < /proc/$old/cmdline | cut -d' ' -f2-)
+    cmd="$dir/tandemd $args"
     stop "$old"
   else
     cmd="$dir/tandemd --home $HOME/.tandem serve"

@@ -1,5 +1,9 @@
 # tandem
 
+> **Status: 0.1.0, early preview.** It works day to day for its authors, but expect rough
+> edges and breaking changes between versions (data formats, settings, the protocol between the
+> app and the daemon). There are no prebuilt releases yet: you build it from source.
+
 tandem runs coding agents (Claude Code, Codex, Gemini through Antigravity's `agy`) on a Linux
 machine you own, and lets you drive them from a Mac app and from your phone. Threads, approvals,
 diffs, worktrees, MCP servers and sign-ins live on that machine, so a turn you start on the laptop

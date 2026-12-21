@@ -24,6 +24,12 @@ let nextExchange = 0;
 /** The last `openAside` request a side chat acted on, so a remount does not ask it again. */
 let handledRequest = 0;
 
+/** The thread's own composer (not the side chat's) has the caret. */
+function mainComposerFocused(): boolean {
+  const a = document.activeElement;
+  return a instanceof HTMLTextAreaElement && !a.closest(".side-chat");
+}
+
 function chat(envId: string, threadId: string) {
   const key = `${envId}/${threadId}`;
   let c = chats.get(key);
@@ -157,11 +163,17 @@ function SideChat(props: Partial<ThreadContext>) {
   // Opened with a question (the composer's text): ask it right away.
   createEffect(
     on(requestedAside, (r) => {
+      let asked = false;
       if (r?.id === SIDE_CHAT_PANEL && r.n > handledRequest) {
         handledRequest = r.n;
+        asked = true;
         if (r.seed) void askAside(env, threadId, r.seed);
       }
-      queueMicrotask(() => area?.focus());
+      // Take the caret when the side chat was just asked for, not when it only came along with a
+      // thread being opened: then the thread's composer keeps it.
+      queueMicrotask(() => {
+        if (asked || !mainComposerFocused()) area?.focus();
+      });
     }),
   );
   return (

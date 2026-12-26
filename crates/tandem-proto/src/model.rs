@@ -542,6 +542,32 @@ pub struct McpServerInfo {
     pub error: Option<String>,
 }
 
+/// What a stored secret is for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum McpSecretKind {
+    /// The tokens of a finished sign-in to a server.
+    SignIn,
+    /// A pre-registered OAuth client's id or secret.
+    OauthClient,
+    /// Added by the user, or moved out of an imported config.
+    Secret,
+}
+
+/// One entry of the gateway's secret store. Never carries the value.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+pub struct McpSecretInfo {
+    pub name: String,
+    pub kind: McpSecretKind,
+    /// The servers that use it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub used_by: Vec<String>,
+    /// When a sign-in ends, if it does not renew itself.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[specta(type = Option<u32>)]
+    pub expires_ms: Option<u64>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 pub struct McpImportSkip {
     pub name: String,

@@ -1485,6 +1485,7 @@ impl Daemon {
                 Box::pin(async move { this.account_call(principal, op_id, rpc).await })
             }
             rpc @ (Rpc::McpList
+            | Rpc::McpSecretList
             | Rpc::McpAdd { .. }
             | Rpc::McpRemove { .. }
             | Rpc::McpSignInStart { .. }
@@ -2412,6 +2413,10 @@ impl Daemon {
                 .import(dry_run, &trust)
                 .await
                 .map(|report| RpcOk::McpImport { report }),
+            Rpc::McpSecretList => gw.secret_list().await.map(|secrets| RpcOk::McpSecrets {
+                secrets,
+                store: gw.secrets().label().to_owned(),
+            }),
             Rpc::McpSecretSet { name, value } => gw
                 .secret_set(&name, value)
                 .await

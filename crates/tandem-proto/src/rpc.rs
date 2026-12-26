@@ -308,6 +308,9 @@ pub enum Rpc {
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         trust: Vec<String>,
     },
+    /// What the gateway's secret store holds: names and uses, never values.
+    #[serde(rename = "mcp.secret_list")]
+    McpSecretList,
     /// Stores a secret the gateway resolves as `${secret:NAME}` in server env/headers (and hands
     /// out through `request_secret` after approval); `value: None` deletes it. Values travel on
     /// the secret class and are never echoed back.
@@ -675,6 +678,7 @@ impl Rpc {
             | Self::AccountSignInComplete { .. }
             | Self::AccountUsage { .. } => C::Accounts,
             Self::McpList
+            | Self::McpSecretList
             | Self::McpAdd { .. }
             | Self::McpRemove { .. }
             | Self::McpSignInStart { .. }
@@ -802,6 +806,7 @@ impl Rpc {
                 | Self::AccountList
                 | Self::AccountUsage { .. }
                 | Self::McpList
+                | Self::McpSecretList
                 | Self::PtyList
                 | Self::ForwardList
                 | Self::InviteList
@@ -917,6 +922,11 @@ pub enum RpcOk {
     },
     McpServer {
         server: McpServerInfo,
+    },
+    McpSecrets {
+        secrets: Vec<McpSecretInfo>,
+        /// Where they are kept, in words ("Secret Service", "plaintext file (0600)").
+        store: String,
     },
     McpImport {
         report: McpImportReport,
@@ -1129,6 +1139,7 @@ impl Rpc {
             Self::AccountUsage { .. } => "account.usage",
             Self::TurnUsageLimit { .. } => "turn.usage_limit",
             Self::McpList => "mcp.list",
+            Self::McpSecretList => "mcp.secret_list",
             Self::McpAdd { .. } => "mcp.add",
             Self::McpRemove { .. } => "mcp.remove",
             Self::McpSignInStart { .. } => "mcp.sign_in_start",

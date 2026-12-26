@@ -1,4 +1,4 @@
-import type { EnvVar, McpImportReport, McpScope, McpServerInfo, McpStatus, McpTransport, ProjectInfo, Rpc } from "../../gen/proto";
+import type { EnvVar, McpImportReport, McpScope, McpSecretInfo, McpServerInfo, McpStatus, McpTransport, ProjectInfo, Rpc } from "../../gen/proto";
 
 /**
  * Pure helpers behind the MCP settings page (SPEC §7): turning the add form into an `mcp.add`
@@ -218,4 +218,63 @@ export function secretNameError(name: string): string | null {
   if (name.length > 200 || !/^[A-Za-z0-9_./-]+$/.test(name)) return "Use letters, digits and _ . / -";
   if (name.startsWith("oauth")) return 'Names starting with "oauth" are reserved for sign-in tokens.';
   return null;
+}
+
+export interface SecretRow {
+  name: string;
+  title: string;
+  detail: string;
+  /** The user can delete it by name; sign-ins and automatic registrations are the daemon's. */
+  deletable: boolean;
+  /** No server uses it and agents cannot ask for it. */
+  unused: boolean;
+}
+
+export interface SecretGroup {
+  title: string;
+  rows: SecretRow[];
+}
+
+/** `mcp/<scope>/<server>/<rest>` split up; null for other names. */
+function serverSecret(name: string): { server: string; rest: string } | null {
+  const [ns, scope, server, ...rest] = name.split("/");
+  return ns === "mcp" && scope && server && rest.length ? { server, rest: rest.join("/") } : null;
+}
+
+/** The stored tokens as the page lists them, grouped by what they are for. */
+export function secretGroups(secrets: readonly McpSecretInfo[], day: (ms: number) => string = (ms) => new Date(ms).toLocaleDateString()): SecretGroup[] {
+  const row = (s: McpSecretInfo): SecretRow => {
+    const users = s.used_by ?? [];
+    const own = serverSecret(s.name);
+    const by = users.length ? `used by ${users.join(", ")}` : null;
+    if (s.kind === "sign_in") {
+      const life = s.expires_ms != null ? `ends ${day(s.expires_ms)}` : "stays signed in";
+      return {
+        name: s.name,
+        title: users[0] ?? s.name.split("/").slice(2).join("/"),
+        detail: users.length ? life : `${life} · its server is gone`,
+        deletable: false,
+        unused: users.length === 0,
+      };
+    }
+    if (s.kind === "oauth_client") {
+      const what = !own ? "registered automatically at sign-in" : own.rest === "client_id" ? "client ID" : "client secret";
+      return {
+        name: s.name,
+        title: users[0] ?? own?.server ?? "Older sign-in",
+        detail: `${what} · ${by ?? "not used now"}`,
+        deletable: !!own,
+        unused: users.length === 0,
+      };
+    }
+    return {
+      name: s.name,
+      title: own ? `${own.server}: ${own.rest.replace(/^(env|header)\//, "")}` : s.name,
+      detail: by ?? (own ? "not used now" : "agents can ask for it"),
+      deletable: true,
+      unused: users.length === 0 && own !== null,
+    };
+  };
+  const group = (title: string, kind: McpSecretInfo["kind"]): SecretGroup => ({ title, rows: secrets.filter((s) => s.kind === kind).map(row) });
+  return [group("Keys and secrets", "secret"), group("Signed-in servers", "sign_in"), group("App credentials", "oauth_client")].filter((g) => g.rows.length > 0);
 }

@@ -60,6 +60,7 @@ const MUTATION: Record<Rpc["type"], boolean> = {
   "mcp.sign_in_start": true,
   "mcp.sign_in_complete": true,
   "mcp.import": true,
+  "mcp.secret_list": false,
   "mcp.secret_set": true,
   "mcp.transfer_key": true,
   "mcp.export": true,

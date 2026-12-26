@@ -771,6 +771,7 @@ pub fn rpcs() -> Vec<Rpc> {
             path: "docs/PLAN.md".into(),
             max_bytes: Some(1 << 20),
         },
+        Rpc::McpSecretList,
     ]
 }
 
@@ -1209,6 +1210,15 @@ pub fn oks() -> Vec<RpcOk> {
                     text: "# Plan\n\n- [ ] ship\n".into(),
                 },
             },
+        },
+        RpcOk::McpSecrets {
+            secrets: vec![McpSecretInfo {
+                name: "oauth/global/linear".into(),
+                kind: McpSecretKind::SignIn,
+                used_by: vec!["linear".into()],
+                expires_ms: Some(1_700_000_000_000),
+            }],
+            store: "Secret Service".into(),
         },
     ]
 }

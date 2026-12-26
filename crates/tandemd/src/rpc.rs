@@ -88,6 +88,7 @@ pub fn route(rpc: &Rpc) -> Route {
         | Rpc::AccountUsage { .. }
         | Rpc::TurnUsageLimit { .. }
         | Rpc::McpList
+        | Rpc::McpSecretList
         | Rpc::McpAdd { .. }
         | Rpc::McpRemove { .. }
         | Rpc::McpSignInStart { .. }

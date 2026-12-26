@@ -1,4 +1,4 @@
-import { createResource, createSignal, For, Match, onCleanup, Show, Switch } from "solid-js";
+import { createMemo, createResource, createSignal, For, Match, onCleanup, Show, Switch } from "solid-js";
 import type { McpImportReport, McpServerInfo, SignInChallenge } from "../../gen/proto";
 import { registerSettingsPage } from "../../shell/extensions";
 import { useEnvironments } from "../../shell/context";
@@ -16,6 +16,7 @@ import {
   importHasChanges,
   oauthClientSecrets,
   scopeLabel,
+  secretGroups,
   secretNameError,
   statusClass,
   statusLabel,
@@ -397,41 +398,108 @@ function AddPanel(props: { env: Environment; refetch: () => void }) {
   );
 }
 
-function SecretsPanel(props: { env: Environment }) {
+function SecretsPanel(props: { env: Environment; reloads: number }) {
   const [name, setName] = createSignal("");
   const [value, setValue] = createSignal("");
-  const save = async (clear: boolean) => {
-    const err = secretNameError(name().trim());
-    if (err) return toast(err, "warning");
+  const [asking, setAsking] = createSignal<string | null>(null);
+  const [res, { refetch }] = createResource(
+    () => ({ env: props.env, n: props.reloads }),
+    ({ env }) => env.call({ type: "mcp.secret_list" }, { quiet: true }),
+  );
+  const listed = () => {
+    if (res.error) return null;
+    const r = res.latest;
+    return r?.type === "mcp_secrets" ? r : null;
+  };
+  const groups = createMemo(() => secretGroups(listed()?.secrets ?? []));
+  const set = async (key: string, v: string | null) => {
     try {
-      // Pasted keys often carry a trailing newline or space, which no server accepts.
-      await props.env.call({ type: "mcp.secret_set", name: name().trim(), value: clear ? null : value().trim() });
-      toast(clear ? `Deleted ${name()}` : `Saved ${name()}`, "success");
-      setValue("");
+      await props.env.call({ type: "mcp.secret_set", name: key, value: v });
+      toast(v === null ? `Deleted ${key}` : `Saved ${key}`, "success");
+      void refetch();
+      return true;
     } catch (e) {
       toast(message(e), "error");
+      return false;
+    }
+  };
+  const save = async () => {
+    const key = name().trim();
+    const err = secretNameError(key);
+    if (err) return toast(err, "warning");
+    // Pasted keys often carry a trailing newline or space, which no server accepts.
+    if (await set(key, value().trim())) {
+      setName("");
+      setValue("");
     }
   };
   return (
-    <details>
-      <summary class="small">Secrets</summary>
-      <div class="form">
-        <p class="muted small">
-          Stored in the daemon's secret store and never shown again. Agents can ask for one with tandem's{" "}
-          <code>request_secret</code> tool; you approve each request.
-        </p>
-        <Input label="Name" placeholder="github/token" value={name()} onInput={(e) => setName(e.currentTarget.value)} />
-        <Input label="Value" type="password" autocomplete="off" value={value()} onInput={(e) => setValue(e.currentTarget.value)} />
-        <div class="row">
-          <Button size="sm" variant="primary" disabled={!value()} onClick={() => save(false)}>
-            Save
-          </Button>
-          <Button size="sm" variant="ghost" onClick={() => save(true)}>
-            Delete
-          </Button>
+    <section class="secrets" aria-label="Tokens and secrets" data-testid="mcp-secrets">
+      <h3>Tokens and secrets</h3>
+      <p class="muted small">
+        Only names are listed; values are never shown again. Agents can ask for your own keys with tandem's <code>request_secret</code> tool, and
+        you approve each request.
+        <Show when={listed()}>{(l) => <> Kept on {props.env.label} in: {l().store}.</>}</Show>
+      </p>
+      <Show when={res.error as unknown}>{(e) => <p class="muted small">Could not list them: {message(e())}</p>}</Show>
+      <Show when={listed() && groups().length === 0}>
+        <p class="muted small">Nothing stored yet.</p>
+      </Show>
+      <For each={groups()}>
+        {(g) => (
+          <>
+            <h4 class="muted small">{g.title}</h4>
+            <ul class="plain-list">
+              <For each={g.rows}>
+                {(r) => (
+                  <li class="secret-row" classList={{ "is-unused": r.unused }}>
+                    <div class="secret-text" title={r.name}>
+                      <strong>{r.title}</strong> <span class="muted small">{r.detail}</span>
+                    </div>
+                    <Show when={r.deletable}>
+                      <Show
+                        when={asking() === r.name}
+                        fallback={
+                          <Button size="sm" variant="ghost" aria-label={`Delete ${r.name}`} onClick={() => setAsking(r.name)}>
+                            Delete
+                          </Button>
+                        }
+                      >
+                        <Button size="sm" variant="ghost" onClick={() => setAsking(null)}>
+                          Keep
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="danger"
+                          onClick={() => {
+                            setAsking(null);
+                            void set(r.name, null);
+                          }}
+                        >
+                          Delete for good
+                        </Button>
+                      </Show>
+                    </Show>
+                  </li>
+                )}
+              </For>
+            </ul>
+          </>
+        )}
+      </For>
+      <details>
+        <summary class="small">Add or replace a secret</summary>
+        <div class="form">
+          <Input label="Name" placeholder="github/token" value={name()} onInput={(e) => setName(e.currentTarget.value)} />
+          <Input label="Value" type="password" autocomplete="off" value={value()} onInput={(e) => setValue(e.currentTarget.value)} />
+          <div class="row">
+            <Button size="sm" variant="primary" disabled={!value().trim()} onClick={() => void save()}>
+              Save
+            </Button>
+          </div>
         </div>
-      </div>
-    </details>
+      </details>
+    </section>
   );
 }
 
@@ -444,7 +512,11 @@ function EnvMcp(props: { env: Environment }) {
     const r = res.latest;
     return r?.type === "mcp_servers" ? r.servers : [];
   };
-  const reload = () => void refetch();
+  const [reloads, setReloads] = createSignal(0);
+  const reload = () => {
+    setReloads((n) => n + 1);
+    void refetch();
+  };
   // Status pushes (connected, needs sign-in, tool counts) from any client or the gateway.
   onCleanup(
     props.env.onShellChange((c) => {
@@ -475,7 +547,7 @@ function EnvMcp(props: { env: Environment }) {
               Refresh
             </Button>
           </div>
-          <SecretsPanel env={props.env} />
+          <SecretsPanel env={props.env} reloads={reloads()} />
         </Match>
       </Switch>
     </section>

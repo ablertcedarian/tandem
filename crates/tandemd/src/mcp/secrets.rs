@@ -248,6 +248,46 @@ impl SecretStore {
         }
     }
 
+    /// The stored keys, sorted. Values are dropped as soon as they are read.
+    pub fn keys(&self) -> io::Result<Vec<String>> {
+        match &self.imp {
+            Imp::File { path } => {
+                let _g = self
+                    .file_lock
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner);
+                Ok(read_file(path)?.into_keys().collect())
+            }
+            Imp::SecretTool { bin, env } => {
+                // Exits 1 when nothing matches. Attributes go to stdout or stderr depending on
+                // the libsecret version; secrets go to stdout on a `secret = ` line.
+                let out = secret_tool(bin, env)
+                    .args(["search", "--all", "service", "tandem"])
+                    .stdin(Stdio::null())
+                    .output()?;
+                let mut keys: Vec<String> = [&out.stdout, &out.stderr]
+                    .into_iter()
+                    .flat_map(|b| {
+                        String::from_utf8_lossy(b)
+                            .lines()
+                            .filter_map(|l| l.strip_prefix("attribute.key = ").map(str::to_owned))
+                            .collect::<Vec<_>>()
+                    })
+                    .collect();
+                keys.sort();
+                keys.dedup();
+                Ok(keys)
+            }
+        }
+    }
+
+    pub async fn keys_async(&self) -> io::Result<Vec<String>> {
+        let this = self.clone();
+        tokio::task::spawn_blocking(move || this.keys())
+            .await
+            .map_err(io::Error::other)?
+    }
+
     pub async fn get_async(&self, key: &str) -> io::Result<Option<String>> {
         let (this, key) = (self.clone(), key.to_owned());
         tokio::task::spawn_blocking(move || this.get(&key))
@@ -320,6 +360,7 @@ mod tests {
         s.set("b/c", "two\nlines").unwrap();
         assert_eq!(s.get("a").unwrap().as_deref(), Some("1"));
         assert_eq!(s.get("b/c").unwrap().as_deref(), Some("two\nlines"));
+        assert_eq!(s.keys().unwrap(), ["a", "b/c"]);
         s.delete("a").unwrap();
         assert_eq!(s.get("a").unwrap(), None);
         let p = dir.path().join(PLAINTEXT_FILE);
@@ -360,6 +401,9 @@ case "$1" in
          [ "$1 $2 $3" = "service tandem key" ] || exit 8
          cat > "$d/$(echo "$4" | tr / _)";;
   lookup) f="$d/$(echo "$5" | tr / _)"; [ -f "$f" ] || exit 1; cat "$f";;
+  search) [ "$2 $3 $4" = "--all service tandem" ] || exit 6
+         for f in "$d"/*; do [ -f "$f" ] || exit 1; echo "[/1]"; echo "secret = $(cat "$f")"
+           echo "attribute.service = tandem" >&2; echo "attribute.key = $(basename "$f")" >&2; done;;
   clear) rm -f "$d/$(echo "$5" | tr / _)";;
   *) exit 7;;
 esac
@@ -416,8 +460,11 @@ esac
         assert_eq!(s.get("oauth/x").unwrap(), None);
         s.set("oauth/x", "tok en").unwrap();
         assert_eq!(s.get("oauth/x").unwrap().as_deref(), Some("tok en"));
+        // The fake keeps `/` as `_`.
+        assert_eq!(s.keys().unwrap(), ["oauth_x"]);
         s.delete("oauth/x").unwrap();
         assert_eq!(s.get("oauth/x").unwrap(), None);
+        assert!(s.keys().unwrap().is_empty());
         assert!(!dir.path().join(PLAINTEXT_FILE).exists());
     }
 }

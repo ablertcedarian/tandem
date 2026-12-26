@@ -24,9 +24,9 @@ use futures::future::BoxFuture;
 use serde_json::{Value, json};
 use tandem_proto::{
     AccountInfo, ApprovalDecision, Author, AuthorKind, EnvVar, ErrorCode, Event, HarnessKind,
-    HarnessRef, InteractionMode, ItemKind, McpScope, McpServerInfo, McpStatus, McpTransport,
-    Principal, PrincipalId, PrincipalKind, ProjectId, RequestAnswer, RequestKind, Rpc, RpcOk,
-    RuntimeMode, Selection, ServerMsg, ThreadId, TurnInput,
+    HarnessRef, InteractionMode, ItemKind, McpScope, McpSecretKind, McpServerInfo, McpStatus,
+    McpTransport, Principal, PrincipalId, PrincipalKind, ProjectId, RequestAnswer, RequestKind,
+    Rpc, RpcOk, RuntimeMode, Selection, ServerMsg, ThreadId, TurnInput,
 };
 use tandem_store::{Store, StoreOptions};
 use tandem_wire::PeerInfo;
@@ -144,6 +144,17 @@ async fn setup_with(
 
 fn fixture() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/mcp/stdio_server.py")
+}
+
+/// `mcp.secret_list` as (name, kind, servers using it).
+async fn secret_uses(c: &Client) -> Vec<(String, McpSecretKind, Vec<String>)> {
+    let RpcOk::McpSecrets { secrets, .. } = c.call(Rpc::McpSecretList).await.unwrap() else {
+        panic!()
+    };
+    secrets
+        .into_iter()
+        .map(|s| (s.name, s.kind, s.used_by))
+        .collect()
 }
 
 async fn add(c: &Client, name: &str, transport: McpTransport) -> McpServerInfo {
@@ -354,6 +365,14 @@ async fn stdio_upstream_passthrough_policy_and_origin_checks() {
         },
     )
     .await;
+    assert_eq!(
+        secret_uses(c).await,
+        [(
+            "fixture/greeting".to_string(),
+            McpSecretKind::Secret,
+            vec!["fixture".to_string()]
+        )]
+    );
     assert_eq!(info.name, "fixture", "names are normalized");
     assert_eq!(info.status, McpStatus::Disconnected);
 
@@ -922,6 +941,14 @@ async fn http_upstream_oauth_paste_back_loopback_refresh_and_cached_tools() {
     let secrets = env.dir.path().join("state/mcp/secrets.plaintext.json");
     let raw = std::fs::read_to_string(&secrets).unwrap();
     assert!(raw.contains("PLAINTEXT AT REST") && raw.contains("oauth/global/remote"));
+    let uses = secret_uses(c).await;
+    assert_eq!(uses.len(), 2, "{uses:?}");
+    assert!(uses.iter().all(|u| u.2 == ["remote"]), "{uses:?}");
+    assert!(uses[0].0.starts_with("oauth-client/") && uses[0].1 == McpSecretKind::OauthClient);
+    assert_eq!(
+        (uses[1].0.as_str(), uses[1].1),
+        ("oauth/global/remote", McpSecretKind::SignIn)
+    );
     let registry = std::fs::read_to_string(env.dir.path().join("state/mcp/registry.json")).unwrap();
     assert!(!registry.contains("at-"), "no tokens in the registry");
 
@@ -1270,6 +1297,15 @@ async fn sessions_get_endpoints_and_tandem_tools_use_the_approval_broker() {
         })
         .await
         .unwrap();
+    // The list names what is stored and who uses it, and never carries a value.
+    let RpcOk::McpSecrets { secrets, store } = env.client.call(Rpc::McpSecretList).await.unwrap()
+    else {
+        panic!()
+    };
+    assert_eq!(store, "plaintext file (0600)");
+    let own = secrets.iter().find(|s| s.name == "github/token").unwrap();
+    assert_eq!((own.kind, own.used_by.len()), (McpSecretKind::Secret, 0));
+    assert!(!serde_json::to_string(&secrets).unwrap().contains("s3cret"));
     let ep = endpoint(&spec.mcp, "tandem");
     let mut d = Down::new(&ep);
     d.init().await;

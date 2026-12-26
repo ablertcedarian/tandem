@@ -11,8 +11,7 @@ import {
   scopeLabel,
   secretNameError,
   splitArgs,
-  statusLabel,
-} from "./model";
+  statusLabel, secretGroups } from "./model";
 
 describe("mcp model", () => {
   it("splits command lines like a shell", () => {
@@ -115,5 +114,36 @@ describe("oauthClientSecrets", async () => {
     expect(oauthClientSecrets({ ...f, scope: "P1", clientSecret: "" })).toEqual([{ name: "mcp/P1/slack/client_id", value: "123.456" }]);
     expect(oauthClientSecrets({ ...f, clientId: "" })).toEqual([]);
     expect(oauthClientSecrets({ ...f, kind: "stdio" })).toEqual([]);
+  });
+});
+
+describe("secretGroups", () => {
+  const day = () => "1/2/2027";
+  it("groups stored tokens and says who uses them", () => {
+    const g = secretGroups(
+      [
+        { name: "DEPLOY_TOKEN", kind: "secret" },
+        { name: "mcp/global/stats/header/x-api-key", kind: "secret", used_by: ["stats"] },
+        { name: "mcp/global/Chat/client_id", kind: "oauth_client" },
+        { name: "mcp/global/chat/client_secret", kind: "oauth_client", used_by: ["chat"] },
+        { name: "oauth-client/00ff", kind: "oauth_client", used_by: ["linear"] },
+        { name: "oauth/global/linear", kind: "sign_in", used_by: ["linear"] },
+        { name: "oauth/global/old", kind: "sign_in", expires_ms: 1 },
+      ],
+      day,
+    );
+    expect(g.map((x) => [x.title, x.rows.map((r) => `${r.title} | ${r.detail} | ${r.deletable} ${r.unused}`)])).toEqual([
+      ["Keys and secrets", ["DEPLOY_TOKEN | agents can ask for it | true false", "stats: x-api-key | used by stats | true false"]],
+      ["Signed-in servers", ["linear | stays signed in | false false", "old | ends 1/2/2027 · its server is gone | false true"]],
+      [
+        "App credentials",
+        [
+          "Chat | client ID · not used now | true true",
+          "chat | client secret · used by chat | true false",
+          "linear | registered automatically at sign-in · used by linear | false false",
+        ],
+      ],
+    ]);
+    expect(secretGroups([])).toEqual([]);
   });
 });

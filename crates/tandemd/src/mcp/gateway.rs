@@ -16,9 +16,9 @@ use std::time::{Duration, SystemTime};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use tandem_proto::{
-    Author, ErrorCode, McpImportReport, McpImportSkip, McpScope, McpServerInfo, McpStatus,
-    McpTransport, PrincipalId, ProjectId, RpcError, RuntimeMode, ShellChange, SignInChallenge,
-    ThreadId,
+    Author, ErrorCode, McpImportReport, McpImportSkip, McpScope, McpSecretInfo, McpSecretKind,
+    McpServerInfo, McpStatus, McpTransport, PrincipalId, ProjectId, RpcError, RuntimeMode,
+    ShellChange, SignInChallenge, ThreadId,
 };
 use tokio::sync::mpsc;
 use tokio::task::JoinHandle;
@@ -1850,6 +1850,81 @@ impl McpGateway {
         if let Err(e) = self.import(false, &[]).await {
             tracing::warn!(error = %e, "MCP config resync failed");
         }
+    }
+
+    /// `mcp.secret_list`: what the store holds and which servers use it. Names only. Account
+    /// logins share the keyring (`accounts::vault`) and have their own page, so they are left
+    /// out.
+    pub async fn secret_list(&self) -> Result<Vec<McpSecretInfo>, RpcError> {
+        let keys = self.secrets.keys_async().await.map_err(internal)?;
+        let defs = lock(&self.registry).doc.servers.clone();
+        // The sign-ins first: an app registration is stored under a hash, and only a sign-in
+        // made with it says which server it is for.
+        let mut sign_ins: HashMap<String, TokenSet> = HashMap::new();
+        for k in keys.iter().filter(|k| k.starts_with("oauth/")) {
+            let raw = self.secrets.get_async(k).await.map_err(internal)?;
+            if let Some(t) = raw.and_then(|r| serde_json::from_str(&r).ok()) {
+                sign_ins.insert(k.clone(), t);
+            }
+        }
+        let mut out = Vec::new();
+        for name in keys {
+            if name.starts_with("account/") || name == "tandem-probe" {
+                continue;
+            }
+            let client = |d: &ServerDef| {
+                let base = format!("mcp/{}/client_", ServerKey::of(d).tag());
+                matches!(name.strip_prefix(&base), Some("id" | "secret"))
+            };
+            let registration = if name.starts_with("oauth-client/") {
+                let raw = self.secrets.get_async(&name).await.map_err(internal)?;
+                raw.and_then(|r| serde_json::from_str::<ClientCreds>(&r).ok())
+            } else {
+                None
+            };
+            let registered = |d: &ServerDef| {
+                registration.as_ref().is_some_and(|c| {
+                    sign_ins
+                        .get(&ServerKey::of(d).token_key())
+                        .is_some_and(|t| t.client.client_id == c.client_id)
+                })
+            };
+            let needle = format!("${{secret:{name}}}");
+            let used_by: Vec<String> = defs
+                .iter()
+                .filter(|d| {
+                    ServerKey::of(d).token_key() == name
+                        || client(d)
+                        || registered(d)
+                        || (secret_allowed(d, &name)
+                            && serde_json::to_string(&d.transport)
+                                .is_ok_and(|s| s.contains(&needle)))
+                })
+                .map(|d| d.name.clone())
+                .collect();
+            let mut expires_ms = None;
+            let kind = if name.starts_with("oauth/") {
+                expires_ms = sign_ins
+                    .get(&name)
+                    .filter(|t| t.refresh_token.is_none())
+                    .and_then(|t| t.expires_at_ms);
+                McpSecretKind::SignIn
+            } else if name.starts_with("oauth-client/")
+                || (name.starts_with("mcp/")
+                    && matches!(name.rsplit('/').next(), Some("client_id" | "client_secret")))
+            {
+                McpSecretKind::OauthClient
+            } else {
+                McpSecretKind::Secret
+            };
+            out.push(McpSecretInfo {
+                name,
+                kind,
+                used_by,
+                expires_ms,
+            });
+        }
+        Ok(out)
     }
 
     /// `mcp.secret_set`: stores (or with `None` deletes) a secret referenced as

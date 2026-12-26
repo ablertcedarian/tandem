@@ -554,6 +554,25 @@ export type McpImportSkip = {
 
 export type McpScope = { type: "global" } | { type: "project"; project_id: string };
 
+/**  One entry of the gateway's secret store. Never carries the value. */
+export type McpSecretInfo = {
+	name: string,
+	kind: McpSecretKind,
+	/**  The servers that use it. */
+	used_by?: string[],
+	/**  When a sign-in ends, if it does not renew itself. */
+	expires_ms?: number | null,
+};
+
+/**  What a stored secret is for. */
+export type McpSecretKind = 
+/**  The tokens of a finished sign-in to a server. */
+"sign_in" | 
+/**  A pre-registered OAuth client's id or secret. */
+"oauth_client" | 
+/**  Added by the user, or moved out of an imported config. */
+"secret";
+
 export type McpServerInfo = {
 	/**  Normalized to `[a-z0-9_-]`; the original name harness rules refer to. */
 	name: string,
@@ -1001,6 +1020,8 @@ secret?: string | null } | { type: "account.usage"; account_id: string } |
 dry_run?: boolean; 
 /**  Trust these project `.mcp.json` servers as part of the import. */
 trust?: string[] } | 
+/**  What the gateway's secret store holds: names and uses, never values. */
+{ type: "mcp.secret_list" } | 
 /**
  *  Stores a secret the gateway resolves as `${secret:NAME}` in server env/headers (and hands
  *  out through `request_secret` after approval); `value: None` deletes it. Values travel on
@@ -1163,7 +1184,9 @@ replay: boolean } | { type: "item_text"; item_id: string; from: number; text: st
 /**  Total length right now; more may still stream if the item is in progress. */
 text_len: number; complete: boolean } | 
 /**  `queued`: the prompt waits behind the running turn as queue entry `item_id`. */
-{ type: "turn_accepted"; item_id: string; queued: boolean } | { type: "blob"; blob: BlobRef } | { type: "harnesses"; harnesses: HarnessInfo[] } | { type: "models"; models: ModelInfo[] } | { type: "commands"; commands: CommandInfo[] } | { type: "accounts"; accounts: AccountInfo[] } | { type: "account"; account: AccountInfo } | { type: "sign_in"; challenge: SignInChallenge } | { type: "usage"; usage: UsageSnapshot } | { type: "mcp_servers"; servers: McpServerInfo[] } | { type: "mcp_server"; server: McpServerInfo } | { type: "mcp_import"; report: McpImportReport } | { type: "mcp_transfer_key"; public_key: string } | 
+{ type: "turn_accepted"; item_id: string; queued: boolean } | { type: "blob"; blob: BlobRef } | { type: "harnesses"; harnesses: HarnessInfo[] } | { type: "models"; models: ModelInfo[] } | { type: "commands"; commands: CommandInfo[] } | { type: "accounts"; accounts: AccountInfo[] } | { type: "account"; account: AccountInfo } | { type: "sign_in"; challenge: SignInChallenge } | { type: "usage"; usage: UsageSnapshot } | { type: "mcp_servers"; servers: McpServerInfo[] } | { type: "mcp_server"; server: McpServerInfo } | { type: "mcp_secrets"; secrets: McpSecretInfo[]; 
+/**  Where they are kept, in words ("Secret Service", "plaintext file (0600)"). */
+store: string } | { type: "mcp_import"; report: McpImportReport } | { type: "mcp_transfer_key"; public_key: string } | 
 /**  A sealed `mcp.export` bundle and what it holds (names only). */
 { type: "mcp_bundle"; bundle: string; servers: string[]; 
 /**  Left out, with why (project-scoped servers do not travel). */

@@ -149,8 +149,9 @@ impl GeminiHarness {
         }
         let p = self.probe_now(account).await?;
         // Only a signed-in answer is reused: one taken just before the user signs in must not
-        // hide the sign-in. Signed-out probes still run one at a time under the lock.
-        if p.status.state == AuthState::SignedIn {
+        // hide the sign-in. Signed-out probes still run one at a time under the lock. Nor is an
+        // empty catalog reused: agy opens a session without models when it cannot reach Google.
+        if p.status.state == AuthState::SignedIn && !p.models.is_empty() {
             last.insert(account.account_id, (Instant::now(), p.clone()));
         } else {
             last.remove(&account.account_id);
@@ -178,6 +179,9 @@ impl GeminiHarness {
             self.catalog
                 .lock()
                 .insert(account.account_id, (Instant::now(), p.models.clone()));
+        } else if p.status.state == AuthState::SignedOut {
+            // The next sign-in may be another Google account.
+            self.catalog.lock().remove(&account.account_id);
         }
         Ok(p)
     }
@@ -187,6 +191,11 @@ impl GeminiHarness {
         c.get(&id)
             .filter(|(at, _)| at.elapsed() < CATALOG_TTL)
             .map(|(_, m)| m.clone())
+    }
+
+    /// The last catalog read, however old.
+    fn last_known(&self, id: AccountId) -> Option<Vec<ModelInfo>> {
+        self.catalog.lock().get(&id).map(|(_, m)| m.clone())
     }
 }
 
@@ -222,14 +231,19 @@ impl Harness for GeminiHarness {
 
     /// The account's catalog from a probe (cached for [`CATALOG_TTL`]). Signed out, or
     /// `agy` missing, there is nothing to offer: the model ids are the account's, not ours to
-    /// guess, and a running session reports them in `SessionStarted` anyway.
+    /// guess, and a running session reports them in `SessionStarted` anyway. Signed in but
+    /// without models (agy could not reach Google), the last known catalog stands in.
     fn models(&self, account: &AccountInfo) -> BoxFuture<'_, Result<Vec<ModelInfo>, HarnessError>> {
         let account = account.clone();
         Box::pin(async move {
             if let Some(m) = self.cached(account.account_id) {
                 return Ok(m);
             }
-            Ok(self.probe(&account).await?.models)
+            let p = self.probe(&account).await?;
+            if p.models.is_empty() && p.status.state == AuthState::SignedIn {
+                return Ok(self.last_known(account.account_id).unwrap_or_default());
+            }
+            Ok(p.models)
         })
     }
 

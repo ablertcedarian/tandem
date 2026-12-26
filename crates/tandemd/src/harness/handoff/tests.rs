@@ -434,6 +434,7 @@ async fn seed(store: &Store, t: ThreadId, items: Vec<ItemSnapshot>) {
         tainted: false,
         watchers: 0,
         taint_cap: None,
+        recap: None,
     };
     let created = EventEnvelope {
         thread_id: t,

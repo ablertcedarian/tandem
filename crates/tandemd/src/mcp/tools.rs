@@ -262,6 +262,14 @@ fn wait_arg(args: &Value) -> Option<std::time::Duration> {
     Some(std::time::Duration::from_secs(secs.clamp(1, MAX_WAIT_SECS)))
 }
 
+/// Shortens a longer `wait` in a tool call's arguments to `max`.
+pub fn shorten_wait(args: &mut Value, max: std::time::Duration) {
+    if wait_arg(args).is_some_and(|w| w > max) {
+        args["wait"] = json!(true);
+        args["timeout_seconds"] = json!(max.as_secs());
+    }
+}
+
 /// What a worktree/diff tool reads.
 #[derive(Debug, Clone, PartialEq)]
 pub enum GitRead {
@@ -367,7 +375,8 @@ pub fn list() -> Value {
                 "title": {"type": "string", "description": "Short label for the transcript."},
                 "wait": {"type": "boolean", "description": "Block until the task finishes."},
                 "timeout_seconds": {"type": "integer", "description": "With `wait`: give up \
-                    waiting after this long (default 600, max 3600); the task keeps running."}
+                    waiting after this long (default 600, max 3600; less for agents whose tool \
+                    calls end sooner) and return `done: false`; the task keeps running."}
             }}
         },
         {
@@ -400,8 +409,8 @@ pub fn list() -> Value {
             "inputSchema": {"type": "object", "properties": {
                 "query": {"type": "string", "description": "Only threads whose title has all \
                     these words."},
-                "limit": {"type": "integer", "minimum": 1, "maximum": 100,
-                    "description": "Most threads (default 30)."}
+                "limit": {"type": "integer", "minimum": 1,
+                    "description": "Most threads (default 30, at most 100)."}
             }},
             "annotations": {"readOnlyHint": true}
         },
@@ -420,7 +429,8 @@ pub fn list() -> Value {
                 "message": {"type": "string"},
                 "wait": {"type": "boolean", "description": "Block until it replies."},
                 "timeout_seconds": {"type": "integer", "description": "With `wait`: give up \
-                    waiting after this long (default 600, max 3600); the thread keeps working."}
+                    waiting after this long (default 600, max 3600; less for agents whose tool \
+                    calls end sooner) and return `done: false`; the thread keeps working."}
             }}
         },
         {
@@ -672,6 +682,27 @@ mod tests {
     use super::*;
     use std::sync::Mutex;
     use tandem_proto::RuntimeMode;
+
+    /// Agents overshoot caps ("limit": 200), and an MCP client that checks arguments against
+    /// the schema (agy) then fails the call before it reaches the handler, which would have
+    /// clamped: "invalid arguments: - at '/limit': maximum: got 200, want 100".
+    #[test]
+    fn no_tool_schema_caps_a_number_the_handler_clamps() {
+        fn has_maximum(v: &Value) -> bool {
+            match v {
+                Value::Object(o) => o.contains_key("maximum") || o.values().any(has_maximum),
+                Value::Array(a) => a.iter().any(has_maximum),
+                _ => false,
+            }
+        }
+        let mut tools = list()["tools"].as_array().cloned().unwrap_or_default();
+        tools.extend(crate::mcp::search::definitions(&[]));
+        tools.push(crate::harness::handoff::thread_read::tool_definition());
+        assert!(tools.len() > 3);
+        for t in &tools {
+            assert!(!has_maximum(&t["inputSchema"]), "{}", t["name"]);
+        }
+    }
 
     #[derive(Default)]
     struct Fake {
@@ -999,6 +1030,29 @@ mod tests {
             wait_arg(&json!({"wait": true, "timeout_seconds": 99_999})),
             Some(std::time::Duration::from_secs(MAX_WAIT_SECS))
         );
+    }
+
+    #[test]
+    fn long_waits_are_shortened_and_others_left_alone() {
+        let max = std::time::Duration::from_secs(150);
+        for mut long in [
+            json!({"wait": true}),
+            json!({"wait": true, "timeout_seconds": 600}),
+            json!({"wait": 600}),
+        ] {
+            shorten_wait(&mut long, max);
+            assert_eq!(wait_arg(&long), Some(max), "{long}");
+        }
+        for args in [
+            json!({}),
+            json!({"wait": false, "timeout_seconds": 600}),
+            json!({"wait": true, "timeout_seconds": 20}),
+            json!({"wait": 20}),
+        ] {
+            let mut same = args.clone();
+            shorten_wait(&mut same, max);
+            assert_eq!(same, args);
+        }
     }
 
     #[tokio::test]

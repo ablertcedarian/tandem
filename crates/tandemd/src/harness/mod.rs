@@ -15,6 +15,7 @@ pub mod gemini;
 pub mod handoff;
 pub(crate) mod orphan;
 pub mod replay;
+pub mod recap;
 pub mod title;
 
 use std::path::PathBuf;

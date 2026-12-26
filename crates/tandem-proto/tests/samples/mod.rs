@@ -88,6 +88,13 @@ fn thread_summary() -> ThreadSummary {
         tainted: false,
         watchers: 2,
         taint_cap: None,
+        recap: Some(ThreadRecap {
+            goal: "Fix the login loop.".into(),
+            state: "The redirect is fixed; tests pass.".into(),
+            next: Some("Review the pull request.".into()),
+            run_id: run(),
+            made_ms: 1_700_000_000_000,
+        }),
     }
 }
 

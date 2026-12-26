@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { foldRows, type RowInput, sameRow } from "./rows";
+import { foldRows, type RowInput, sameRow, toolQuestions } from "./rows";
 
 describe("sameRow", () => {
   const items = (statuses: RowInput["status"][]): RowInput[] => [
@@ -36,5 +36,31 @@ describe("artifact rows", () => {
   });
   it("and is not hidden with the successful steps", () => {
     expect(foldRows(run(true), null, new Map(), "hide_successful").rows.map((r) => r.id)).toEqual(["w"]);
+  });
+});
+
+describe("question tool calls", () => {
+  it("reads the questions and options of Gemini's ask_question", () => {
+    const input = {
+      questions: [
+        { question: "Which path should we build?", options: ["WireGuard", "HTTPS"], is_multi_select: false },
+        { question: "Which traffic?", options: [{ label: "Both" }, 3, ""], is_multi_select: true },
+        { options: ["no question text"] },
+      ],
+    };
+    expect(toolQuestions({ input })).toEqual([
+      { question: "Which path should we build?", options: ["WireGuard", "HTTPS"], multi: false },
+      { question: "Which traffic?", options: ["Both"], multi: true },
+    ]);
+  });
+  it("leaves Claude's AskUserQuestion to its request card", () => {
+    const input = { questions: [{ question: "Tea or coffee?", options: [{ label: "Tea" }], multiSelect: false }] };
+    expect(toolQuestions({ tool_name: "AskUserQuestion", input })).toEqual([]);
+  });
+  it("is empty for other tool inputs", () => {
+    expect(toolQuestions({ input: { command: "ls" } })).toEqual([]);
+    expect(toolQuestions({ input: "questions" })).toEqual([]);
+    expect(toolQuestions({ input: { questions: "x" } })).toEqual([]);
+    expect(toolQuestions({})).toEqual([]);
   });
 });

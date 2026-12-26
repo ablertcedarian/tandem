@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { describeArg, desktopLog, type LogLevel, logRpcFailure, rateLimited, setDesktopLogSink } from "./desktoplog";
+import { describeArg, describeUncaught, desktopLog, type LogLevel, logRpcFailure, rateLimited, setDesktopLogSink, uncaughtLevel } from "./desktoplog";
 
 afterEach(() => setDesktopLogSink(null));
 
@@ -41,5 +41,23 @@ describe("desktop log", () => {
     t = 1000;
     log("warn", "e");
     expect(lines).toEqual(["a", "b", "(2 webview log lines dropped)", "e"]);
+  });
+
+  it("names an uncaught error that carries no error value by the event's message", () => {
+    const loop = { error: null, message: "ResizeObserver loop completed with undelivered notifications.", filename: "tauri://localhost/e/x", lineno: 0, colno: 0 };
+    expect(describeUncaught(loop)).toBe("uncaught: ResizeObserver loop completed with undelivered notifications. at tauri://localhost/e/x:0:0");
+    expect(describeUncaught({ message: "Script error." })).toBe("uncaught: Script error.");
+    expect(describeUncaught({ error: null, message: "" })).toBe("uncaught: null");
+    expect(describeUncaught({ error: "thrown text", message: "Uncaught thrown text", filename: "a.js", lineno: 3, colno: 7 })).toBe("uncaught: thrown text at a.js:3:7");
+    const line = describeUncaught({ error: new Error("bad"), message: "Uncaught Error: bad", filename: "a.js", lineno: 3, colno: 7 });
+    expect(line).toContain("bad");
+    expect(line).not.toContain(" at a.js:3:7");
+  });
+
+  it("logs a ResizeObserver loop notice as information and everything else uncaught as an error", () => {
+    expect(uncaughtLevel({ error: null, message: "ResizeObserver loop completed with undelivered notifications." })).toBe("info");
+    expect(uncaughtLevel({ error: null, message: "Script error." })).toBe("error");
+    expect(uncaughtLevel({ error: null, message: "" })).toBe("error");
+    expect(uncaughtLevel({ error: new Error("ResizeObserver loop"), message: "ResizeObserver loop" })).toBe("error");
   });
 });

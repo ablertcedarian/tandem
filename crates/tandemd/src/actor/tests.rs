@@ -43,6 +43,7 @@ pub(super) fn state() -> ThreadState {
         tainted: false,
         watchers: 0,
         taint_cap: None,
+        recap: None,
     };
     ThreadState::new(summary, Caps::default())
 }
@@ -1879,6 +1880,31 @@ fn a_switch_hands_the_next_turn_off_from_the_old_harness() {
     );
 }
 
+/// A model id means nothing to another harness: a switch drops it, and choosing the harness
+/// already selected keeps it.
+#[test]
+fn a_harness_switch_drops_the_old_harnesss_model() {
+    let mut st = state();
+    let thread_id = st.summary.thread_id;
+    let same = st.summary.selection.harness.clone();
+    st.summary.selection.model = Some("old-model".into());
+    st.session_model = Some("old-model".into());
+    let select = |st: &mut ThreadState, harness| {
+        cmd(st, Rpc::SelectHarness { thread_id, harness }, 5);
+    };
+    select(&mut st, same);
+    assert_eq!(st.summary.selection.model.as_deref(), Some("old-model"));
+    select(
+        &mut st,
+        HarnessRef {
+            kind: HarnessKind::Codex,
+            agent: None,
+        },
+    );
+    assert_eq!(st.summary.selection.model, None);
+    assert_eq!(st.session_model, None);
+}
+
 /// Review B4 / SPEC §6: a failed native resume retries the same turn once in a fresh session
 /// with a handoff, instead of failing the run.
 #[test]
@@ -1965,12 +1991,22 @@ fn the_first_turn_asks_for_a_title_once() {
     let mut st = state();
     st.summary.title = DEFAULT_TITLE.into();
     send(&mut st, "fix the flaky test");
-    turn_started(&mut st, None);
-    let d = turn_done(&mut st, TurnOutcome::Completed);
+    // Asked for as the turn starts: a long first run must not leave the thread unnamed.
+    let d = ev(
+        &mut st,
+        AdapterEvent::TurnStarted {
+            native_turn_id: None,
+        },
+        1,
+    );
     assert!(d.effects.iter().any(|e| matches!(
         e,
         Effect::GenerateTitle { message, .. } if message == "fix the flaky test"
     )));
+    assert_eq!(
+        title_effects(&turn_done(&mut st, TurnOutcome::Completed)),
+        0
+    );
     send(&mut st, "again");
     turn_started(&mut st, None);
     assert_eq!(

@@ -1359,6 +1359,17 @@ export type TailscaleInfo = {
 	ips: string[],
 };
 
+/**  A short model-written recap of a thread, shown at its bottom. Plain text. */
+export type ThreadRecap = {
+	goal: string,
+	state: string,
+	/**  What waits on the user, else the next step; `None` when nothing is left. */
+	next?: string | null,
+	/**  The last run it covers; an older one than the thread's last run is out of date. */
+	run_id: string,
+	made_ms: number,
+};
+
 /**  Everything a client needs to render a thread without replaying its log. */
 export type ThreadSnapshot = {
 	thread: ThreadSummary,
@@ -1410,6 +1421,8 @@ export type ThreadSummary = {
 	 *  owner last cleared the taint, SPEC §10.3).
 	 */
 	taint_cap?: TurnCap | null,
+	/**  Where the thread stands, for someone coming back to it (setting `threads.recap`). */
+	recap?: ThreadRecap | null,
 };
 
 export type TokenUsage = {

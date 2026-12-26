@@ -28,7 +28,14 @@
         "base_branch": "main"
       },
       "tainted": false,
-      "watchers": 2
+      "watchers": 2,
+      "recap": {
+        "goal": "Fix the login loop.",
+        "state": "The redirect is fixed; tests pass.",
+        "next": "Review the pull request.",
+        "run_id": "01KBGR4F04EG2881040G208104",
+        "made_ms": 1700000000000
+      }
     },
     "prompt": "Try the other approach"
   }

@@ -317,6 +317,102 @@ async fn a_gemini_thread_picks_neon_and_streams_a_reply() {
     h.send_command(SessionCommand::Close).await.unwrap();
 }
 
+/// What agy answers since it lists one model per thinking level.
+fn variant_catalog() -> Value {
+    json!({"sessionId": "g1",
+        "configOptions": [
+            {"id": "model", "category": "model", "type": "select",
+             "currentValue": "gemini-4-neon-high",
+             "options": [{"value": "gemini-4-neon-low", "name": "Gemini Neon (Low)"},
+                         {"value": "gemini-4-neon-high", "name": "Gemini Neon (High)"},
+                         {"value": "gemini-4-carbon", "name": "Gemini Carbon"}]}],
+        "models": {"currentModelId": "gemini-4-neon-high", "availableModels": []}})
+}
+
+/// Opens a thread that asks for `model` against [`variant_catalog`]; returns what the driver
+/// asked the agent to set, the session's model and the warnings it raised.
+async fn open_with_saved_model(model: &str) -> (Option<Value>, Option<String>, Vec<String>) {
+    let work = tempfile::tempdir().unwrap();
+    let (io, mut agent) = agent_io();
+    let harness = harness_with(io);
+    let mut h = harness.open(spec(work.path(), Some(model))).await.unwrap();
+    let init = agent.expect("initialize").await;
+    agent
+        .reply(
+            &init,
+            json!({"protocolVersion": 1, "agentCapabilities": {"loadSession": true}}),
+        )
+        .await;
+    let new = agent.expect("session/new").await;
+    agent.reply(&new, variant_catalog()).await;
+    let mut notices = Vec::new();
+    let mut set = None;
+    let started = loop {
+        tokio::select! {
+            v = agent.lines.recv() => {
+                let v = v.expect("driver closed stdin");
+                if v["method"] == "session/set_config_option" {
+                    agent.reply(&v, json!({})).await;
+                    set = Some(v["params"]["value"].clone());
+                } else if v.get("id").is_some() && v.get("method").is_some() {
+                    agent.reply(&v, json!({})).await;
+                }
+            }
+            e = h.next_event() => match e.expect("session ended") {
+                AdapterEvent::Notice { message, .. } => notices.push(message),
+                AdapterEvent::SessionStarted { model, .. } => break model,
+                _ => {}
+            },
+        }
+    };
+    h.send_command(SessionCommand::Close).await.unwrap();
+    (set, started, notices)
+}
+
+/// A default saved as "Gemini Neon" (an id in an older agy catalog) used to be sent as is and
+/// refused on every launch: "model change failed: Unknown model ID: Gemini Neon".
+#[tokio::test]
+async fn a_saved_model_name_resolves_against_the_catalog() {
+    // The agent is already on a variant of that name: nothing to set, nothing to warn about.
+    let (set, model, notices) = open_with_saved_model("Gemini Neon").await;
+    assert_eq!(set, None);
+    assert_eq!(model.as_deref(), Some("gemini-4-neon-high"));
+    assert!(notices.is_empty(), "{notices:?}");
+    // A label picks its id.
+    let (set, model, notices) = open_with_saved_model("gemini carbon").await;
+    assert_eq!(set, Some(json!("gemini-4-carbon")));
+    assert_eq!(model.as_deref(), Some("gemini-4-carbon"));
+    assert!(notices.is_empty(), "{notices:?}");
+    // A model the agent does not offer is never asked for.
+    let (set, model, notices) = open_with_saved_model("Gemini Argon").await;
+    assert_eq!(set, None);
+    assert_eq!(model.as_deref(), Some("gemini-4-neon-high"));
+    assert_eq!(
+        notices,
+        ["this agent does not offer the model \"Gemini Argon\"; staying on Gemini Neon (High)"]
+    );
+}
+
+#[test]
+fn model_names_resolve_to_catalog_ids() {
+    use crate::harness::acp::session::{resolve_model, session_models};
+    let models = session_models(&variant_catalog()).models;
+    let r = |want, current| resolve_model(want, &models, current);
+    assert_eq!(
+        r("gemini-4-neon-low", None).as_deref(),
+        Some("gemini-4-neon-low")
+    );
+    assert_eq!(r("Gemini Carbon", None).as_deref(), Some("gemini-4-carbon"));
+    assert_eq!(
+        r("Gemini Neon", Some("gemini-4-neon-low")).as_deref(),
+        Some("gemini-4-neon-low")
+    );
+    // Two variants and the agent is on neither: no guess.
+    assert_eq!(r("Gemini Neon", Some("gemini-4-carbon")), None);
+    assert_eq!(r("Gemini", None), None);
+    assert_eq!(r("Gemini Néon", None), None);
+}
+
 #[test]
 fn efforts_map_to_thinking_levels() {
     use crate::harness::acp::session::{efforts_of, thought_level};
@@ -459,6 +555,42 @@ async fn probes_asked_for_together_start_one_agy() {
 }
 
 #[tokio::test]
+async fn probes_from_different_callers_never_overlap() {
+    use std::os::unix::fs::PermissionsExt;
+    // The accounts service calls `probe::run` itself, past the harness's own lock.
+    let dir = tempfile::tempdir().unwrap();
+    let bin = dir.path().join("agy");
+    let at = dir.path().display();
+    std::fs::write(
+        &bin,
+        format!(
+            "#!/bin/sh\n\
+             [ \"$1\" = acp ] || exit 0\n\
+             mkdir '{at}/busy' || echo overlap >> '{at}/overlaps'\n\
+             echo run >> '{at}/runs'\n\
+             read -r line\n\
+             echo '{{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{{}}}}'\n\
+             read -r line\n\
+             sleep 0.3\n\
+             echo '{{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{{\"sessionId\":\"p1\"}}}}'\n\
+             read -r line\n\
+             rmdir '{at}/busy'\n"
+        ),
+    )
+    .unwrap();
+    std::fs::set_permissions(&bin, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let env = [("PATH".to_owned(), "/usr/bin:/bin".to_owned())];
+    let args = ["acp".to_owned()];
+    let cwd = dir.path().join("probe");
+    let one = || probe::run(&bin, &args, &env, &cwd, Duration::from_secs(10));
+    let (a, b) = tokio::join!(one(), one());
+    assert_eq!(a.unwrap().status.state, AuthState::SignedIn);
+    assert_eq!(b.unwrap().status.state, AuthState::SignedIn);
+    assert_eq!(runs(dir.path()), 2);
+    assert!(!dir.path().join("overlaps").exists());
+}
+
+#[tokio::test]
 async fn the_probe_reports_signed_out_and_offers_no_models() {
     let dir = tempfile::tempdir().unwrap();
     let bin = fake_agy(
@@ -476,6 +608,46 @@ async fn the_probe_reports_signed_out_and_offers_no_models() {
         !dir.path().join("forgot").exists(),
         "no session, nothing to delete"
     );
+}
+
+#[tokio::test]
+async fn a_signed_in_probe_without_models_keeps_the_last_catalog_and_is_not_reused() {
+    // agy that timed out reaching Google still opens a session, with no model option.
+    let dir = tempfile::tempdir().unwrap();
+    let bin = fake_agy(
+        dir.path(),
+        r#"{"jsonrpc":"2.0","id":2,"result":{"sessionId":"p1"}}"#,
+    );
+    let h = probing(dir.path(), bin);
+    let acct = account();
+    assert!(
+        h.models(&acct).await.unwrap().is_empty(),
+        "nothing known yet"
+    );
+
+    let expired = Instant::now().checked_sub(CATALOG_TTL).unwrap();
+    let known = ModelInfo {
+        id: "gemini-4-neon".into(),
+        label: "Gemini 4 Neon".into(),
+        efforts: vec![],
+        default_effort: None,
+        images: false,
+    };
+    h.catalog
+        .lock()
+        .insert(acct.account_id, (expired, vec![known]));
+    let models = h.models(&acct).await.unwrap();
+    assert_eq!(models.len(), 1);
+    assert_eq!(models[0].id, "gemini-4-neon");
+    assert_eq!(runs(dir.path()), 2, "the empty answer is not reused");
+
+    // Signed out, the old account's models are not offered.
+    fake_agy(
+        dir.path(),
+        r#"{"jsonrpc":"2.0","id":2,"error":{"code":-32000,"message":"Authentication required"}}"#,
+    );
+    assert!(h.models(&acct).await.unwrap().is_empty());
+    assert!(h.last_known(acct.account_id).is_none());
 }
 
 #[tokio::test]

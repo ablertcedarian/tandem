@@ -847,7 +847,7 @@ pub struct LaunchRequest<'a> {
 pub struct LaunchSandbox {
     pub spec: Option<SandboxSpec>,
     /// Set when the harness runs without the sandbox the settings asked for: shown to the
-    /// session as a warning (and logged at error level).
+    /// session as a warning (and logged at error level, once per reason).
     pub warning: Option<String>,
 }
 
@@ -857,6 +857,8 @@ pub struct Sandboxer {
     paths: SandboxPaths,
     detected: tokio::sync::OnceCell<tandem_shim::sandbox::Detection>,
     settings: parking_lot::RwLock<Option<SettingsReader>>,
+    /// The last unsandboxed-launch message logged ([`Self::log_unsandboxed`]).
+    logged: parking_lot::Mutex<Option<String>>,
 }
 
 impl std::fmt::Debug for Sandboxer {
@@ -874,6 +876,20 @@ impl Sandboxer {
             paths,
             detected: tokio::sync::OnceCell::new(),
             settings: parking_lot::RwLock::new(None),
+            logged: parking_lot::Mutex::new(None),
+        }
+    }
+
+    /// Logs an unsandboxed launch at error level when the reason is new. Titles and recaps
+    /// launch an agent each, and a line per launch pushes every other warning out of the
+    /// diagnostics tail ([`crate::logring`]). Threads still get their own notice every time.
+    fn log_unsandboxed(&self, msg: &str) {
+        let mut logged = self.logged.lock();
+        if logged.as_deref() == Some(msg) {
+            tracing::debug!("{msg}");
+        } else {
+            tracing::error!("{msg}");
+            *logged = Some(msg.to_owned());
         }
     }
 
@@ -951,7 +967,7 @@ impl Sandboxer {
                     "sandbox.required is on and no sandbox is available ({why})"
                 ));
             }
-            tracing::error!("{msg}");
+            self.log_unsandboxed(&msg);
             return Ok(LaunchSandbox {
                 spec: None,
                 warning: Some(msg),
@@ -1139,7 +1155,7 @@ pub async fn check_direct_launch(
             "sandbox.required is on: {msg}"
         )));
     }
-    tracing::error!("{msg}");
+    s.log_unsandboxed(&msg);
     Ok(Some(msg))
 }
 
@@ -1196,6 +1212,63 @@ mod tests {
             assert_eq!(p.kind, PrincipalKind::Agent, "{p:?}");
             drop(z);
         }
+    }
+
+    #[tokio::test]
+    async fn unsandboxed_launches_warn_each_time_but_log_once() {
+        use tracing_subscriber::layer::SubscriberExt;
+        // The ring is shared with other tests, so a unique message is counted.
+        let count = |msg: &str| {
+            crate::logring::tail(crate::logring::CAPACITY)
+                .iter()
+                .filter(|l| l.contains(msg))
+                .count()
+        };
+        let _guard = tracing::subscriber::set_default(
+            tracing_subscriber::registry().with(crate::logring::layer()),
+        );
+        let none = PathBuf::from("/nonexistent");
+        let s = Sandboxer::new(SandboxPaths {
+            tandem_home: none.clone(),
+            daemon_socket: none.clone(),
+            accounts_root: none.clone(),
+            claude_shared: none.clone(),
+            codex_shared: none,
+            writable: Vec::new(),
+            readable: Vec::new(),
+            precreate: Vec::new(),
+            home: None,
+        });
+        s.set_settings(Arc::new(|| {
+            Box::pin(async {
+                SandboxSettings {
+                    mode: SandboxMode::Off,
+                    required: false,
+                }
+            })
+        }));
+        for _ in 0..3 {
+            let got = s
+                .launch(LaunchRequest {
+                    own: OwnLogin::Neither,
+                    home: &crate::harness::AccountHome::Default,
+                    cwd: None,
+                    readable: Vec::new(),
+                    account_wide: false,
+                })
+                .await
+                .unwrap();
+            assert!(got.spec.is_none());
+            assert!(got.warning.unwrap().contains("sandbox.mode is off"));
+        }
+        assert_eq!(count("sandbox.mode is off"), 1);
+        // Another reason is news, and so is the first one coming back.
+        s.log_unsandboxed("log-once test: other reason");
+        s.log_unsandboxed("log-once test: other reason");
+        assert_eq!(count("log-once test: other reason"), 1);
+        s.log_unsandboxed("log-once test: first reason");
+        s.log_unsandboxed("log-once test: other reason");
+        assert_eq!(count("log-once test: other reason"), 2);
     }
 
     #[test]

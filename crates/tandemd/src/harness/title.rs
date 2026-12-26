@@ -80,7 +80,7 @@ pub fn title_prompt(message: &str, project: Option<&str>) -> String {
     )
 }
 
-fn is_bidi_or_control(c: char) -> bool {
+pub(super) fn is_bidi_or_control(c: char) -> bool {
     c.is_control()
         || matches!(c, '\u{200e}' | '\u{200f}' | '\u{061c}' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
 }

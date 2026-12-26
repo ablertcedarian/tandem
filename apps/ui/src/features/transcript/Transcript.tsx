@@ -15,7 +15,7 @@ import { delegateBadge, delegatedTask, liveChildStatus } from "./delegate";
 import { Markdown } from "./Markdown";
 import { RewindDialog } from "./RewindDialog";
 import { rewindOffer } from "./rewind";
-import { type ActivityMode, foldRows, type Row, type RowInput, sameRow, summarizeKinds, tailLines, toolTitle } from "./rows";
+import { type ActivityMode, foldRows, type Row, type RowInput, sameRow, summarizeKinds, tailLines, toolQuestions, toolTitle } from "./rows";
 
 const MODE_KEY = "tandem.activityMode";
 
@@ -114,6 +114,7 @@ function ToolItem(props: { item: ItemModel; compact?: boolean }) {
   onMount(() => !props.compact && ctx.env?.loadText(ctx.thread.id, item.id));
   const running = () => item.status() === "in_progress";
   const title = () => toolTitle(item.meta());
+  const questions = createMemo(() => toolQuestions(item.meta()));
   const output = createMemo(() => {
     const text = item.text();
     if (showAll()) return { text, hidden: 0 };
@@ -151,6 +152,23 @@ function ToolItem(props: { item: ItemModel; compact?: boolean }) {
           </Button>
         </Show>
       </header>
+      <Show when={questions().length > 0}>
+        <div class="tool-questions" data-testid="tool-questions">
+          <For each={questions()}>
+            {(q) => (
+              <div class="tool-question">
+                <p>{q.question}</p>
+                <Show when={q.options.length > 0}>
+                  <ol>
+                    <For each={q.options}>{(o) => <li>{o}</li>}</For>
+                  </ol>
+                </Show>
+              </div>
+            )}
+          </For>
+          <p class="muted">Reply in a message to answer.</p>
+        </div>
+      </Show>
       <Show when={item.kind === "file_change" && (item.meta().paths?.length ?? 0) > 0}>
         <ul class="paths">
           <For each={item.meta().paths}>
@@ -486,7 +504,7 @@ export function TranscriptList(props: {
     for (const id of t.order()) {
       const item = t.item(id);
       if (!item) continue;
-      inputs.push({ id, kind: item.kind, status: item.status(), runId: item.runId, parentId: item.meta().parent_item_id ?? null, pinned: made.has(id) });
+      inputs.push({ id, kind: item.kind, status: item.status(), runId: item.runId, parentId: item.meta().parent_item_id ?? null, pinned: made.has(id) || toolQuestions(item.meta()).length > 0 });
     }
     return foldRows(inputs, t.activeRun(), expanded(), mode());
   });

@@ -124,23 +124,82 @@ pub fn epoch_ms(t: u64) -> u64 {
     if t < 100_000_000_000 { t * 1000 } else { t }
 }
 
-/// `thread/tokenUsage/updated.tokenUsage` → meter. Codex counts cache reads inside
-/// `inputTokens`; context fill is `last.totalTokens / modelContextWindow`
-/// (`CodexAdapterV2.ts:316-329`).
-pub fn token_usage(tu: &Value) -> Option<TokenUsage> {
-    let total = tu.get("total")?;
-    let n = |v: &Value, k: &str| v.get(k).and_then(Value::as_u64).unwrap_or(0);
-    Some(TokenUsage {
-        input: n(total, "inputTokens"),
-        output: n(total, "outputTokens"),
-        cached_input: n(total, "cachedInputTokens"),
-        reasoning: n(total, "reasoningOutputTokens"),
-        context_window: tu.get("modelContextWindow").and_then(Value::as_u64),
-        context_used: tu
-            .get("last")
-            .and_then(|l| l.get("totalTokens"))
-            .and_then(Value::as_u64),
-    })
+/// Token counts of one `TokenUsageBreakdown`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Tokens {
+    input: u64,
+    output: u64,
+    cached_input: u64,
+    reasoning: u64,
+}
+
+impl Tokens {
+    fn read(v: &Value) -> Self {
+        let n = |k: &str| v.get(k).and_then(Value::as_u64).unwrap_or(0);
+        Self {
+            input: n("inputTokens"),
+            output: n("outputTokens"),
+            cached_input: n("cachedInputTokens"),
+            reasoning: n("reasoningOutputTokens"),
+        }
+    }
+
+    fn since(self, base: Self) -> Self {
+        Self {
+            input: self.input.saturating_sub(base.input),
+            output: self.output.saturating_sub(base.output),
+            cached_input: self.cached_input.saturating_sub(base.cached_input),
+            reasoning: self.reasoning.saturating_sub(base.reasoning),
+        }
+    }
+}
+
+/// `thread/tokenUsage/updated.tokenUsage` → one turn's meter. Codex's `total` counts the whole
+/// thread, so the turn's share is what it grew by since the turn began.
+#[derive(Debug, Default)]
+pub struct TokenMeter {
+    /// The thread's total as last reported.
+    seen: Option<Tokens>,
+    /// The turn being counted and the thread's total before it.
+    turn: Option<(String, Tokens)>,
+}
+
+impl TokenMeter {
+    /// `turn`: the running turn this update belongs to (`None`: no turn, or an earlier one's
+    /// update repeated after a resume), which then only reports the context fill. Codex counts
+    /// cache reads inside `inputTokens`; context fill is `last.totalTokens /
+    /// modelContextWindow` (`CodexAdapterV2.ts:316-329`).
+    pub fn update(&mut self, turn: Option<&str>, tu: &Value) -> Option<TokenUsage> {
+        let total = Tokens::read(tu.get("total")?);
+        let last = tu.get("last");
+        let spent = match (turn, &self.turn) {
+            (None, _) => Tokens::default(),
+            (Some(id), Some((t, base))) if t == id => total.since(*base),
+            (Some(id), _) => {
+                // The total before this turn's first model call. An unchanged total is the last
+                // one repeated, with nothing spent. The last total is no baseline otherwise: a
+                // rollback lowers it without a report.
+                let base = if self.seen == Some(total) {
+                    total
+                } else {
+                    total.since(last.map(Tokens::read).unwrap_or_default())
+                };
+                self.turn = Some((id.to_owned(), base));
+                total.since(base)
+            }
+        };
+        self.seen = Some(total);
+        Some(TokenUsage {
+            input: spent.input,
+            output: spent.output,
+            cached_input: spent.cached_input,
+            reasoning: spent.reasoning,
+            context_window: tu.get("modelContextWindow").and_then(Value::as_u64),
+            context_used: last
+                .and_then(|l| l.get("totalTokens"))
+                .and_then(Value::as_u64),
+        })
+    }
 }
 
 /// `codexErrorInfo` values that mean the account's quota is spent.
@@ -256,17 +315,61 @@ mod tests {
         );
     }
 
+    fn update(total: (u64, u64), last: (u64, u64)) -> Value {
+        json!({"total": {"inputTokens": total.0, "outputTokens": total.1},
+            "last": {"inputTokens": last.0, "outputTokens": last.1,
+                "totalTokens": last.0 + last.1},
+            "modelContextWindow": 1000})
+    }
+
     #[test]
     fn token_usage_maps_context_fill() {
-        let u = token_usage(
-            &json!({"total": {"inputTokens": 100, "cachedInputTokens": 60,
-            "outputTokens": 7, "reasoningOutputTokens": 3, "totalTokens": 107},
-            "last": {"totalTokens": 50}, "modelContextWindow": 1000}),
-        )
-        .unwrap();
-        assert_eq!(u.input, 100);
-        assert_eq!(u.cached_input, 60);
-        assert_eq!(u.context_used, Some(50));
+        let u = TokenMeter::default()
+            .update(
+                Some("u1"),
+                &json!({"total": {"inputTokens": 100, "cachedInputTokens": 60,
+                "outputTokens": 7, "reasoningOutputTokens": 3, "totalTokens": 107},
+                "last": {"inputTokens": 100, "cachedInputTokens": 60,
+                "outputTokens": 7, "reasoningOutputTokens": 3, "totalTokens": 107},
+                "modelContextWindow": 1000}),
+            )
+            .unwrap();
+        assert_eq!((u.input, u.output), (100, 7));
+        assert_eq!((u.cached_input, u.reasoning), (60, 3));
+        assert_eq!(u.context_used, Some(107));
         assert_eq!(u.context_window, Some(1000));
+    }
+
+    /// Codex reports the thread's running total; each turn counts only its own tokens.
+    #[test]
+    fn a_turn_counts_only_its_own_tokens() {
+        let mut m = TokenMeter::default();
+        let mut spent = |turn: Option<&str>, total, last| {
+            let u = m.update(turn, &update(total, last)).unwrap();
+            (u.input, u.output)
+        };
+        assert_eq!(spent(Some("u1"), (100, 10), (100, 10)), (100, 10));
+        assert_eq!(spent(Some("u1"), (250, 30), (150, 20)), (250, 30));
+        // The next turn opens with the old total repeated, then makes two model calls.
+        assert_eq!(spent(Some("u2"), (250, 30), (150, 20)), (0, 0));
+        assert_eq!(spent(Some("u2"), (450, 35), (200, 5)), (200, 5));
+        assert_eq!(spent(Some("u2"), (700, 45), (250, 10)), (450, 15));
+        assert_eq!(spent(None, (700, 45), (250, 10)), (0, 0));
+
+        // A resumed thread whose earlier total was never reported, then turns after a rollback
+        // that left the total below, and just above, the one seen last.
+        let mut m = TokenMeter::default();
+        let u = m
+            .update(Some("u9"), &update((5000, 500), (300, 7)))
+            .unwrap();
+        assert_eq!((u.input, u.output), (300, 7));
+        let u = m
+            .update(Some("u10"), &update((4000, 400), (200, 9)))
+            .unwrap();
+        assert_eq!((u.input, u.output), (200, 9));
+        let u = m
+            .update(Some("u11"), &update((4004, 400), (210, 9)))
+            .unwrap();
+        assert_eq!((u.input, u.output), (210, 9));
     }
 }

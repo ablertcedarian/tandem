@@ -578,7 +578,7 @@ No migration of its own; the pending fork point and handoff it kept in memory ar
   turn failing with `handoff::resume_failed` in a resumed session (or a session open failing
   that way) is retried once in a fresh session with a handoff. `ContinueOnAccount` sends
   `accounts::handoff::CONTINUE` through the same path; M2's renderer is removed.
-- **Titles** (B3). `Effect::GenerateTitle` after the first turn that reached the harness while
+- **Titles** (B3). `Effect::GenerateTitle` as the first turn reaches the harness (not when its run ends) while
   the title is `DEFAULT_TITLE`; `ActorConfig::titles_cwd` (`serve` sets `state/titles` when
   drivers are on; `None` disables); the result returns as `Input::TitleGenerated` and is
   applied only if the title is still the default.

@@ -126,6 +126,9 @@ pub enum SessionPhase {
 /// metadata, open requests, the queue and in-progress text only.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ThreadState {
+    /// The account the next `selection.harness` lands on (`accounts.own_login_last`); set by
+    /// the task for that one decision.
+    pub switch_account: Option<tandem_proto::AccountId>,
     pub summary: ThreadSummary,
     pub head_seq: Seq,
     pub next_ordinal: u64,
@@ -254,6 +257,7 @@ impl ThreadState {
             last_run_outcome: None,
             attachments_dir: std::env::temp_dir().join("tandem-attachments"),
             caller_cap: None,
+            switch_account: None,
             queue_caps: HashMap::new(),
             foreign_comments: Vec::new(),
         }
@@ -443,6 +447,10 @@ pub enum Input {
     /// still has its default title.
     TitleGenerated {
         title: String,
+    },
+    /// A fresh recap of the thread (`harness::recap`). Not activity: it moves nothing in lists.
+    Recapped {
+        recap: tandem_proto::ThreadRecap,
     },
     /// A git command (`git.revert`, `git.worktree_create`) whose file work the task already
     /// did; `decide` records the outcome and replies.
@@ -829,6 +837,11 @@ pub fn decide(state: &mut ThreadState, input: Input, now_ms: u64) -> Decision {
             state.summary.title = title.clone();
             state.summary.updated_ms = now_ms;
             simple(Event::ThreadRenamed { title })
+        }
+        Input::Recapped { recap } => {
+            // Lands on the summary only; the commit stores and publishes the changed summary.
+            state.summary.recap = Some(recap);
+            Decision::default()
         }
         Input::Git { outcome, .. } => git_outcome(state, outcome, now_ms),
         Input::Events { events, .. } => Decision {
@@ -1270,6 +1283,12 @@ fn command(state: &mut ThreadState, principal: &Principal, rpc: Rpc, now: u64) -
         }
         Rpc::SelectHarness { harness: h, .. } => {
             let mut sel = state.summary.selection.clone();
+            if sel.harness != h {
+                // An account and a model belong to one harness, so the old ones never carry
+                // over: the new harness starts on its own default model.
+                sel.account_id = state.switch_account.take();
+                sel.model = None;
+            }
             sel.harness = h;
             switch_session(state, sel, now)
         }
@@ -1438,6 +1457,7 @@ fn switch_session(state: &mut ThreadState, sel: tandem_proto::Selection, now: u6
         }
     }
     if other_harness {
+        state.session_model = None;
         state.commands.clear();
     }
     d
@@ -1771,6 +1791,16 @@ fn adapter(state: &mut ThreadState, ev: AdapterEvent, now: u64) -> Decision {
                 // A turn the harness started on its own.
                 None => true,
             };
+            if first {
+                // Named as soon as the harness has the turn, not when the run ends: a first
+                // run can take hours, and the thread would be "New thread" all that time.
+                let message = state
+                    .run
+                    .as_ref()
+                    .and_then(|r| r.spec.as_ref())
+                    .map(|spec| spec.text.clone());
+                request_title(state, &mut d, message.as_deref());
+            }
             let sel = &state.summary.selection;
             let account = effective_account(sel.account_id, &sel.harness);
             if let Some(run) = &mut state.run
@@ -2151,6 +2181,22 @@ fn settle_requests(state: &mut ThreadState, d: &mut Decision, resolution: Resolu
     }
 }
 
+/// Asks once for a title for a thread still called `DEFAULT_TITLE`, from the text of the first
+/// turn that reached the harness (SPEC §12 M1).
+fn request_title(state: &mut ThreadState, d: &mut Decision, message: Option<&str>) {
+    let Some(message) = message.filter(|m| !m.trim().is_empty()) else {
+        return;
+    };
+    if state.title_requested || state.summary.title != DEFAULT_TITLE {
+        return;
+    }
+    state.title_requested = true;
+    d.effects.push(Effect::GenerateTitle {
+        thread_id: state.summary.thread_id,
+        message: message.to_owned(),
+    });
+}
+
 fn finish_run(
     state: &mut ThreadState,
     d: &mut Decision,
@@ -2182,18 +2228,9 @@ fn finish_run(
         usage: run.usage.clone(),
     }));
     state.last_run_outcome = Some(outcome.clone());
-    // The first turn that reached the harness names an untitled thread (SPEC §12 M1).
-    if run.turn_started
-        && !state.title_requested
-        && state.summary.title == DEFAULT_TITLE
-        && let Some(spec) = &run.spec
-        && !spec.text.trim().is_empty()
-    {
-        state.title_requested = true;
-        d.effects.push(Effect::GenerateTitle {
-            thread_id: state.summary.thread_id,
-            message: spec.text.clone(),
-        });
+    // Normally asked for when the turn started; this covers a run whose start did not ask.
+    if run.turn_started {
+        request_title(state, d, run.spec.as_ref().map(|spec| spec.text.as_str()));
     }
     d.events.push(Event::RunCompleted {
         run_id: run.run_id,

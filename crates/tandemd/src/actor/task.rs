@@ -37,7 +37,7 @@ use crate::accounts::{Accounts, default_account_id, effective_account};
 use crate::git::{GitConfig, GitService, Repo, checkpoint, worktree};
 use crate::harness::{
     AdapterEvent, Caps, Harness, HarnessError, NativeKey, RollbackPlan, SandboxProfile,
-    SessionCommand, SessionHandle, SessionSpec, ShimInfo, ShimResume, TurnSpec,
+    SessionCommand, SessionHandle, SessionSpec, ShimInfo, ShimResume, ShimSnapshot, TurnSpec,
 };
 use crate::hub::{ShellHub, Sink, encode};
 use crate::mcp::McpGateway;
@@ -94,6 +94,8 @@ const ADAPTER_BATCH: usize = 256;
 const DETACHED_CLOSE: Duration = Duration::from_secs(30);
 /// Re-sent ops answered from memory without a store read; older ones fall back to receipts.
 const RECENT_OPS: usize = 1_024;
+/// How long a recap waits for the agent's model list before it uses the default model.
+const RECAP_MODELS: Duration = Duration::from_secs(30);
 /// Commit latency samples kept for the metrics endpoint and benches.
 const LATENCY_SAMPLES: usize = 100_000;
 
@@ -115,6 +117,9 @@ pub struct ActorConfig {
     /// Fixed working directory for title sessions (`harness::title`); `None` leaves threads
     /// untitled (tests with scripted harnesses, `--no-drivers`).
     pub titles_cwd: Option<PathBuf>,
+    /// Quiet time after a run before the thread's recap is written (`harness::recap`), so a
+    /// back-and-forth gets one recap, not one per turn. Off without `titles_cwd`.
+    pub recap_delay: Duration,
 }
 
 impl Default for ActorConfig {
@@ -128,6 +133,7 @@ impl Default for ActorConfig {
             git: GitConfig::default(),
             attachments_dir: std::env::temp_dir().join("tandem-attachments"),
             titles_cwd: None,
+            recap_delay: Duration::from_secs(10),
         }
     }
 }
@@ -405,6 +411,12 @@ pub enum ActorMsg {
     Title {
         title: String,
     },
+    /// The thread has been quiet for `recap_delay` after a run.
+    RecapDue,
+    /// The recap task finished; `None` when there was nothing to do or it failed.
+    Recap {
+        recap: Option<tandem_proto::ThreadRecap>,
+    },
     /// A sessionless `command.list` lookup finished (see `Actor::command_list_lookup`).
     HarnessCommands {
         key: CommandsKey,
@@ -461,7 +473,9 @@ impl ActorMsg {
             | Self::TaskInfo { .. }
             | Self::HarnessCommands { .. }
             | Self::Taint { .. }
-            | Self::Title { .. } => {}
+            | Self::Title { .. }
+            | Self::RecapDue
+            | Self::Recap { .. } => {}
         }
     }
 }
@@ -787,6 +801,8 @@ struct Actor {
     /// The selection a sessionless `command.list` lookup was started for (running or done,
     /// even when it found nothing), so `/` keystrokes do not repeat it.
     commands_lookup: Option<CommandsKey>,
+    /// A recap is being written.
+    recapping: bool,
     /// `command.list` calls answered when the running lookup finishes.
     commands_waiters: Vec<CommandsWaiter>,
     // ---- M5 trust
@@ -801,24 +817,86 @@ struct ShimTrack {
     /// [`Ledger::note`] changed the ledger since the last store update (a turn completion or
     /// notice changes nothing [`Ledger::settle`] sees, and must still be persisted).
     noted: bool,
+    /// The session id and driver state the store's row holds. Drivers that learn them only
+    /// after the open (ACP: the `initialize` reply, the session id) are saved again when they
+    /// change; a row without them cannot be re-attached.
+    saved: (Option<String>, serde_json::Value),
+    /// What the session runs as. The thread's selection can change before the session closes,
+    /// and the row must not name an agent or account its shim does not hold.
+    selection: tandem_proto::Selection,
 }
 
 impl ShimTrack {
     /// Settles the ledger after a decision and moves the offset at a quiet point; `true` when
     /// the store's copy is now stale. `queue_empty`: whether the driver has no undecided
     /// events, asked only after the offset is read.
-    fn progress(&mut self, state: &ThreadState, queue_empty: impl FnOnce() -> bool) -> bool {
+    fn progress(
+        &mut self,
+        state: &ThreadState,
+        snap: &ShimSnapshot,
+        queue_empty: impl FnOnce() -> bool,
+    ) -> bool {
         let mut changed = std::mem::take(&mut self.noted);
         changed |= self.ledger.settle(state);
         if state.live_items.is_empty() {
-            // Offset first, then the queue: every event of the lines before the offset was
-            // queued before the driver stored it.
-            let snap = (self.info.snapshot)();
+            // Offset first (the caller read `snap` already), then the queue: every event of
+            // the lines before the offset was queued before the driver stored it.
             if queue_empty() && snap.offset >= self.ledger.offset {
                 changed |= self.ledger.advance(snap.offset);
             }
         }
         changed
+    }
+
+    /// The store update the commit being built needs, if any: the whole row again when the
+    /// driver's session id or re-attach state changed, else just the progress.
+    fn store_op(
+        &mut self,
+        state: &ThreadState,
+        queue_empty: impl FnOnce() -> bool,
+    ) -> Option<ProjectionOp> {
+        let snap = (self.info.snapshot)();
+        let changed = self.progress(state, &snap, queue_empty);
+        let thread_id = state.summary.thread_id;
+        if self.saved.0 != snap.native_session_id || self.saved.1 != snap.driver {
+            self.saved = (snap.native_session_id.clone(), snap.driver.clone());
+            return Some(ProjectionOp::UpsertShim(shim_row(
+                thread_id,
+                &self.selection,
+                &self.info,
+                snap,
+                &self.ledger,
+            )));
+        }
+        changed.then(|| ProjectionOp::ShimProgress {
+            thread_id,
+            stdout_offset: self.ledger.offset,
+            replay: self.ledger.to_json(),
+            at_ms: now_ms(),
+        })
+    }
+}
+
+/// The store's record of a shim-held session: what a later daemon re-attaches from.
+fn shim_row(
+    thread_id: ThreadId,
+    selection: &tandem_proto::Selection,
+    info: &ShimInfo,
+    snap: ShimSnapshot,
+    ledger: &Ledger,
+) -> tandem_store::ShimRow {
+    tandem_store::ShimRow {
+        thread_id,
+        harness: selection.harness.clone(),
+        account_id: effective_account(selection.account_id, &selection.harness),
+        socket: info.socket.display().to_string(),
+        shim_pid: info.shim_pid,
+        child_pid: info.child_pid,
+        native_session_id: snap.native_session_id,
+        stdout_offset: ledger.offset,
+        replay: ledger.to_json(),
+        driver: snap.driver,
+        updated_ms: now_ms(),
     }
 }
 
@@ -987,6 +1065,7 @@ impl Actor {
             replay: None,
             pending_ops: Vec::new(),
             commands_lookup: None,
+            recapping: false,
             commands_waiters: Vec::new(),
             member_deltas: crate::projection::DeltaProjector::default(),
             ctx,
@@ -1172,24 +1251,16 @@ impl Actor {
         };
         let snap = (info.snapshot)();
         let ledger = ledger.unwrap_or_else(|| Ledger::new(snap.offset));
-        self.pending_ops
-            .push(ProjectionOp::UpsertShim(tandem_store::ShimRow {
-                thread_id,
-                harness: selection.harness.clone(),
-                account_id: effective_account(selection.account_id, &selection.harness),
-                socket: info.socket.display().to_string(),
-                shim_pid: info.shim_pid,
-                child_pid: info.child_pid,
-                native_session_id: snap.native_session_id,
-                stdout_offset: ledger.offset,
-                replay: ledger.to_json(),
-                driver: snap.driver,
-                updated_ms: now_ms(),
-            }));
+        let saved = (snap.native_session_id.clone(), snap.driver.clone());
+        self.pending_ops.push(ProjectionOp::UpsertShim(shim_row(
+            thread_id, selection, &info, snap, &ledger,
+        )));
         self.shim = Some(ShimTrack {
             info,
             ledger,
             noted: false,
+            saved,
+            selection: selection.clone(),
         });
     }
 
@@ -1211,16 +1282,9 @@ impl Actor {
             return;
         };
         let session = self.session.as_ref();
-        if track.progress(&self.state, || {
+        ops.extend(track.store_op(&self.state, || {
             session.is_some_and(SessionHandle::queue_empty)
-        }) {
-            ops.push(ProjectionOp::ShimProgress {
-                thread_id: self.state.summary.thread_id,
-                stdout_offset: track.ledger.offset,
-                replay: track.ledger.to_json(),
-                at_ms: now_ms(),
-            });
-        }
+        }));
     }
 
     /// Rebuilds the run, open requests and queue from the event log. Only needed for a thread
@@ -1468,6 +1532,21 @@ impl Actor {
             }
             ActorMsg::GatewayItem { event } => self.step(Input::Adapter(event), None).await,
             ActorMsg::Title { title } => self.step(Input::TitleGenerated { title }, None).await,
+            ActorMsg::RecapDue => {
+                self.refresh_recap();
+                Ok(())
+            }
+            ActorMsg::Recap { recap } => {
+                self.recapping = false;
+                if let Some(recap) = recap
+                    && !self.state.deleted
+                {
+                    self.step(Input::Recapped { recap }, None).await?;
+                    // A run that ended meanwhile found this one in progress.
+                    self.refresh_recap();
+                }
+                Ok(())
+            }
             ActorMsg::HarnessCommands { key, commands } => {
                 if self.commands_lookup.as_ref() != Some(&key) {
                     // The selection moved on; its own lookup answers its callers.
@@ -2036,14 +2115,13 @@ impl Actor {
         self.pending_ops
             .push(ProjectionOp::RemoveShim { thread_id });
         let before = self.state.summary.clone();
+        let was_running = self.state.run.is_some();
         let mut d = recover(&mut self.state, now_ms());
-        d.events.push(Event::ThreadNotice {
-            level: NoticeLevel::Warning,
-            message: format!(
-                "Lost track of the running {} turn after a restart ({message}). Send a message to continue.",
-                crate::harness::agent_name(&self.state.summary.selection.harness)
-            ),
-        });
+        d.events.extend(lost_turn_notice(
+            was_running,
+            crate::harness::agent_name(&self.state.summary.selection.harness),
+            &message,
+        ));
         self.commit_and_publish(d, None, None, None, before)
             .await
             .map(|_| ())
@@ -2122,6 +2200,10 @@ impl Actor {
             _ => None,
         };
         let switch = matches!(rpc, Rpc::SelectHarness { .. } | Rpc::SelectAccount { .. });
+        // The owner opened the thread: threads from before recaps existed get theirs now.
+        if matches!(rpc, Rpc::ThreadSelect { .. }) && principal.is_owner() {
+            self.refresh_recap();
+        }
         // M5 §6: the caller's cap (non-owners; `None` for the owner) for this decision only.
         self.state.caller_cap = if principal.is_owner() {
             None
@@ -2132,6 +2214,14 @@ impl Actor {
                 .read()
                 .turn_cap(principal.id, self.state.summary.thread_id);
             Some(cap.unwrap_or(tandem_proto::TurnCap::NON_OWNER_DEFAULT))
+        };
+        self.state.switch_account = match &rpc {
+            Rpc::SelectHarness { harness, .. }
+                if *harness != self.state.summary.selection.harness =>
+            {
+                self.ctx.accounts.preferred_account(harness).await
+            }
+            _ => None,
         };
         let input = match outcome {
             Some(outcome) => Input::Git {
@@ -2147,6 +2237,7 @@ impl Actor {
         };
         let r = self.step(input, Some(call)).await;
         self.state.caller_cap = None;
+        self.state.switch_account = None;
         r?;
         if switch {
             self.state.caps = selected_caps(&self.ctx, &self.state.summary.selection).await;
@@ -2201,6 +2292,47 @@ impl Actor {
                 crate::harness::title::fallback(&message)
             });
             ctx.send(thread_id, ActorMsg::Title { title });
+        });
+    }
+
+    /// Asks for a recap once the thread has been quiet for a while. A child thread (a delegated
+    /// task, a fork) gets one when it is opened instead: most are never looked at.
+    fn recap_later(&self) {
+        if self.ctx.config.titles_cwd.is_none() || self.state.summary.parent_thread_id.is_some() {
+            return;
+        }
+        let ctx = self.ctx.clone();
+        let thread_id = self.state.summary.thread_id;
+        tokio::spawn(async move {
+            tokio::time::sleep(ctx.config.recap_delay).await;
+            ctx.send(thread_id, ActorMsg::RecapDue);
+        });
+    }
+
+    /// Writes the thread's recap in the background when it is quiet and its last run is not
+    /// covered yet. A failure leaves the old recap; the next run or visit tries again.
+    fn refresh_recap(&mut self) {
+        let Some(cwd) = self.ctx.config.titles_cwd.clone() else {
+            return;
+        };
+        if self.recapping || self.state.deleted || !self.state.is_quiet() {
+            return;
+        }
+        let summary = self.state.summary.clone();
+        let Some(harness) = self.ctx.harness_for(&summary.selection.harness) else {
+            return;
+        };
+        self.recapping = true;
+        let ctx = self.ctx.clone();
+        let thread_id = summary.thread_id;
+        tokio::spawn(async move {
+            let recap = write_recap(&ctx, &*harness, &summary, cwd)
+                .await
+                .unwrap_or_else(|e| {
+                    tracing::warn!(%thread_id, error = %e, "writing the thread's recap failed");
+                    None
+                });
+            ctx.send(thread_id, ActorMsg::Recap { recap });
         });
     }
 
@@ -2324,6 +2456,10 @@ impl Actor {
                 }),
                 _ => None,
             };
+            let run_ended = d
+                .events
+                .iter()
+                .any(|e| matches!(e, Event::RunCompleted { .. }));
             if let Err(e) = self
                 .commit_and_publish(d, author, op_id, receipt, before)
                 .await
@@ -2347,6 +2483,9 @@ impl Actor {
                 if let Some(input) = self.run_effect(effect).await {
                     next.push(input);
                 }
+            }
+            if run_ended {
+                self.recap_later();
             }
             self.prune_gateway_waiters();
             self.rearm(now);
@@ -3218,12 +3357,89 @@ struct Call {
 /// Summary fields worth a write and a shell upsert; the head and watcher count move on their
 /// own and are carried along whenever something else changes. Compares in place (borrowing
 /// `b` to align those two fields) because this runs on every token.
+/// The recap of `summary`'s thread as of its last ended run (`harness::recap`); `None` when it
+/// is up to date, has no run yet, or `threads.recap` is off.
+async fn write_recap(
+    ctx: &ActorContext,
+    harness: &dyn Harness,
+    summary: &ThreadSummary,
+    cwd: PathBuf,
+) -> Result<Option<tandem_proto::ThreadRecap>, String> {
+    use crate::harness::{handoff, recap, title};
+    let runs = ctx
+        .store
+        .run_natives(summary.thread_id)
+        .await
+        .map_err(|e| e.to_string())?;
+    let Some(last) = runs.iter().rev().find(|r| !r.running) else {
+        return Ok(None);
+    };
+    if summary.recap.as_ref().is_some_and(|r| r.run_id == last.run_id)
+        || !crate::daemon::daemon_bool(&ctx.store, "threads.recap").await
+    {
+        return Ok(None);
+    }
+    let req = handoff::HandoffRequest {
+        coverage: handoff::Coverage {
+            thread: summary.thread_id,
+            transition: "for a recap".into(),
+        },
+        since_ordinal: 0,
+        before_ordinal: u64::MAX,
+        token_cap: recap::TOKEN_CAP,
+        target: handoff::TargetContext::default(),
+    };
+    let ask = recap::prompt(summary.recap.as_ref());
+    let history = handoff::prepare(&ctx.store, &req, &ask, &[])
+        .await
+        .map_err(|e| e.to_string())?;
+    if history.selection.messages.is_empty() {
+        return Ok(None);
+    }
+    std::fs::create_dir_all(&cwd).map_err(|e| e.to_string())?;
+    let sel = &summary.selection;
+    let account = ctx
+        .accounts
+        .thread_env(sel.account_id, &sel.harness)
+        .await
+        .map_err(|e| e.to_string())?;
+    let id = sel
+        .account_id
+        .unwrap_or_else(|| crate::accounts::default_account_id(&sel.harness));
+    let models = match ctx.accounts.info_for(id, Some(&sel.harness)).await {
+        Ok(info) => tokio::time::timeout(RECAP_MODELS, harness.models(&info))
+            .await
+            .ok()
+            .and_then(Result::ok)
+            .unwrap_or_default(),
+        Err(_) => Vec::new(),
+    };
+    let model = title::cheap_model(sel.harness.kind, &models);
+    let raw = recap::generate(harness, account, cwd, model, history.text)
+        .await
+        .map_err(|e| e.to_string())?;
+    recap::parse(&raw, last.run_id, now_ms())
+        .map(Some)
+        .ok_or_else(|| "the model gave no usable recap".to_owned())
+}
+
 fn differs(a: &ThreadSummary, b: &mut ThreadSummary) -> bool {
     let kept = (b.head_seq, b.watchers);
     (b.head_seq, b.watchers) = (a.head_seq, a.watchers);
     let differs = a != b;
     (b.head_seq, b.watchers) = kept;
     differs
+}
+
+/// What a failed re-attach tells the thread: a warning when it ended a running turn. An idle
+/// thread lost nothing (its next message opens a session as usual), so it gets no notice.
+fn lost_turn_notice(was_running: bool, agent: String, message: &str) -> Option<Event> {
+    was_running.then(|| Event::ThreadNotice {
+        level: NoticeLevel::Warning,
+        message: format!(
+            "Lost track of the running {agent} turn after a restart ({message}). Send a message to continue."
+        ),
+    })
 }
 
 /// The stored reply of an op that already ran.
@@ -3457,6 +3673,23 @@ mod attachment_tests {
 }
 
 #[cfg(test)]
+mod lost_turn_notice_tests {
+    use super::*;
+
+    #[test]
+    fn a_failed_reattach_warns_only_when_a_turn_was_running() {
+        let Some(Event::ThreadNotice { message, .. }) =
+            lost_turn_notice(true, "Gemini".into(), "the agent session never started")
+        else {
+            panic!("a running turn gets a notice");
+        };
+        assert!(message.starts_with("Lost track of the running Gemini turn"));
+        assert!(message.contains("the agent session never started"));
+        assert!(lost_turn_notice(false, "Gemini".into(), "x").is_none());
+    }
+}
+
+#[cfg(test)]
 mod shim_track_tests {
     use super::super::tests::{ev, open_session, send, started, state};
     use super::*;
@@ -3476,7 +3709,55 @@ mod shim_track_tests {
             },
             ledger: Ledger::new(0),
             noted: false,
+            saved: (None, serde_json::Value::Null),
+            selection: state().summary.selection,
         }
+    }
+
+    /// ACP agents answer `initialize` and name their session only after the open, when the
+    /// row is already written. The row must be written again with them: a later daemon
+    /// refuses to re-attach a row without ("the agent session never started").
+    #[test]
+    fn a_session_id_learned_after_the_open_reaches_the_store() {
+        let mut st = state();
+        send(&mut st, "one");
+        open_session(&mut st);
+        let snap = Arc::new(Mutex::new(ShimSnapshot {
+            offset: 10,
+            native_session_id: None,
+            driver: serde_json::json!({ "initialize": null }),
+        }));
+        let mut t = track(0);
+        let shared = snap.clone();
+        t.info.snapshot = Arc::new(move || shared.lock().unwrap().clone());
+        t.saved = (None, serde_json::json!({ "initialize": null }));
+        assert!(matches!(
+            t.store_op(&st, || true),
+            Some(ProjectionOp::ShimProgress {
+                stdout_offset: 10,
+                ..
+            })
+        ));
+        {
+            let mut s = snap.lock().unwrap();
+            s.native_session_id = Some("sess-1".into());
+            s.driver = serde_json::json!({ "initialize": { "protocolVersion": 1 } });
+        }
+        // Another agent picked meanwhile is not the one this shim holds.
+        let held = st.summary.selection.harness.clone();
+        st.summary.selection.harness = tandem_proto::HarnessRef {
+            kind: tandem_proto::HarnessKind::Codex,
+            agent: None,
+        };
+        assert_ne!(held, st.summary.selection.harness);
+        let Some(ProjectionOp::UpsertShim(row)) = t.store_op(&st, || true) else {
+            panic!("the row must be written again");
+        };
+        assert_eq!(row.native_session_id.as_deref(), Some("sess-1"));
+        assert_eq!(row.driver["initialize"]["protocolVersion"], 1);
+        assert_eq!(row.stdout_offset, 10);
+        assert_eq!(row.harness, held);
+        assert!(t.store_op(&st, || true).is_none(), "nothing new");
     }
 
     /// A notice (or a turn completion) committed while an item streams changes only the
@@ -3498,7 +3779,7 @@ mod shim_track_tests {
             t.noted |= t.ledger.note(&e);
             ev(&mut st, e, 1);
         }
-        assert!(t.progress(&st, || true), "the item start is new");
+        assert!(t.store_op(&st, || true).is_some(), "the item start is new");
         assert!(!st.live_items.is_empty());
         let notice = AdapterEvent::Notice {
             level: NoticeLevel::Warning,
@@ -3507,7 +3788,7 @@ mod shim_track_tests {
         t.noted |= t.ledger.note(&notice);
         ev(&mut st, notice.clone(), 2);
         assert!(
-            t.progress(&st, || true),
+            t.store_op(&st, || true).is_some(),
             "a counted notice alone must update the store"
         );
         assert_eq!(t.ledger.notices, 2);
@@ -3517,6 +3798,6 @@ mod shim_track_tests {
         assert_eq!(f.apply(notice.clone()), None);
         assert_eq!(f.apply(notice.clone()), None);
         assert_eq!(f.apply(notice.clone()), Some(notice));
-        assert!(!t.progress(&st, || true), "nothing new");
+        assert!(!t.store_op(&st, || true).is_some(), "nothing new");
     }
 }

@@ -17,6 +17,7 @@ import * as onboarding from "./onboarding";
 import * as pr from "./pr";
 import * as push from "./push";
 import * as palette from "./palette";
+import * as recap from "./recap";
 import * as selection from "./selection";
 import * as settings from "./settings";
 import * as share from "./share";
@@ -36,6 +37,7 @@ export function registerFeatures(): void {
     composer,
     fork,
     approvals,
+    recap,
     selection,
     accounts,
     mcp,

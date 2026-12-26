@@ -239,6 +239,7 @@ impl Daemon {
             tainted: parent.tainted,
             watchers: 0,
             taint_cap: parent.taint_cap,
+            recap: None,
         };
         let mut ops = vec![ProjectionOp::UpsertThread(summary.clone())];
         let had_turns = last_run.is_some();

@@ -155,9 +155,27 @@ fn check_name(c: &Value) -> String {
         .to_string()
 }
 
+/// The rollup entries that count. A cancelled run is left out when the same check of the same
+/// workflow also passed: the rollup is for one commit, so a concurrency group dropped a duplicate
+/// and there is nothing to fix. Any other cancelled run stays (a job timeout ends that way too).
+fn counted_checks(rollup: Option<&Value>) -> Vec<&Value> {
+    let all = rollup.and_then(Value::as_array).map_or(&[][..], |a| a);
+    let same = |a: &Value, b: &Value| {
+        a.get("workflowName") == b.get("workflowName") && check_name(a) == check_name(b)
+    };
+    all.iter()
+        .filter(|c| {
+            str_at(c, "conclusion") != "CANCELLED"
+                || !all
+                    .iter()
+                    .any(|o| str_at(o, "conclusion") == "SUCCESS" && same(c, o))
+        })
+        .collect()
+}
+
 pub fn parse_checks(rollup: Option<&Value>) -> PrChecks {
     let mut out = PrChecks::default();
-    for c in rollup.and_then(Value::as_array).into_iter().flatten() {
+    for c in counted_checks(rollup) {
         match check_outcome(c) {
             CheckOutcome::Passed => out.passed += 1,
             CheckOutcome::Pending => out.pending += 1,
@@ -175,8 +193,7 @@ pub fn parse_checks(rollup: Option<&Value>) -> PrChecks {
 /// GitHub Actions run ids of the failing checks (from their `detailsUrl`), first seen first.
 pub fn failing_run_ids(v: &Value) -> Vec<String> {
     let mut ids = Vec::new();
-    let rollup = v.get("statusCheckRollup").and_then(Value::as_array);
-    for c in rollup.into_iter().flatten() {
+    for c in counted_checks(v.get("statusCheckRollup")) {
         if check_outcome(c) != CheckOutcome::Failed {
             continue;
         }
@@ -248,8 +265,10 @@ pub fn parse_notes(view: &Value, inline: Option<&Value>, viewer: Option<&str>) -
                 .unwrap_or("someone");
             let body = str_at(c, "body").trim();
             let state = str_at(c, "state");
-            // A comment-only review with no body is the envelope of inline comments.
-            if mine(who) || (body.is_empty() && matches!(state, "" | "COMMENTED" | "PENDING")) {
+            // A comment-only review with no body is the envelope of inline comments, and an
+            // approval with no body asks for nothing.
+            let silent = matches!(state, "" | "COMMENTED" | "PENDING" | "APPROVED");
+            if mine(who) || (body.is_empty() && silent) {
                 continue;
             }
             let id = str_at(c, "id");
@@ -390,7 +409,8 @@ impl Trigger {
 /// What a watcher remembers between polls (persisted).
 #[derive(Debug, Default, Clone, Serialize, Deserialize)]
 pub struct Memory {
-    /// Failures already handed to the agent (`checks:<sha>:<names>`, `conflict:<sha>`).
+    /// Failures already handed to the agent (`checks:<sha>:<name>` per failing check,
+    /// `conflict:<sha>`; daemons up to 0.1.0 wrote `checks:<sha>:<all names, comma-joined>`).
     #[serde(default)]
     pub seen: HashSet<String>,
     /// Ids of reviews and comments already accounted for; set on the first look without firing,
@@ -434,10 +454,14 @@ pub fn decide(
         keys.push(conflict_key);
     }
     if pr.checks.failed > 0 && pr.checks.pending == 0 {
-        let key = format!("checks:{}:{}", pr.head_sha, pr.checks.failing.join(","));
-        if !mem.seen.contains(&key) {
-            t.failing = pr.checks.failing.clone();
-            keys.push(key);
+        // Per check, so a list that shrinks as reruns pass is not a new failure.
+        let key = |name: &str| format!("checks:{}:{name}", pr.head_sha);
+        let names = &pr.checks.failing;
+        if !mem.seen.contains(&key(&names.join(",")))
+            && names.iter().any(|n| !mem.seen.contains(&key(n)))
+        {
+            t.failing = names.clone();
+            keys.extend(names.iter().map(|n| key(n)));
         }
     }
     let seen = mem.notes_seen.get_or_insert_with(HashSet::new);
@@ -778,6 +802,63 @@ async fn inline_comments(cwd: &Path, pr: &PullRequestInfo) -> Option<Value> {
     }
     let out = gh(cwd, &args).await.ok()?;
     serde_json::from_str(&out).ok()
+}
+
+const REVIEW_THREADS: &str = "query($owner:String!,$name:String!,$number:Int!){\
+    repository(owner:$owner,name:$name){pullRequest(number:$number){\
+    reviewThreads(last:100){nodes{isResolved comments(first:50){nodes{\
+    databaseId author{__typename} pullRequestReview{id}}}}}}}}";
+
+/// The PR's review threads with their resolved state, which the REST comments lack.
+async fn review_threads(cwd: &Path, pr: &PullRequestInfo) -> Option<Value> {
+    let (host, repo) = repo_of(&pr.url)?;
+    let (owner, name) = repo.split_once('/')?;
+    let (query, owner, name, number) = (
+        format!("query={REVIEW_THREADS}"),
+        format!("owner={owner}"),
+        format!("name={name}"),
+        format!("number={}", pr.number),
+    );
+    let mut args = vec![
+        "api", "graphql", "-f", &query, "-f", &owner, "-f", &name, "-F", &number,
+    ];
+    if host != "github.com" {
+        args.extend(["--hostname", host.as_str()]);
+    }
+    serde_json::from_str(&gh(cwd, &args).await.ok()?).ok()
+}
+
+/// Note ids that need no turn because their threads are resolved: a bot's comments in a resolved
+/// thread, and a bot's review once every thread it opened is. What a person writes always
+/// counts, since a reply to a resolved thread can say it is not fixed.
+pub fn settled_notes(threads: &Value) -> HashSet<String> {
+    let mut settled = HashSet::new();
+    let mut open_reviews = HashSet::new();
+    let nodes = |v: &Value, at: &str| -> Vec<Value> {
+        v.pointer(at)
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default()
+    };
+    for t in nodes(threads, "/data/repository/pullRequest/reviewThreads/nodes") {
+        let resolved = t.get("isResolved").and_then(Value::as_bool) == Some(true);
+        for c in nodes(&t, "/comments/nodes") {
+            if c.pointer("/author/__typename").and_then(Value::as_str) != Some("Bot") {
+                continue;
+            }
+            let review = c.pointer("/pullRequestReview/id").and_then(Value::as_str);
+            if !resolved {
+                open_reviews.extend(review.map(str::to_owned));
+                continue;
+            }
+            settled.extend(review.map(str::to_owned));
+            if let Some(id) = c.get("databaseId").and_then(Value::as_u64) {
+                settled.insert(format!("inline:{id}"));
+            }
+        }
+    }
+    settled.retain(|id| !open_reviews.contains(id));
+    settled
 }
 
 static VIEWER: LazyLock<Mutex<HashMap<String, String>>> = LazyLock::new(Mutex::default);
@@ -1697,6 +1778,21 @@ async fn poll(
     let me = viewer(&cwd, &pr).await;
     let inline = inline_comments(&cwd, &pr).await;
     let notes = parse_notes(&raw, inline.as_ref(), me.as_deref());
+    // Feedback that arrived during the last turn may be fixed and resolved by now.
+    let unseen = with_pr(thread_id, url, |s| {
+        let seen = s.memory.notes_seen.as_ref();
+        seen.is_some_and(|seen| notes.iter().any(|n| !seen.contains(&n.id)))
+    });
+    if unseen == Some(true)
+        && let Some(threads) = review_threads(&cwd, &pr).await
+    {
+        let settled = settled_notes(&threads);
+        with_pr(thread_id, url, |s| {
+            if let Some(seen) = &mut s.memory.notes_seen {
+                seen.extend(settled);
+            }
+        });
+    }
     let decided = with_pr(thread_id, url, |s| decide(&pr, &notes, &mut s.memory, now));
     let Some(trigger) = decided.flatten() else {
         with_pr(thread_id, url, |s| {
@@ -2083,6 +2179,60 @@ mod tests {
         assert_eq!(parse_notes(&sample(), None, None).len(), 3);
     }
 
+    #[test]
+    fn a_cancelled_duplicate_of_a_passed_check_is_not_a_failure() {
+        let run = |workflow: &str, name: &str, conclusion: &str, id: u32| {
+            json!({"__typename": "CheckRun", "workflowName": workflow, "name": name,
+                   "status": "COMPLETED", "conclusion": conclusion,
+                   "detailsUrl": format!("https://github.com/acme/app/actions/runs/{id}/job/1")})
+        };
+        // The passing run may be the older or the newer one.
+        for rollup in [
+            json!([
+                run("CI", "gate", "SUCCESS", 1),
+                run("CI", "gate", "CANCELLED", 2)
+            ]),
+            json!([
+                run("CI", "gate", "CANCELLED", 2),
+                run("CI", "gate", "SUCCESS", 1)
+            ]),
+        ] {
+            let checks = parse_checks(Some(&rollup));
+            assert_eq!((checks.passed, checks.failed), (1, 0));
+            assert!(failing_run_ids(&json!({ "statusCheckRollup": rollup })).is_empty());
+        }
+        // Cancelled with no passing twin, a twin in another workflow, or a real failure.
+        let rollup = json!([
+            run("CI", "build", "CANCELLED", 3),
+            run("CI", "gate", "CANCELLED", 4),
+            run("Other", "gate", "SUCCESS", 5),
+            run("CI", "test", "FAILURE", 6),
+            run("CI", "test", "SUCCESS", 7)
+        ]);
+        assert_eq!(
+            parse_checks(Some(&rollup)).failing,
+            vec!["build", "gate", "test"]
+        );
+        assert_eq!(
+            failing_run_ids(&json!({ "statusCheckRollup": rollup })),
+            vec!["3", "4", "6"]
+        );
+    }
+
+    #[test]
+    fn an_approval_counts_as_feedback_only_when_it_says_something() {
+        let view = json!({"reviews": [
+            {"id": "A1", "author": {"login": "ana"}, "body": " ", "state": "APPROVED"},
+            {"id": "A2", "author": {"login": "bo"}, "body": "LGTM, but rename x", "state": "APPROVED"},
+            {"id": "A3", "author": {"login": "cy"}, "body": "", "state": "CHANGES_REQUESTED"}
+        ]});
+        let ids: Vec<String> = parse_notes(&view, None, None)
+            .into_iter()
+            .map(|n| n.id)
+            .collect();
+        assert_eq!(ids, vec!["A2", "A3"]);
+    }
+
     fn pr(failing: &[&str], pending: u32, sha: &str) -> PullRequestInfo {
         PullRequestInfo {
             number: 7,
@@ -2153,6 +2303,25 @@ mod tests {
     }
 
     #[test]
+    fn a_shrinking_list_of_failures_on_one_commit_does_not_fire_again() {
+        let mut m = Memory::default();
+        assert!(decide(&pr(&["build", "gate"], 0, "a"), &[], &mut m, 0).is_some());
+        assert_eq!(decide(&pr(&["gate"], 0, "a"), &[], &mut m, GAP), None);
+        // A check that had not failed on this commit does, with everything failing now.
+        assert_eq!(
+            failing(decide(&pr(&["gate", "lint"], 0, "a"), &[], &mut m, GAP)),
+            Some(vec!["gate".into(), "lint".into()])
+        );
+        // What a daemon up to 0.1.0 saved still counts as handed over.
+        let mut old = Memory::default();
+        old.seen.insert("checks:a:build,gate".into());
+        assert_eq!(
+            decide(&pr(&["build", "gate"], 0, "a"), &[], &mut old, 0),
+            None
+        );
+    }
+
+    #[test]
     fn one_turn_covers_a_conflict_failing_checks_and_comments() {
         let mut m = Memory::default();
         let mut p = pr(&["test"], 0, "a");
@@ -2203,6 +2372,39 @@ mod tests {
         notes.push(note("4", "cy"));
         let t = decide(&p, &notes, &mut m, 2 + GAP).unwrap();
         assert_eq!(t.notes, vec![note("4", "cy")]);
+    }
+
+    #[test]
+    fn a_bots_feedback_in_resolved_threads_does_not_fire() {
+        let c = |id: u64, who: &str, review: &str| {
+            json!({"databaseId": id, "author": {"__typename": who},
+                   "pullRequestReview": {"id": review}})
+        };
+        let t = |resolved: bool, comments: Value| json!({"isResolved": resolved, "comments": {"nodes": comments}});
+        let threads = json!({"data": {"repository": {"pullRequest": {"reviewThreads": {"nodes": [
+            t(true, json!([c(1, "Bot", "R1")])),
+            // A person answers in a resolved thread.
+            t(true, json!([c(2, "Bot", "R1"), c(3, "User", "R2")])),
+            // One of R3's two threads is still open.
+            t(true, json!([c(4, "Bot", "R3")])),
+            t(false, json!([c(5, "Bot", "R3")]))
+        ]}}}}});
+        let settled = settled_notes(&threads);
+        let mut ids: Vec<&str> = settled.iter().map(String::as_str).collect();
+        ids.sort_unstable();
+        assert_eq!(ids, vec!["R1", "inline:1", "inline:2", "inline:4"]);
+
+        let mut m = Memory {
+            notes_seen: Some(settled),
+            ..Memory::default()
+        };
+        let done = [note("R1", "bot"), note("inline:1", "bot")];
+        assert_eq!(decide(&pr(&[], 0, "a"), &done, &mut m, 0), None);
+        let reply = [note("inline:1", "bot"), note("inline:3", "ana")];
+        let fired = decide(&pr(&[], 0, "a"), &reply, &mut m, 0).unwrap();
+        assert_eq!(fired.notes.len(), 1);
+        assert_eq!(fired.notes[0].id, "inline:3");
+        assert!(settled_notes(&json!({"errors": []})).is_empty());
     }
 
     #[test]

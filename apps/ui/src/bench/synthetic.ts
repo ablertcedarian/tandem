@@ -109,6 +109,13 @@ export function syntheticSnapshot(threadId: string, count: number, seed = 1, art
       head_seq: head,
       created_ms: T0,
       updated_ms: T0,
+      recap: {
+        goal: "Find out why the login page redirects in a loop for some users and ship a fix before Friday's release.",
+        state: "The loop came from an expired session cookie that was never cleared; the fix is in src/auth/session.ts with a test. All 214 tests pass, but it has not been tried in Safari.",
+        next: "Review the pull request, and say whether old cookies should be cleared for everyone.",
+        run_id: syntheticId(1),
+        made_ms: T0,
+      },
     },
     head_seq: head,
     items,

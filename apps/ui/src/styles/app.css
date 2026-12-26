@@ -9,6 +9,10 @@
 }
 
 * {
+  /* WebKit's scroll anchoring can leave a scroller drawn at one offset and hit-tested at another
+     (macOS 27): hover and clicks in the sidebar then land a few rows above the mouse, until the
+     next scroll at best. Content above changing height while scrolling triggers it. */
+  overflow-anchor: none;
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
 }
@@ -875,6 +879,74 @@ button.icon-link {
   border-color: color-mix(in srgb, var(--danger) 30%, transparent);
 }
 
+/* The recap above the composer: goal, where it stands, what is next. */
+.recap {
+  max-width: var(--measure);
+  width: 100%;
+  margin: 0 auto var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-subtle);
+  font-size: var(--text-sm);
+}
+.phone-thread-footer > .recap {
+  margin: 0;
+  flex: none;
+}
+html.phone-keyboard .recap {
+  display: none;
+}
+.recap-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--fg-muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.recap-title {
+  font-weight: 600;
+}
+.recap-line {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recap-when {
+  margin-left: auto;
+  flex: none;
+  font-size: var(--text-xs);
+  color: var(--fg-faint);
+}
+.recap-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  max-height: 30vh;
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-3);
+  overflow-y: auto;
+  line-height: 1.45;
+}
+.recap-body dt {
+  color: var(--fg-muted);
+}
+.recap-body dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.recap-next {
+  font-weight: 500;
+}
+
 /* Right-hand split (the terminal): full height, beside the thread. */
 .thread-split {
   position: relative;
@@ -1065,6 +1137,20 @@ button.icon-link {
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   color: var(--fg-muted);
+}
+
+.tool-questions {
+  margin: var(--space-1) 0;
+  font-size: var(--text-sm);
+}
+
+.tool-questions p {
+  margin: 0 0 var(--space-1);
+}
+
+.tool-questions ol {
+  margin: 0 0 var(--space-2);
+  padding-left: var(--space-5, 1.5rem);
 }
 
 .notice {

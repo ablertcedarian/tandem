@@ -175,6 +175,7 @@ struct Driver {
     rolling_back: bool,
     held_steers: Vec<TurnSpec>,
     turn: Option<Turn>,
+    tokens: usage::TokenMeter,
     /// M5: the per-axis cap of the turn started last (`None`: uncapped owner turn).
     turn_cap: Option<tandem_proto::TurnCap>,
     finished: HashSet<String>,
@@ -226,6 +227,7 @@ impl Driver {
             rolling_back: false,
             held_steers: Vec::new(),
             turn: None,
+            tokens: usage::TokenMeter::default(),
             turn_cap: None,
             finished: HashSet::new(),
             items: HashMap::new(),
@@ -1157,7 +1159,13 @@ impl Driver {
                 if !own {
                     return;
                 }
-                if let Some(u) = params.get("tokenUsage").and_then(usage::token_usage) {
+                let id = params.get("turnId").and_then(Value::as_str);
+                let running = self.turn.as_ref().and_then(|t| t.native.as_deref());
+                let turn = running.filter(|r| id.is_none_or(|id| id == *r));
+                if let Some(u) = params
+                    .get("tokenUsage")
+                    .and_then(|tu| self.tokens.update(turn, tu))
+                {
                     self.emit(AdapterEvent::Usage { usage: u }).await;
                 }
             }

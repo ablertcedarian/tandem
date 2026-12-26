@@ -251,6 +251,22 @@ fn kind_of(tool_kind: &str) -> ItemKind {
     }
 }
 
+/// Records agy's `call_mcp_tool` wrapper as the MCP call it makes. agy sends these with kind
+/// `execute`, title "MCP Tool <tool>" and `rawInput` `{ServerName, ToolName, Arguments}`, which
+/// would otherwise read as a shell command. `None` for every other tool call.
+fn wrapped_mcp_call(u: &Value) -> Option<ItemMeta> {
+    if u["name"].as_str() != Some("call_mcp_tool") {
+        return None;
+    }
+    let input = &u["rawInput"];
+    Some(ItemMeta {
+        mcp_server: Some(input["ServerName"].as_str()?.to_owned()),
+        tool_name: Some(input["ToolName"].as_str()?.to_owned()),
+        input: input.get("Arguments").filter(|v| !v.is_null()).cloned(),
+        ..ItemMeta::default()
+    })
+}
+
 fn request_kind_of(tool_kind: &str) -> RequestKind {
     match tool_kind {
         "execute" => RequestKind::Command,
@@ -410,6 +426,29 @@ fn tool_text(content: &[Value]) -> Option<String> {
     (!parts.is_empty()).then(|| parts.join("\n"))
 }
 
+/// The exit code agy writes at the top of a command's result ("Command exited with code 1.").
+/// It reports the call itself as `completed` whatever the command returned, so without this a
+/// failed command looks like a successful one. Only agy's own headers may come first: the
+/// notice that a long result was cut, then how long a slow command ran ("Duration: 1m5s").
+fn reported_exit_code(text: &str) -> Option<i32> {
+    let mut lines = text.lines().map(str::trim_end);
+    let mut line = lines.next()?;
+    if line.starts_with("The tool's output was truncated ") {
+        lines.next().filter(|l| l.is_empty())?;
+        lines
+            .next()
+            .filter(|l| l.starts_with("Here is a preview ") && l.ends_with(" truncated:"))?;
+        line = lines.next()?;
+    }
+    if line.starts_with("Duration: ") {
+        line = lines.next()?;
+    }
+    line.strip_prefix("Command exited with code ")?
+        .strip_suffix('.')?
+        .parse()
+        .ok()
+}
+
 // ---- connection plumbing ----------------------------------------------------------------------
 
 struct Handler {
@@ -542,6 +581,9 @@ struct Session {
     agent: AgentCaps,
     session_id: Option<String>,
     started: bool,
+    /// A `session/load` is in flight: until it answers, the agent replays the session's whole
+    /// history as `session/update`s, which the thread already holds.
+    loading: bool,
     done: bool,
     next_tag: u64,
     calls: HashMap<u64, Call>,
@@ -560,13 +602,19 @@ struct Session {
     turn: Option<Turn>,
     turn_no: u32,
     queue: VecDeque<TurnSpec>,
-    /// Steers held until the cancelled turn settles, oldest first; none is ever dropped.
+    /// Steers held until the cancelled turn settles, oldest first. They continue the same run;
+    /// only a stop or the end of the session drops them.
     steer_after: VecDeque<TurnSpec>,
     pending: BTreeMap<String, PendingRequest>,
-    open_items: BTreeMap<NativeKey, ItemKind>,
+    /// Items not completed yet, with the metadata last sent for them: an update replaces it
+    /// whole, and a repeat of it is not sent again.
+    open_items: BTreeMap<NativeKey, (ItemKind, ItemMeta)>,
     confined: Arc<Confined>,
     /// The daemon terminals (M4) behind `terminal/*`, one set per session.
     terminals: Arc<AcpTerminals>,
+    /// Items completed in this turn or the one before, with their turn: an agent may still
+    /// report on a call it already finished.
+    finished: HashMap<NativeKey, u32>,
     exit: Option<ExitInfo>,
 }
 
@@ -650,9 +698,11 @@ pub async fn run(io: ChildIo, end: SessionEnd, init: SessionInit, opts: SessionO
         queue: VecDeque::new(),
         steer_after: VecDeque::new(),
         pending: BTreeMap::new(),
+        loading: false,
         open_items: BTreeMap::new(),
         confined,
         terminals,
+        finished: HashMap::new(),
         exit: None,
     };
     s.main(commands).await;
@@ -822,6 +872,7 @@ impl Session {
             Call::New | Call::Load => match result {
                 Ok(v) => self.session_ready(call, v).await,
                 Err(e) if call == Call::Load => {
+                    self.loading = false;
                     self.notice(
                         NoticeLevel::Warning,
                         format!("could not resume the agent session ({e}); starting a new one"),
@@ -883,6 +934,7 @@ impl Session {
                 };
                 let params = json!({"sessionId": id, "cwd": self.init.cwd, "mcpServers": servers});
                 self.session_id = Some(id);
+                self.loading = true;
                 self.call(method, params, Call::Load, self.opts.init_timeout)
                     .await;
             }
@@ -934,6 +986,7 @@ impl Session {
     }
 
     async fn session_ready(&mut self, call: Call, v: Value) {
+        self.loading = false;
         if call == Call::New {
             match v["sessionId"].as_str() {
                 Some(id) => self.session_id = Some(id.to_owned()),
@@ -948,6 +1001,7 @@ impl Session {
         self.model_option = catalog.option_id;
         self.effort_option = catalog.effort_option;
         self.models = catalog.models;
+        let current = catalog.current.clone().or(catalog.option_current.clone());
         if self.model.is_none() {
             self.model = catalog.option_current;
         }
@@ -956,7 +1010,25 @@ impl Session {
             && current_model.as_deref() != Some(&want)
             && !self.models.is_empty()
         {
-            self.send_model(&want).await;
+            match resolve_model(&want, &self.models, current.as_deref()) {
+                Some(id) if current.as_deref() == Some(&id) => self.model = Some(id),
+                Some(id) => self.send_model(&id).await,
+                // A model the agent no longer offers (a saved default from an older catalog):
+                // asking for it only earns an "unknown model" error.
+                None => {
+                    self.model = current;
+                    let on = self
+                        .model
+                        .as_deref()
+                        .map(|m| format!("; staying on {}", self.model_label(m)))
+                        .unwrap_or_default();
+                    self.notice(
+                        NoticeLevel::Warning,
+                        format!("this agent does not offer the model {want:?}{on}"),
+                    )
+                    .await;
+                }
+            }
         } else if self.model.is_none() {
             self.model = current_model;
         }
@@ -1058,9 +1130,17 @@ impl Session {
         .await;
     }
 
+    fn model_label(&self, id: &str) -> String {
+        self.models
+            .iter()
+            .find(|m| m.id == id)
+            .map_or_else(|| id.to_owned(), |m| m.label.clone())
+    }
+
     async fn send_model(&mut self, model: &str) {
-        let resolved = resolve_model(&self.models, model);
-        let model = resolved.as_str();
+        // A name the agent does not offer goes out as it is: the agent's error then says so.
+        let resolved = resolve_model(model, &self.models, self.model.as_deref());
+        let model = resolved.as_deref().unwrap_or(model);
         self.model = Some(model.to_owned());
         if let Some(opt) = self.model_option.clone() {
             let params = json!({"sessionId": self.sid(), "configId": opt, "value": model});
@@ -1109,6 +1189,7 @@ impl Session {
             SessionCommand::Interrupt { cancel_queued } => {
                 if cancel_queued {
                     self.queue.clear();
+                    self.steer_after.clear();
                 }
                 if self.turn.is_some() {
                     self.cancel().await;
@@ -1144,6 +1225,8 @@ impl Session {
     async fn start_turn(&mut self, t: TurnSpec) {
         let cap = t.cap.min(self.mode);
         self.turn_no += 1;
+        let previous = self.turn_no - 1;
+        self.finished.retain(|_, turn| *turn >= previous);
         self.turn = Some(Turn {
             cap: Some(cap),
             turn_cap: t.turn_cap,
@@ -1270,9 +1353,7 @@ impl Session {
             _ => ItemStatus::Failed,
         };
         let _ = (turn.message, turn.thought, turn.plan);
-        let open: Vec<(NativeKey, ItemKind)> =
-            std::mem::take(&mut self.open_items).into_iter().collect();
-        for (key, kind) in open {
+        for (key, (kind, _)) in std::mem::take(&mut self.open_items) {
             let s = if kind == ItemKind::AssistantMessage || kind == ItemKind::Plan {
                 if status == ItemStatus::Failed {
                     ItemStatus::Completed
@@ -1282,6 +1363,7 @@ impl Session {
             } else {
                 status
             };
+            self.finished.insert(key.clone(), self.turn_no);
             self.emit(AdapterEvent::ItemCompleted {
                 key,
                 status: s,
@@ -1292,12 +1374,17 @@ impl Session {
         }
         self.withdraw_requests(|p| matches!(p, Pending::Permission { in_turn: true, .. }))
             .await;
+        // A steer belongs to the run it was sent into: the cancel + re-prompt is this driver's
+        // own doing, so the turn is not reported as over. (Reporting it ended the user's run and
+        // made the steer's turn look like one the agent started by itself.)
+        if matches!(outcome, TurnOutcome::Interrupted | TurnOutcome::Completed)
+            && let Some(next) = self.steer_after.pop_front()
+        {
+            self.start_turn(next).await;
+            return;
+        }
         self.emit(AdapterEvent::TurnCompleted { outcome }).await;
         if let Some(next) = self.steer_after.pop_front() {
-            // Later steers run next, ahead of turns queued before them.
-            while let Some(t) = self.steer_after.pop_back() {
-                self.queue.push_front(t);
-            }
             self.start_turn(next).await;
         } else if let Some(next) = self.queue.pop_front() {
             self.start_turn(next).await;
@@ -1333,6 +1420,7 @@ impl Session {
         if self.done {
             return;
         }
+        self.steer_after.clear();
         if self.turn.is_some() {
             self.cancel().await;
         }
@@ -1446,7 +1534,7 @@ impl Session {
         meta: ItemMeta,
         raw: Option<Value>,
     ) {
-        self.open_items.insert(key.clone(), kind);
+        self.open_items.insert(key.clone(), (kind, meta.clone()));
         self.emit(AdapterEvent::ItemStarted {
             key,
             kind,
@@ -1467,6 +1555,7 @@ impl Session {
         if self.open_items.remove(&key).is_none() {
             return;
         }
+        self.finished.insert(key.clone(), self.turn_no);
         self.emit(AdapterEvent::ItemCompleted {
             key,
             status,
@@ -1533,6 +1622,17 @@ impl Session {
 
     async fn update(&mut self, u: Value) {
         let kind = u["sessionUpdate"].as_str().unwrap_or_default().to_owned();
+        // A loading agent replays its history: the thread recorded those messages and tool
+        // calls when they happened, and recording them again put hundreds of old items (old
+        // failures included) into the next run. Session state still applies.
+        if self.loading
+            && !matches!(
+                kind.as_str(),
+                "available_commands_update" | "current_mode_update"
+            )
+        {
+            return;
+        }
         match kind.as_str() {
             "agent_message_chunk" | "agent_thought_chunk" => {
                 let item = if kind == "agent_message_chunk" {
@@ -1686,6 +1786,18 @@ impl Session {
             return;
         };
         let key = NativeKey(id);
+        // More about a call that already finished (agy fails a cancelled command, then sends its
+        // result after the next turn began) is not a new call.
+        let ended = matches!(
+            u["status"].as_str(),
+            Some("completed" | "failed" | "cancelled")
+        );
+        if (!start || ended)
+            && !self.open_items.contains_key(&key)
+            && self.finished.contains_key(&key)
+        {
+            return;
+        }
         let tool_kind = u["kind"].as_str().unwrap_or("other").to_owned();
         let paths: Vec<String> = u["locations"]
             .as_array()
@@ -1693,7 +1805,16 @@ impl Session {
             .flatten()
             .filter_map(|l| l["path"].as_str().map(str::to_owned))
             .collect();
-        let meta = ItemMeta {
+        // An update that leaves out the call's name still belongs to the MCP call it started as.
+        let mcp = wrapped_mcp_call(&u).or_else(|| match self.open_items.get(&key) {
+            Some((ItemKind::McpToolCall, last)) => Some(last.clone()),
+            _ => None,
+        });
+        let kind = match mcp {
+            Some(_) => ItemKind::McpToolCall,
+            None => kind_of(&tool_kind),
+        };
+        let meta = mcp.unwrap_or_else(|| ItemMeta {
             title: u["title"].as_str().map(str::to_owned),
             tool_name: u["name"]
                 .as_str()
@@ -1702,16 +1823,22 @@ impl Session {
             input: u.get("rawInput").filter(|v| !v.is_null()).cloned(),
             paths,
             ..ItemMeta::default()
-        };
+        });
         if !self.open_items.contains_key(&key) {
             if self.turn.is_none() && !start {
                 return;
             }
             self.settle_streams(false, false).await;
-            self.item_started(key.clone(), kind_of(&tool_kind), meta, Some(u.clone()))
+            self.item_started(key.clone(), kind, meta, Some(u.clone()))
                 .await;
-        } else if !start && (meta.title.is_some() || meta.input.is_some() || !meta.paths.is_empty())
+        } else if !start
+            && (meta.title.is_some() || meta.input.is_some() || !meta.paths.is_empty())
+            && self.open_items.get(&key).map(|(_, last)| last) != Some(&meta)
         {
+            // agy repeats a call's whole input (a written file included) with every update.
+            if let Some((_, open)) = self.open_items.get_mut(&key) {
+                *open = meta.clone();
+            }
             self.emit(AdapterEvent::ItemUpdated {
                 key: key.clone(),
                 meta,
@@ -1724,10 +1851,26 @@ impl Session {
             Some("cancelled") => Some(ItemStatus::Interrupted),
             _ => None,
         };
-        if let Some(status) = status {
+        if let Some(mut status) = status {
             let content: Vec<Value> = u["content"].as_array().cloned().unwrap_or_default();
-            self.item_completed(key, status, tool_text(&content), Some(u))
+            let text = tool_text(&content);
+            if let Some((ItemKind::Command, meta)) = self.open_items.get(&key)
+                && let Some(code) = text.as_deref().and_then(reported_exit_code)
+            {
+                let meta = ItemMeta {
+                    exit_code: Some(code),
+                    ..meta.clone()
+                };
+                self.emit(AdapterEvent::ItemUpdated {
+                    key: key.clone(),
+                    meta,
+                })
                 .await;
+                if code != 0 && status == ItemStatus::Completed {
+                    status = ItemStatus::Failed;
+                }
+            }
+            self.item_completed(key, status, text, Some(u)).await;
         }
     }
 
@@ -2279,6 +2422,35 @@ pub fn efforts_of(advertised: &[String]) -> Vec<Effort> {
         .collect()
 }
 
+/// The catalog id for the model a thread asks for. Threads carry ids, but a name is matched too:
+/// a saved default can outlive the catalog it came from (agy renamed "Gemini Neon" to per-effort
+/// ids such as "gemini-4-neon-high", labelled "Gemini Neon (High)"), and a model can be asked for
+/// by a short name ("carbon"). In order: an exact label, the current model when it is a variant
+/// of that name ("<name> (...)"), the one model whose id or label contains it. `None` when the
+/// agent offers nothing by that name, or several models and no way to choose.
+pub fn resolve_model(want: &str, models: &[ModelInfo], current: Option<&str>) -> Option<String> {
+    if models.iter().any(|m| m.id == want) {
+        return Some(want.to_owned());
+    }
+    if let Some(m) = models.iter().find(|m| m.label.eq_ignore_ascii_case(want)) {
+        return Some(m.id.clone());
+    }
+    let w = want.to_ascii_lowercase();
+    let variant = format!("{w} (");
+    if let Some(m) = models.iter().find(|m| {
+        Some(m.id.as_str()) == current && m.label.to_ascii_lowercase().starts_with(&variant)
+    }) {
+        return Some(m.id.clone());
+    }
+    let mut hits = models.iter().filter(|m| {
+        m.id.to_ascii_lowercase().contains(&w) || m.label.to_ascii_lowercase().contains(&w)
+    });
+    match (hits.next(), hits.next()) {
+        (Some(m), None) => Some(m.id.clone()),
+        _ => None,
+    }
+}
+
 /// Models: the stable `configOptions` (category "model") or the unstable `models`.
 pub fn session_models(v: &Value) -> SessionModels {
     let mut out = SessionModels::default();
@@ -2321,26 +2493,6 @@ pub fn session_models(v: &Value) -> SessionModels {
         }
     }
     out
-}
-
-/// The advertised id `want` names: itself, else the model labelled `want` ("Gemini Neon"), else
-/// the one model whose id or label contains it ("carbon"). Anything else passes through
-/// unchanged (the agent's error then says so).
-pub fn resolve_model(models: &[ModelInfo], want: &str) -> String {
-    if models.is_empty() || models.iter().any(|m| m.id == want) {
-        return want.to_owned();
-    }
-    if let Some(m) = models.iter().find(|m| m.label.eq_ignore_ascii_case(want)) {
-        return m.id.clone();
-    }
-    let w = want.to_ascii_lowercase();
-    let mut hits = models.iter().filter(|m| {
-        m.id.to_ascii_lowercase().contains(&w) || m.label.to_ascii_lowercase().contains(&w)
-    });
-    match (hits.next(), hits.next()) {
-        (Some(m), None) => m.id.clone(),
-        _ => want.to_owned(),
-    }
 }
 
 pub fn model_info(id: &str, name: Option<&str>) -> ModelInfo {

@@ -83,7 +83,16 @@ else
 fi
 EOF
   while :; do
-    n=$(ssh "$host" sh -s "$dir" <"$tmp/open-runs.sh") || { echo "error: could not count open runs on $host" >&2; exit 1; }
+    # The wait can take hours, so a dropped connection (ssh exits 255: this machine slept, the
+    # network blinked) is tried again; anything else is an error on the host.
+    rc=0
+    n=$(ssh -o ConnectTimeout=20 -o ServerAliveInterval=15 "$host" sh -s "$dir" <"$tmp/open-runs.sh") || rc=$?
+    if [ "$rc" = 255 ]; then
+      echo "lost $host while waiting; trying again" >&2
+      sleep 30
+      continue
+    fi
+    [ "$rc" = 0 ] || { echo "error: could not count open runs on $host" >&2; exit 1; }
     case $n in '' | *[!0-9]*) echo "error: unexpected open-runs answer from $host: $n" >&2; exit 1 ;; esac
     [ "$n" = 0 ] && break
     sleep 30

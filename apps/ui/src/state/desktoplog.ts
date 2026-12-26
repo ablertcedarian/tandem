@@ -79,6 +79,38 @@ export function describeArg(arg: unknown): string {
   return out.length > ARG_MAX ? `${out.slice(0, ARG_MAX)}…` : out;
 }
 
+/** The parts of an `ErrorEvent` the log line needs. */
+export interface UncaughtError {
+  error?: unknown;
+  message?: string;
+  filename?: string;
+  lineno?: number;
+  colno?: number;
+}
+
+/**
+ * The log line of an uncaught error. The event's message stands in when it carries no error
+ * value: WebKit reports its own errors (a ResizeObserver loop, a cross-origin script) with
+ * `error: null`, which used to log as a bare "uncaught: null".
+ */
+export function describeUncaught(e: UncaughtError): string {
+  // The position only when there is no stack to carry it (cross-origin or non-Error throws).
+  const stack = e.error instanceof Error && e.error.stack;
+  const where = !stack && e.filename ? ` at ${e.filename}:${e.lineno}:${e.colno}` : "";
+  const what = (e.error === undefined || e.error === null) && e.message ? e.message : describeArg(e.error);
+  return `uncaught: ${what}${where}`;
+}
+
+/**
+ * A ResizeObserver loop notice is information, not an error: the browser delivers the remaining
+ * sizes on the next frame. The transcript's virtual list can cause it, when measured heights
+ * bring new rows into view.
+ */
+export function uncaughtLevel(e: UncaughtError): LogLevel {
+  const thrown = e.error !== undefined && e.error !== null;
+  return !thrown && e.message?.startsWith("ResizeObserver loop") ? "info" : "error";
+}
+
 /**
  * Starts forwarding (desktop only, once). Console output still reaches the console; a failed
  * send is dropped silently, since reporting it through the console would loop.
@@ -99,12 +131,7 @@ export function installDesktopLog(): void {
       desktopLog(level, args.map(describeArg).join(" "));
     };
   }
-  window.addEventListener("error", (e) => {
-    // The position only when there is no stack to carry it (cross-origin or non-Error throws).
-    const stack = e.error instanceof Error && e.error.stack;
-    const where = !stack && e.filename ? ` at ${e.filename}:${e.lineno}:${e.colno}` : "";
-    desktopLog("error", `uncaught: ${e.error === undefined ? e.message : describeArg(e.error)}${where}`);
-  });
+  window.addEventListener("error", (e) => desktopLog(uncaughtLevel(e), describeUncaught(e)));
   window.addEventListener("unhandledrejection", (e) => {
     desktopLog("error", `unhandled rejection: ${describeArg(e.reason)}`);
   });

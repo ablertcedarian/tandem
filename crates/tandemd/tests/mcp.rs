@@ -756,6 +756,12 @@ async fn mcp_post(State(s): State<Shared>, headers: HeaderMap, body: Bytes) -> R
             r
         }
         m if m.starts_with("notifications/") => StatusCode::ACCEPTED.into_response(),
+        // What real servers answer a newer client's probe sent on an older session.
+        "server/discover" => (
+            StatusCode::BAD_REQUEST,
+            "the request headers and body disagree about the protocol version",
+        )
+            .into_response(),
         "tools/list" => json_reply(json!({"jsonrpc": "2.0", "id": id, "result": {"tools": [
             {"name": "hello", "inputSchema": {"type": "object"}}]}})),
         "tools/call" => {
@@ -897,6 +903,20 @@ async fn http_upstream_oauth_paste_back_loopback_refresh_and_cached_tools() {
     assert_eq!(note["method"], "notifications/tools/list_changed");
     assert_eq!(d.tools().await, ["hello"]);
     assert_eq!(text(&d.call("hello", json!({})).await), "hello from remote");
+
+    // Claude Code asks for a newer protocol first. The gateway says it has no such method, as
+    // an older server does; the server and the connection the threads share are untouched.
+    let upstream_sessions = auth.seq.load(Ordering::SeqCst);
+    let r = d
+        .rpc(
+            "server/discover",
+            json!({"_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28"}}),
+        )
+        .await;
+    assert_eq!(r["error"]["code"], -32601, "{r}");
+    assert_eq!(status(c, "remote").await.status, McpStatus::Connected);
+    assert_eq!(text(&d.call("hello", json!({})).await), "hello from remote");
+    assert_eq!(auth.seq.load(Ordering::SeqCst), upstream_sessions);
 
     // Tokens live in the (plaintext-labeled, 0600) secret store, not the registry.
     let secrets = env.dir.path().join("state/mcp/secrets.plaintext.json");
@@ -2074,4 +2094,63 @@ async fn threads_message_each_other_and_wait_for_the_reply() {
         .expect("the message arrived as a turn");
     assert!(asked.text.contains("\"planner\""), "{}", asked.text);
     assert!(asked.text.ends_with("run the benchmarks"), "{}", asked.text);
+}
+
+/// Gemini's MCP client drops a call after 3 minutes, so a longer wait must end before that with
+/// "still working" rather than as an error; other agents wait as long as they asked.
+#[tokio::test]
+async fn limited_agents_get_still_working_before_their_client_gives_up() {
+    let env = setup(vec![vec![long_turn()]], |_, c| {
+        c.short_wait = Duration::from_secs(1);
+    })
+    .await;
+    let create = |title: &str| Rpc::ThreadCreate {
+        project_id: None,
+        title: Some(title.into()),
+        selection: Some(Selection {
+            harness: claude(),
+            account_id: None,
+            model: None,
+            effort: None,
+            mode: RuntimeMode::FullAccess,
+            interaction: InteractionMode::Default,
+        }),
+        worktree: false,
+    };
+    let id = |ok: RpcOk| match ok {
+        RpcOk::Thread { thread } => thread.thread_id,
+        other => panic!("unexpected {other:?}"),
+    };
+    let planner = id(env.client.call(create("planner")).await.unwrap());
+    let worker = id(env.client.call(create("worker")).await.unwrap());
+    let send = json!({"thread_id": worker, "message": "go", "wait": true, "timeout_seconds": 600});
+
+    let mcp = env.daemon.mcp();
+    let (_, eps) = mcp
+        .open_session(planner, None, RuntimeMode::FullAccess, true)
+        .unwrap();
+    let mut d = Down::new(&endpoint(&eps, "tandem"));
+    d.init().await;
+    let r = tokio::time::timeout(Duration::from_secs(15), d.call("thread_send", send.clone()))
+        .await
+        .expect("the wait was not shortened");
+    assert_ne!(r["isError"], json!(true), "{r}");
+    let out: Value = serde_json::from_str(&text(&r)).unwrap();
+    assert_eq!(out["done"], json!(false), "{out}");
+    assert!(
+        out["hint"].as_str().unwrap().contains("still working"),
+        "{out}"
+    );
+
+    let (_, eps) = mcp
+        .open_session(planner, None, RuntimeMode::FullAccess, false)
+        .unwrap();
+    let mut d = Down::new(&endpoint(&eps, "tandem"));
+    d.init().await;
+    assert!(
+        tokio::time::timeout(Duration::from_secs(4), d.call("thread_send", send))
+            .await
+            .is_err(),
+        "an agent without the limit keeps waiting"
+    );
 }

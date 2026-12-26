@@ -53,8 +53,10 @@ pub fn tool_definition() -> Value {
                 "item_id": {"type": "string", "description": "One item, by id (slower than ordinal)."},
                 "text_offset": {"type": "integer", "minimum": 0, "description": "Byte offset into the item's text."},
                 "before_ordinal": {"type": "integer", "minimum": 0, "description": "Page: items older than this ordinal."},
-                "limit": {"type": "integer", "minimum": 1, "maximum": MAX_PAGE},
-                "max_bytes_per_item": {"type": "integer", "minimum": 200, "maximum": MAX_BYTES}
+                // No "maximum" on these: the handler clamps, and an agent's MCP client that
+                // checks the schema itself fails the whole call over a too-large number.
+                "limit": {"type": "integer", "minimum": 1, "description": format!("Most items in a page (default {DEFAULT_PAGE}, at most {MAX_PAGE}).")},
+                "max_bytes_per_item": {"type": "integer", "minimum": 200, "description": format!("Most text per item (default {DEFAULT_MAX_BYTES}, at most {MAX_BYTES}).")}
             },
             "additionalProperties": false
         },

@@ -137,6 +137,9 @@ struct Binding {
     /// The session sees only tandem's server, with tool search over the upstream servers
     /// ([`super::search`]): its agent cannot load every tool.
     search: bool,
+    /// The agent's MCP client cuts long calls, so `wait` is kept short
+    /// ([`McpConfig::short_wait`]).
+    short_waits: bool,
 }
 
 struct DownSession {
@@ -392,6 +395,7 @@ impl McpGateway {
     ///
     /// `limited`: the agent loads only so many tools (Gemini). When the visible servers would
     /// exceed [`search::TOOL_BUDGET`], the session gets only tandem's server, with tool search.
+    /// Its waits are also kept short, since its client ends long calls itself.
     pub fn open_session(
         self: &Arc<Self>,
         thread_id: ThreadId,
@@ -438,6 +442,7 @@ impl McpGateway {
                 initiator: Initiator::owner(mode),
                 tainted: None,
                 search: use_search,
+                short_waits: limited,
             },
         );
         let mut names: Vec<String> = if use_search {
@@ -1069,6 +1074,17 @@ impl McpGateway {
         if method == "ping" {
             return jsonrpc::result(&id, json!({}));
         }
+        // The probe of a client that also speaks 2026-07-28 (Claude Code), sent before it falls
+        // back to `initialize`. The gateway's sessions are older, on both sides: forwarded, the
+        // probe contradicts the upstream session's version, the server refuses it, and that
+        // failure would drop the connection every thread shares.
+        if method == "server/discover" {
+            return jsonrpc::error(
+                &id,
+                jsonrpc::METHOD_NOT_FOUND,
+                format!("no method {method}"),
+            );
+        }
         let Some(key) = key else {
             return Box::pin(self.tandem_request(binding, sid, &id, &method, &msg)).await;
         };
@@ -1231,7 +1247,7 @@ impl McpGateway {
                     .pointer("/params/name")
                     .and_then(Value::as_str)
                     .unwrap_or("");
-                let args = msg
+                let mut args = msg
                     .pointer("/params/arguments")
                     .cloned()
                     .unwrap_or(json!({}));
@@ -1244,6 +1260,9 @@ impl McpGateway {
                 let Some(backend) = self.backend.get() else {
                     return jsonrpc::result(id, tool_error("tandem's tools are not available yet"));
                 };
+                if binding.short_waits {
+                    tools::shorten_wait(&mut args, self.cfg.short_wait);
+                }
                 let r = tools::call(
                     backend.as_ref(),
                     &self.secrets,

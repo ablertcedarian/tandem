@@ -23,6 +23,8 @@ pub const UNKNOWN_SERVER_TOOLS: usize = 40;
 const DEFAULT_LIMIT: usize = 8;
 const MAX_LIMIT: usize = 25;
 const MAX_DESCRIPTION: usize = 400;
+/// The same for a hit whose schema was summarized to fit.
+const SHORT_DESCRIPTION: usize = 120;
 
 /// Whether a session for an agent with a tool limit should use tool search, given the tool
 /// counts of the servers it would see (`None`: not cached yet).
@@ -55,8 +57,8 @@ pub fn definitions(servers: &[String]) -> Vec<Value> {
                 "query": {"type": "string", "description": "What you want to do, or words from \
                     a tool name (e.g. \"fetch notion page\", \"sentry issues\")."},
                 "server": {"type": "string", "description": "Only search this server."},
-                "limit": {"type": "integer", "minimum": 1, "maximum": MAX_LIMIT,
-                    "description": "Most results (default 8)."}
+                "limit": {"type": "integer", "minimum": 1,
+                    "description": format!("Most results (default 8, at most {MAX_LIMIT}).")}
             }},
             "annotations": {"readOnlyHint": true}
         }),
@@ -149,11 +151,11 @@ fn score(query: &[String], server: &str, tool: &Value) -> u32 {
     total
 }
 
-fn trim_description(d: &str) -> String {
-    if d.len() <= MAX_DESCRIPTION {
+fn cut(d: &str, max: usize) -> String {
+    if d.len() <= max {
         return d.to_owned();
     }
-    let mut end = MAX_DESCRIPTION;
+    let mut end = max;
     while !d.is_char_boundary(end) {
         end -= 1;
     }
@@ -178,8 +180,9 @@ pub fn search(args: &SearchArgs, catalog: &[(String, Vec<Value>)]) -> Vec<Value>
             json!({
                 "server": s,
                 "tool": t.get("name").cloned().unwrap_or(Value::Null),
-                "description": trim_description(
-                    t.get("description").and_then(Value::as_str).unwrap_or("")
+                "description": cut(
+                    t.get("description").and_then(Value::as_str).unwrap_or(""),
+                    MAX_DESCRIPTION,
                 ),
                 "inputSchema": t.get("inputSchema").cloned().unwrap_or(json!({"type": "object"})),
             })
@@ -191,31 +194,128 @@ pub fn search(args: &SearchArgs, catalog: &[(String, Vec<Value>)]) -> Vec<Value>
 /// model that cannot see the middle of the list guesses tool names.
 pub const OUTPUT_BUDGET: usize = 8 * 1024;
 
-/// Shrinks `results` (best first) to fit `budget` bytes of compact JSON: from the worst hit
-/// up, a full input schema becomes a summary (argument names, required ones), keeping the
-/// best hits callable as they are. A summarized hit's full schema is one more search away (its
-/// exact name ranks it first).
+/// Shrinks `results` (best first) to fit `budget` bytes of compact JSON, taking from the worst
+/// hit up and from the best hit last, so the best hits stay callable as they are:
+///
+/// 1. a hit's input schema becomes a summary (argument types, required ones) and its
+///    description is cut short;
+/// 2. a hit's summary goes too, leaving its name and short description;
+/// 3. the best hit's schema loses its long texts, then all its texts, but keeps its structure
+///    (choices, nested fields), and becomes a summary only if that is still too big.
+///
+/// A shrunk hit's schema is one more search away (its exact name ranks it first).
 pub fn fit(results: &mut [Value], budget: usize) {
-    let size = |r: &[Value]| serde_json::to_string(r).map_or(0, |s| s.len());
-    for i in (0..results.len()).rev() {
-        if size(results) <= budget {
+    let fits = |r: &[Value]| serde_json::to_string(r).map_or(0, |s| s.len()) <= budget;
+    for step in [summarize, drop_summary] {
+        for i in (1..results.len()).rev() {
+            if fits(results) {
+                return;
+            }
+            step(&mut results[i]);
+        }
+    }
+    for step in [
+        |hit: &mut Value| trim_schema(hit, SHORT_DESCRIPTION),
+        |hit: &mut Value| trim_schema(hit, 0),
+        summarize,
+    ] {
+        if fits(results) {
             return;
         }
-        let Some(schema) = results[i].get("inputSchema") else {
-            continue;
-        };
-        let names: Vec<&str> = schema
-            .get("properties")
-            .and_then(Value::as_object)
-            .map(|p| p.keys().map(String::as_str).collect())
-            .unwrap_or_default();
-        let summary = json!({
-            "arguments": names,
-            "required": schema.get("required").cloned().unwrap_or(json!([])),
-        });
-        let r = results[i].as_object_mut().expect("a hit is an object");
-        r.remove("inputSchema");
-        r.insert("schema_summary".into(), summary);
+        if let Some(best) = results.first_mut() {
+            step(best);
+        }
+    }
+}
+
+/// Cuts every text in a hit's input schema to `max` bytes (0 removes them).
+fn trim_schema(hit: &mut Value, max: usize) {
+    if let Some(schema) = hit.get_mut("inputSchema") {
+        trim_texts(schema, max);
+    }
+}
+
+/// Drops or cuts what only explains a schema. An argument may itself be called `description` or
+/// `title`; its value is a schema, not a string, so it stays.
+fn trim_texts(schema: &mut Value, max: usize) {
+    match schema {
+        Value::Object(o) => {
+            o.retain(|k, v| match k.as_str() {
+                "title" | "$schema" | "$comment" => !v.is_string(),
+                "examples" => !v.is_array(),
+                "description" => max > 0 || !v.is_string(),
+                _ => true,
+            });
+            for (k, v) in o.iter_mut() {
+                match (k.as_str(), &mut *v) {
+                    ("description", Value::String(d)) => *d = cut(d, max),
+                    // Values the tool compares with, not schemas.
+                    ("enum" | "const" | "default", _) => {}
+                    (_, v) => trim_texts(v, max),
+                }
+            }
+        }
+        Value::Array(items) => items.iter_mut().for_each(|v| trim_texts(v, max)),
+        _ => {}
+    }
+}
+
+fn summarize(hit: &mut Value) {
+    let Some(schema) = hit.get("inputSchema") else {
+        return;
+    };
+    let arguments: serde_json::Map<String, Value> = schema
+        .get("properties")
+        .and_then(Value::as_object)
+        .map(|p| {
+            p.iter()
+                .map(|(name, s)| (name.clone(), type_name(s).into()))
+                .collect()
+        })
+        .unwrap_or_default();
+    let summary = json!({
+        "arguments": arguments,
+        "required": schema.get("required").cloned().unwrap_or(json!([])),
+    });
+    let description = cut(
+        hit.get("description").and_then(Value::as_str).unwrap_or(""),
+        SHORT_DESCRIPTION,
+    );
+    let hit = hit.as_object_mut().expect("a hit is an object");
+    hit.remove("inputSchema");
+    hit.insert("schema_summary".into(), summary);
+    hit.insert("description".into(), description.into());
+}
+
+fn drop_summary(hit: &mut Value) {
+    if let Some(hit) = hit.as_object_mut() {
+        hit.remove("schema_summary");
+    }
+}
+
+/// A property's type in a few characters: `string`, `string[]`, `integer|null`; `any` when the
+/// schema does not say it directly.
+fn type_name(schema: &Value) -> String {
+    let join = |types: Vec<String>| types.join("|");
+    match schema.get("type") {
+        Some(Value::String(t)) if t == "array" => match schema.get("items") {
+            Some(items) => format!("{}[]", type_name(items)),
+            None => "array".to_owned(),
+        },
+        Some(Value::String(t)) => t.clone(),
+        Some(Value::Array(ts)) => join(
+            ts.iter()
+                .filter_map(Value::as_str)
+                .map(str::to_owned)
+                .collect(),
+        ),
+        _ => ["anyOf", "oneOf"]
+            .iter()
+            .find_map(|k| schema.get(*k).and_then(Value::as_array))
+            .map_or_else(
+                || "any".to_owned(),
+                |alts| join(alts.iter().map(type_name).collect()),
+            ),
     }
 }
 
@@ -238,9 +338,112 @@ mod tests {
             .collect();
         fit(&mut r, OUTPUT_BUDGET);
         assert!(serde_json::to_string(&r).unwrap().len() <= OUTPUT_BUDGET);
-        assert!(r[0].get("inputSchema").is_some(), "the best hit keeps its schema");
-        assert_eq!(r[5]["schema_summary"], json!({"arguments": ["n", "q"], "required": ["q"]}));
+        assert!(
+            r[0].get("inputSchema").is_some(),
+            "the best hit keeps its schema"
+        );
+        assert_eq!(
+            r[5]["schema_summary"],
+            json!({"arguments": {"n": "integer", "q": "string"}, "required": ["q"]})
+        );
         assert_eq!(r.len(), 6, "every hit is still listed");
+    }
+
+    /// The most hits a search can return, each with a long description and many arguments
+    /// (Slack's tools), used to lose every schema and still not fit.
+    #[test]
+    fn a_full_list_of_long_hits_fits_and_keeps_the_best_schema() {
+        let props: serde_json::Map<String, Value> = (0..8)
+            .map(|i| {
+                (
+                    format!("argument_{i}"),
+                    json!({"type": "string", "description": "x".repeat(60)}),
+                )
+            })
+            .collect();
+        let schema = json!({"type": "object", "properties": props});
+        let mut r: Vec<Value> = (0..MAX_LIMIT)
+            .map(|i| {
+                json!({"server": "slack", "tool": format!("slack_tool_{i}"),
+                "description": "d".repeat(MAX_DESCRIPTION), "inputSchema": schema})
+            })
+            .collect();
+        fit(&mut r, OUTPUT_BUDGET);
+        assert!(serde_json::to_string(&r).unwrap().len() <= OUTPUT_BUDGET);
+        assert_eq!(r[0]["inputSchema"], schema, "the best hit keeps its schema");
+        assert_eq!(r[1]["schema_summary"]["arguments"]["argument_0"], "string");
+        assert_eq!(r.len(), MAX_LIMIT, "every hit is still listed");
+    }
+
+    /// Notion's update tool: its schema alone is over the budget, so searching its exact name
+    /// used to give `"command": "string"` and the agent had to guess the choices.
+    #[test]
+    fn an_oversized_hit_keeps_its_choices_and_nested_fields() {
+        let schema = |text: &str| {
+            json!({"type": "object", "required": ["command"], "properties": {
+                "command": {"type": "string", "enum": ["update_content", "insert_content"],
+                    "description": text},
+                "description": {"type": "string", "description": text},
+                "content_updates": {"type": "array", "items": {"type": "object",
+                    "required": ["old_str", "new_str"], "properties": {
+                        "old_str": {"type": "string", "description": text},
+                        "new_str": {"type": "string", "description": text}}}},
+                "position": {"anyOf": [{"type": "object", "properties": {
+                    "type": {"const": "end", "description": text}}}]}
+            }})
+        };
+        let hit = |s: Value| json!({"server": "notion", "tool": "t", "description": "d", "inputSchema": s});
+
+        let mut r = vec![hit(schema(&"x".repeat(3000)))];
+        fit(&mut r, OUTPUT_BUDGET);
+        let short = cut(&"x".repeat(3000), SHORT_DESCRIPTION);
+        assert_eq!(r[0]["inputSchema"], schema(&short), "texts are cut first");
+
+        // With no room for texts at all, the structure still stays.
+        let budget = 800;
+        let mut r = vec![hit(schema(&"x".repeat(3000)))];
+        fit(&mut r, budget);
+        assert!(serde_json::to_string(&r).unwrap().len() <= budget);
+        let s = &r[0]["inputSchema"]["properties"];
+        assert_eq!(s["command"]["enum"][1], "insert_content");
+        assert_eq!(s["description"], json!({"type": "string"}));
+        assert_eq!(
+            s["content_updates"]["items"]["required"],
+            json!(["old_str", "new_str"])
+        );
+        assert_eq!(
+            s["position"]["anyOf"][0]["properties"]["type"]["const"],
+            "end"
+        );
+    }
+
+    #[test]
+    fn a_hit_too_big_without_its_texts_is_summarized() {
+        let mut r = vec![
+            json!({"server": "s", "tool": "t", "description": "d", "inputSchema": {
+            "properties": {"q": {"type": "string", "enum": ["x".repeat(OUTPUT_BUDGET)]}}}}),
+        ];
+        fit(&mut r, OUTPUT_BUDGET);
+        assert_eq!(r[0]["schema_summary"]["arguments"], json!({"q": "string"}));
+    }
+
+    #[test]
+    fn type_names_tell_a_list_from_a_single_value() {
+        for (schema, want) in [
+            (
+                json!({"type": "array", "items": {"type": "string"}}),
+                "string[]",
+            ),
+            (json!({"type": "array"}), "array"),
+            (json!({"type": ["integer", "null"]}), "integer|null"),
+            (
+                json!({"anyOf": [{"type": "string"}, {"type": "null"}]}),
+                "string|null",
+            ),
+            (json!({"$ref": "#/$defs/x"}), "any"),
+        ] {
+            assert_eq!(type_name(&schema), want);
+        }
     }
 
     fn catalog() -> Vec<(String, Vec<Value>)> {

@@ -241,15 +241,19 @@ pub fn classify_failure(host: &str, status: &str, stderr: &str) -> SshError {
         SshError::Auth { host, detail }
     } else if [
         "Could not resolve hostname",
+        "Connection reset by",
         "Connection refused",
         "Connection timed out",
         "Operation timed out",
         "No route to host",
         "Network is unreachable",
+        // macOS, when the interface went away under the connection (sleep, Wi-Fi change).
+        "Can't assign requested address",
         "Connection closed by",
     ]
     .iter()
     .any(|s| stderr.contains(s))
+        || stderr.lines().any(keepalive_gave_up)
     {
         SshError::Unreachable { host, detail }
     } else {
@@ -258,6 +262,12 @@ pub fn classify_failure(host: &str, status: &str, stderr: &str) -> SshError {
             detail,
         }
     }
+}
+
+/// ssh's line when an open connection went silent: "Connection to 192.0.2.1 port 22 timed out".
+fn keepalive_gave_up(line: &str) -> bool {
+    let line = line.trim().trim_end_matches('.');
+    line.starts_with("Connection to ") && line.ends_with(" timed out")
 }
 
 /// Whether the master is the user's or ours.
@@ -695,9 +705,30 @@ mod tests {
             ),
             SshError::Unreachable { .. }
         ));
+        assert!(matches!(
+            classify_failure(
+                "h",
+                "255",
+                "ssh_dispatch_run_fatal: Connection to 192.0.2.1 port 22: Can't assign requested address\n"
+            ),
+            SshError::Unreachable { .. }
+        ));
         match classify_failure("h", "1", "debug1: x\nweird thing\n") {
             SshError::Failed { detail, .. } => assert_eq!(detail, "weird thing"),
             other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn a_dropped_connection_is_unreachable_not_a_login_problem() {
+        for stderr in [
+            "Connection reset by 192.0.2.1 port 22\n",
+            "Connection to 192.0.2.1 port 22 timed out\n",
+            "Connection to 192.0.2.1 port 2222 timed out.\r\n",
+        ] {
+            let e = classify_failure("box", "exit status: 255", stderr);
+            assert!(matches!(e, SshError::Unreachable { .. }), "{e:?}");
+            assert!(e.to_string().starts_with("Cannot reach box: "), "{e}");
         }
     }
 

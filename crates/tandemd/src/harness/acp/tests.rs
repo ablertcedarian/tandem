@@ -626,6 +626,103 @@ async fn a_turn_streams_messages_tools_plan_and_usage() {
     );
 }
 
+/// agy repeats a call's title and whole input with every update; only a change is recorded.
+#[tokio::test]
+async fn a_repeated_tool_update_is_recorded_once() {
+    let mut s = started(Opts::default()).await;
+    let req = s.prompt("write", RuntimeMode::FullAccess).await;
+    let call = |kind: &str, title: &str, status: &str| {
+        json!({"sessionUpdate": kind, "toolCallId": "call_1", "title": title, "kind": "edit",
+            "status": status, "rawInput": {"path": "/w/a.txt", "content": "long file"}})
+    };
+    for u in [
+        call("tool_call", "Write", "pending"),
+        call("tool_call_update", "Write", "in_progress"),
+        call("tool_call_update", "Write a.txt", "in_progress"),
+        call("tool_call_update", "Write a.txt", "in_progress"),
+        call("tool_call_update", "Write", "in_progress"),
+        call("tool_call_update", "Write", "completed"),
+    ] {
+        s.f.update(u).await;
+    }
+    s.f.reply(&req, json!({"stopReason": "end_turn"})).await;
+
+    let mut seen = Vec::new();
+    loop {
+        match s.next().await {
+            AdapterEvent::ItemStarted { meta, .. } => {
+                seen.push(format!("start {}", meta.title.unwrap_or_default()));
+            }
+            AdapterEvent::ItemUpdated { meta, .. } => {
+                assert!(meta.input.is_some());
+                seen.push(format!("update {}", meta.title.unwrap_or_default()));
+            }
+            AdapterEvent::ItemCompleted { status, .. } => seen.push(format!("done {status:?}")),
+            AdapterEvent::TurnCompleted { .. } => break,
+            _ => {}
+        }
+    }
+    assert_eq!(
+        seen,
+        [
+            "start Write",
+            "update Write a.txt",
+            "update Write",
+            "done Completed"
+        ]
+    );
+}
+
+#[tokio::test]
+async fn a_wrapped_mcp_call_is_recorded_as_the_mcp_call_it_makes() {
+    let mut s = started(Opts::default()).await;
+    let _req = s.prompt("go", RuntimeMode::FullAccess).await;
+    s.f.update(
+        json!({"sessionUpdate": "tool_call", "toolCallId": "m1", "name": "call_mcp_tool",
+        "title": "MCP Tool search_tools", "kind": "execute", "status": "pending",
+        "rawInput": {"ServerName": "tandem", "ToolName": "search_tools",
+            "Arguments": {"query": "fetch page"}}}),
+    )
+    .await;
+    match s.next().await {
+        AdapterEvent::ItemStarted { kind, meta, .. } => {
+            assert_eq!(kind, ItemKind::McpToolCall);
+            assert_eq!(meta.mcp_server.as_deref(), Some("tandem"));
+            assert_eq!(meta.tool_name.as_deref(), Some("search_tools"));
+            assert_eq!(meta.input, Some(json!({"query": "fetch page"})));
+        }
+        e => panic!("{e:?}"),
+    }
+    // An update without the wrapper's name does not turn it back into a plain call.
+    s.f.update(
+        json!({"sessionUpdate": "tool_call_update", "toolCallId": "m1",
+        "title": "MCP Tool search_tools", "status": "completed",
+        "content": [{"type": "content", "content": {"type": "text",
+            "text": "Command exited with code 1."}}]}),
+    )
+    .await;
+    assert!(matches!(
+        s.next().await,
+        AdapterEvent::ItemCompleted {
+            status: ItemStatus::Completed,
+            ..
+        }
+    ));
+    // A shell command keeps its own kind.
+    s.f.update(
+        json!({"sessionUpdate": "tool_call", "toolCallId": "c1", "name": "run_command",
+        "title": "ls", "kind": "execute", "status": "pending", "rawInput": {"command": "ls"}}),
+    )
+    .await;
+    match s.next().await {
+        AdapterEvent::ItemStarted { kind, meta, .. } => {
+            assert_eq!(kind, ItemKind::Command);
+            assert_eq!(meta.tool_name.as_deref(), Some("run_command"));
+        }
+        e => panic!("{e:?}"),
+    }
+}
+
 #[tokio::test]
 async fn v2_turns_end_on_idle_state() {
     let mut s = started(Opts {
@@ -765,17 +862,112 @@ async fn steer_is_cancel_then_reprompt() {
     .await;
     s.f.expect("session/cancel").await;
     s.f.reply(&req, json!({"stopReason": "cancelled"})).await;
+    let next = s.f.expect("session/prompt").await;
+    assert_eq!(
+        next["params"]["prompt"][0]["text"],
+        json!("stop and say hi")
+    );
+    // The run goes on: its end is reported once, when the steer's turn is over.
+    assert!(matches!(s.next().await, AdapterEvent::TurnStarted { .. }));
+    s.f.reply(&next, json!({"stopReason": "end_turn"})).await;
+    assert_eq!(
+        s.next().await,
+        AdapterEvent::TurnCompleted {
+            outcome: TurnOutcome::Completed
+        }
+    );
+}
+
+/// A stop right after a steer ends the run: the steer does not start once the cancel settles.
+#[tokio::test]
+async fn a_stop_drops_a_steer_that_has_not_started() {
+    let mut s = started(Opts::default()).await;
+    let req = s.prompt("count", RuntimeMode::ApprovalRequired).await;
+    s.cmd(SessionCommand::Steer(turn(
+        "keep going",
+        RuntimeMode::ApprovalRequired,
+    )))
+    .await;
+    s.f.expect("session/cancel").await;
+    s.cmd(SessionCommand::Interrupt {
+        cancel_queued: true,
+    })
+    .await;
+    // A later command's effect proves the stop was handled before the agent answers.
+    s.cmd(SessionCommand::SetMode {
+        mode: RuntimeMode::ApprovalRequired,
+        interaction: InteractionMode::Default,
+    })
+    .await;
+    assert!(matches!(s.next().await, AdapterEvent::ModeChanged { .. }));
+    s.f.reply(&req, json!({"stopReason": "cancelled"})).await;
     assert_eq!(
         s.next().await,
         AdapterEvent::TurnCompleted {
             outcome: TurnOutcome::Interrupted
         }
     );
+    // The next message is the next prompt the agent sees.
+    s.cmd(SessionCommand::SendTurn(turn(
+        "something else",
+        RuntimeMode::ApprovalRequired,
+    )))
+    .await;
     let next = s.f.expect("session/prompt").await;
-    assert_eq!(
-        next["params"]["prompt"][0]["text"],
-        json!("stop and say hi")
-    );
+    assert_eq!(next["params"]["prompt"][0]["text"], json!("something else"));
+}
+
+/// agy reports a cancelled command as `failed`, then sends its real result once the next turn
+/// is already running: the call must not appear a second time, in that turn.
+#[tokio::test]
+async fn a_late_result_of_a_finished_call_is_not_a_new_item() {
+    let mut s = started(Opts::default()).await;
+    let req = s.prompt("run it", RuntimeMode::FullAccess).await;
+    s.f.update(
+        json!({"sessionUpdate": "tool_call", "toolCallId": "c1", "title": "sleep 60",
+        "kind": "execute", "status": "in_progress"}),
+    )
+    .await;
+    assert!(matches!(s.next().await, AdapterEvent::ItemStarted { .. }));
+    s.cmd(SessionCommand::Steer(turn("stop", RuntimeMode::FullAccess)))
+        .await;
+    s.f.expect("session/cancel").await;
+    s.f.update(
+        json!({"sessionUpdate": "tool_call_update", "toolCallId": "c1",
+        "status": "failed"}),
+    )
+    .await;
+    assert!(matches!(
+        s.next().await,
+        AdapterEvent::ItemCompleted {
+            status: ItemStatus::Failed,
+            ..
+        }
+    ));
+    s.f.reply(&req, json!({"stopReason": "cancelled"})).await;
+    assert!(matches!(s.next().await, AdapterEvent::TurnStarted { .. }));
+    s.f.expect("session/prompt").await;
+    let result = json!([{"type": "content", "content": {"type": "text",
+        "text": "Command was terminated by signal or canceled."}}]);
+    for kind in ["tool_call_update", "tool_call"] {
+        s.f.update(
+            json!({"sessionUpdate": kind, "toolCallId": "c1", "title": "sleep 60",
+            "kind": "execute", "status": "failed", "content": result}),
+        )
+        .await;
+    }
+    // The next event is the new turn's own call, even one that reuses the id.
+    s.f.update(
+        json!({"sessionUpdate": "tool_call", "toolCallId": "c1", "title": "echo hi",
+        "kind": "execute", "status": "in_progress"}),
+    )
+    .await;
+    match s.next().await {
+        AdapterEvent::ItemStarted { meta, .. } => {
+            assert_eq!(meta.title.as_deref(), Some("echo hi"))
+        }
+        e => panic!("{e:?}"),
+    }
 }
 
 #[tokio::test]
@@ -917,6 +1109,96 @@ async fn quota_and_refusal_outcomes() {
             outcome: TurnOutcome::Failed { .. }
         }
     ));
+}
+
+/// agy reports every finished command as `completed` and writes the exit code into the text.
+#[tokio::test]
+async fn a_commands_reported_exit_code_sets_its_status() {
+    let mut s = started(Opts::default()).await;
+    s.prompt("go", RuntimeMode::ApprovalRequired).await;
+    let cases = [
+        (
+            "execute",
+            "Command exited with code 0.\n\nCommand output:\nok",
+            Some(0),
+            ItemStatus::Completed,
+        ),
+        (
+            "execute",
+            "Command exited with code 127.\n\nCommand output:\n",
+            Some(127),
+            ItemStatus::Failed,
+        ),
+        // A slow command's duration and the notice that a long result was cut come first.
+        (
+            "execute",
+            "Duration: 1m5s\nCommand exited with code 2.\n\nCommand output:\n",
+            Some(2),
+            ItemStatus::Failed,
+        ),
+        (
+            "execute",
+            "The tool's output was truncated due to being too long. You can find the full \
+             output in a file at file:///tmp/out.txt\n\nHere is a preview with the middle of the \
+             output truncated:\nCommand exited with code 0.\n\nCommand output:\nok",
+            Some(0),
+            ItemStatus::Completed,
+        ),
+        (
+            "execute",
+            "The tool's output was truncated due to being too long. You can find the full \
+             output in a file at file:///tmp/out.txt\n\nHere is a preview with the middle of the \
+             output truncated:\nDuration: 11s\nCommand exited with code 1.\n\nCommand output:\n",
+            Some(1),
+            ItemStatus::Failed,
+        ),
+        // Only the agent's own header counts, and only for commands.
+        (
+            "execute",
+            "log:\nCommand exited with code 1.",
+            None,
+            ItemStatus::Completed,
+        ),
+        (
+            "read",
+            "Command exited with code 1.",
+            None,
+            ItemStatus::Completed,
+        ),
+    ];
+    for (i, (kind, text, code, want)) in cases.into_iter().enumerate() {
+        let id = format!("t{i}");
+        s.f.update(
+            json!({"sessionUpdate": "tool_call", "toolCallId": id, "title": "Run it",
+            "kind": kind, "rawInput": {"CommandLine": "it"}}),
+        )
+        .await;
+        s.f.update(
+            json!({"sessionUpdate": "tool_call_update", "toolCallId": id, "status": "completed",
+            "content": [{"type": "content", "content": {"type": "text", "text": text}}]}),
+        )
+        .await;
+        assert!(matches!(s.next().await, AdapterEvent::ItemStarted { .. }));
+        if code.is_some() {
+            match s.next().await {
+                AdapterEvent::ItemUpdated { meta, .. } => {
+                    assert_eq!(meta.exit_code, code);
+                    assert_eq!(meta.title.as_deref(), Some("Run it"));
+                    assert_eq!(meta.input, Some(json!({"CommandLine": "it"})));
+                }
+                e => panic!("{e:?}"),
+            }
+        }
+        match s.next().await {
+            AdapterEvent::ItemCompleted {
+                status, final_text, ..
+            } => {
+                assert_eq!(status, want, "{text}");
+                assert_eq!(final_text.as_deref(), Some(text));
+            }
+            e => panic!("{e:?}"),
+        }
+    }
 }
 
 #[tokio::test]
@@ -1221,19 +1503,20 @@ async fn back_to_back_steers_both_run_in_order() {
     }
     s.f.expect("session/cancel").await;
     s.f.reply(&req, json!({"stopReason": "cancelled"})).await;
-    assert_eq!(
-        s.next().await,
-        AdapterEvent::TurnCompleted {
-            outcome: TurnOutcome::Interrupted
-        }
-    );
     let first = s.f.expect("session/prompt").await;
     assert_eq!(first["params"]["prompt"][0]["text"], json!("first steer"));
     assert!(matches!(s.next().await, AdapterEvent::TurnStarted { .. }));
     s.f.reply(&first, json!({"stopReason": "end_turn"})).await;
-    assert!(matches!(s.next().await, AdapterEvent::TurnCompleted { .. }));
     let second = s.f.expect("session/prompt").await;
     assert_eq!(second["params"]["prompt"][0]["text"], json!("second steer"));
+    assert!(matches!(s.next().await, AdapterEvent::TurnStarted { .. }));
+    s.f.reply(&second, json!({"stopReason": "end_turn"})).await;
+    assert_eq!(
+        s.next().await,
+        AdapterEvent::TurnCompleted {
+            outcome: TurnOutcome::Completed
+        }
+    );
 }
 
 /// Approving an `execute` permission covers that one command, once; any other
@@ -1435,6 +1718,82 @@ async fn persisted_state_tracks_initialize_session_and_offset() {
     assert!(p.offset > 0, "offset follows the dispatched lines");
 }
 
+/// `session/load` replays the whole conversation as `session/update`s before it answers. The
+/// thread already holds those items: none is recorded again, and the next turn's are.
+#[tokio::test]
+async fn a_resumed_session_does_not_record_its_replayed_history() {
+    let work = tempfile::tempdir().unwrap();
+    let (io, f) = fake();
+    let slot = Arc::new(Mutex::new(Some(io)));
+    let mut config = AcpConfig::new(
+        AgentSpec {
+            id: "example".into(),
+            command: "fake".into(),
+            args: vec![],
+            env: vec![],
+        },
+        Arc::new(PtyManager::default()),
+    );
+    config.session = sopts();
+    config.io_factory = Some(Arc::new(move |_| {
+        slot.lock()
+            .take()
+            .ok_or_else(|| std::io::Error::other("once"))
+    }));
+    let mut spec = spec_in(&work);
+    spec.resume = Some("s1".into());
+    let h = AcpHarness::new(config).open_session(spec).await.unwrap();
+    let mut s = S { h, f, work };
+    let init = s.f.expect("initialize").await;
+    let caps = json!({"protocolVersion": 1, "agentCapabilities": {"loadSession": true}});
+    s.f.reply(&init, caps).await;
+    let load = s.f.expect("session/load").await;
+    assert_eq!(load["params"]["sessionId"], json!("s1"));
+    // Yesterday's turn, replayed: a prompt echo, a failed command, a reply.
+    s.f.update(json!({"sessionUpdate": "user_message_chunk",
+        "content": {"type": "text", "text": "run it"}}))
+        .await;
+    s.f.update(
+        json!({"sessionUpdate": "tool_call", "toolCallId": "old1", "title": "make",
+        "kind": "execute", "status": "pending"}),
+    )
+    .await;
+    s.f.update(
+        json!({"sessionUpdate": "tool_call_update", "toolCallId": "old1",
+        "status": "failed"}),
+    )
+    .await;
+    s.f.update(
+        json!({"sessionUpdate": "tool_call", "toolCallId": "old2", "title": "ls",
+        "kind": "execute", "status": "completed"}),
+    )
+    .await;
+    s.f.update(json!({"sessionUpdate": "agent_message_chunk",
+        "content": {"type": "text", "text": "It failed."}}))
+        .await;
+    s.f.reply(&load, json!({})).await;
+    match s.next().await {
+        AdapterEvent::SessionStarted {
+            native_session_id, ..
+        } => assert_eq!(native_session_id, "s1"),
+        e => panic!("the replay was recorded: {e:?}"),
+    }
+    s.no_event(100).await;
+
+    // The session is live again: this turn's tool call is recorded.
+    let prompt = s.prompt("again", RuntimeMode::ApprovalRequired).await;
+    s.f.update(
+        json!({"sessionUpdate": "tool_call", "toolCallId": "new1", "title": "make",
+        "kind": "execute", "status": "pending"}),
+    )
+    .await;
+    match s.next().await {
+        AdapterEvent::ItemStarted { key, .. } => assert_eq!(key.0, "new1"),
+        e => panic!("expected the new tool call, got {e:?}"),
+    }
+    s.f.reply(&prompt, json!({"stopReason": "end_turn"})).await;
+}
+
 /// SPEC §4.4: re-attaching to a shim-run agent repeats neither `initialize` nor `session/new`,
 /// cancels whatever turn the old daemon left running, and numbers new requests far above
 /// the old conn's ids.
@@ -1615,12 +1974,12 @@ fn resolve_model_maps_labels_and_short_names_to_ids() {
         session::model_info("gemini-4-carbon", Some("Gemini Carbon")),
         session::model_info("gemini-pro-orchestrator-neon", Some("Orchestrator (Neon)")),
     ];
-    let r = |w| session::resolve_model(&models, w);
-    assert_eq!(r("gemini-4-neon"), "gemini-4-neon");
-    assert_eq!(r("Gemini Neon"), "gemini-4-neon");
-    assert_eq!(r("gemini neon"), "gemini-4-neon");
-    assert_eq!(r("carbon"), "gemini-4-carbon");
-    // "neon" names two models: left for the agent to reject.
-    assert_eq!(r("neon"), "neon");
-    assert_eq!(session::resolve_model(&[], "Gemini Neon"), "Gemini Neon");
+    let r = |w| session::resolve_model(w, &models, None);
+    assert_eq!(r("gemini-4-neon").as_deref(), Some("gemini-4-neon"));
+    assert_eq!(r("Gemini Neon").as_deref(), Some("gemini-4-neon"));
+    assert_eq!(r("gemini neon").as_deref(), Some("gemini-4-neon"));
+    assert_eq!(r("carbon").as_deref(), Some("gemini-4-carbon"));
+    // "neon" names two models: no guess.
+    assert_eq!(r("neon"), None);
+    assert_eq!(session::resolve_model("Gemini Neon", &[], None), None);
 }

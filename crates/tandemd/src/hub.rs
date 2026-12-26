@@ -687,6 +687,7 @@ mod tests {
             tainted: false,
             watchers: 0,
             taint_cap: None,
+            recap: None,
         };
         let (a, b) = (ThreadId::new(), ThreadId::new());
         hub.upsert(summary(a, ThreadStatus::Running));

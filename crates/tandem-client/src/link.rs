@@ -38,6 +38,7 @@ use tandem_wire::pacing::DrainPacer;
 use tandem_wire::{FrameReader, FrameWriter, WireError};
 use tokio::io::{AsyncRead, AsyncWrite};
 use tokio::sync::{mpsc, oneshot};
+use tokio::task::JoinHandle;
 
 /// One batch per display frame (60 Hz).
 pub const FRAME_INTERVAL: Duration = Duration::from_millis(16);
@@ -45,6 +46,9 @@ pub const FRAME_INTERVAL: Duration = Duration::from_millis(16);
 pub const UPLOAD_CHUNK: usize = 64 * 1024;
 /// Mux keepalive tick (PING after 10 s idle, dead after 30 s: `tandem_mux` timers).
 const TICK: Duration = Duration::from_secs(1);
+/// How long a finished link waits for its last bytes to leave, and then for the peer to hang
+/// up. A peer that vanished (a machine that slept) does neither, ever.
+const CLOSE_GRACE: Duration = Duration::from_secs(2);
 
 /// Which L2 caps the link offers. The default offers both; [`LinkOptions::legacy`] speaks as a
 /// pre-M5 client (everything on channel 0, uncompressed).
@@ -199,19 +203,30 @@ pub fn spawn_with<T: Stream>(
     let (tx, cmds) = mpsc::unbounded_channel();
     let (events, rx) = mpsc::unbounded_channel();
     tokio::spawn(async move {
+        let mut reader = None;
         let why = match Driver::new(transport, options) {
-            Ok(mut d) => {
+            Ok((mut d, task)) => {
+                reader = Some(task);
                 let why = d.run(cmds, &events).await;
                 let rest = d.finish(&why);
                 if !rest.is_empty() {
                     let _ = events.send(LinkEvent::Batch(rest));
                 }
-                let _ = d.writer.shutdown().await;
+                let _ = tokio::time::timeout(CLOSE_GRACE, d.writer.shutdown()).await;
                 why
             }
             Err(e) => format!("setup: {e}"),
         };
         let _ = events.send(LinkEvent::Closed(why));
+        // The reader holds the transport, and with it an attach's ssh process: a read that
+        // never returns would keep both for as long as the app runs.
+        if let Some(mut reader) = reader
+            && tokio::time::timeout(CLOSE_GRACE, &mut reader)
+                .await
+                .is_err()
+        {
+            reader.abort();
+        }
     });
     (LinkHandle { tx }, rx)
 }
@@ -239,12 +254,14 @@ struct Driver<T: Stream> {
 }
 
 impl<T: Stream> Driver<T> {
-    fn new(transport: T, options: LinkOptions) -> std::io::Result<Self> {
+    /// The driver, and the task that reads frames for it.
+    fn new(transport: T, options: LinkOptions) -> std::io::Result<(Self, JoinHandle<()>)> {
         let (r, w) = tokio::io::split(transport);
         let (tx, frames) = mpsc::channel(256);
         let mut reader = FrameReader::new(r, false)?;
         let gate = reader.compression_gate();
-        tokio::spawn(async move {
+        let writer = FrameWriter::new(w, false)?;
+        let task = tokio::spawn(async move {
             loop {
                 let next = reader.read_frame().await;
                 let item = match next {
@@ -258,9 +275,9 @@ impl<T: Stream> Driver<T> {
                 }
             }
         });
-        Ok(Self {
+        let driver = Self {
             mux: Mux::new(Side::Client),
-            writer: FrameWriter::new(w, false)?,
+            writer,
             frames,
             started: Instant::now(),
             uploads: HashMap::new(),
@@ -274,7 +291,8 @@ impl<T: Stream> Driver<T> {
             zstd: false,
             gate,
             pacer: DrainPacer::new(),
-        })
+        };
+        Ok((driver, task))
     }
 
     /// Classifies an outgoing L3 payload, adding this link's caps to a `Hello`. Undecodable
@@ -594,6 +612,8 @@ pub fn unpack_batch(buf: &[u8]) -> Option<Vec<&[u8]>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::pin::Pin;
+    use std::task::{Context, Poll};
     use tandem_wire::transport::memory_pair;
 
     #[test]
@@ -706,6 +726,89 @@ mod tests {
                 None => panic!("no Closed event"),
             }
         }
+    }
+
+    /// A transport that tells when it is dropped, as an attach stream then kills its ssh.
+    struct Tracked {
+        io: Half,
+        _alive: oneshot::Sender<()>,
+    }
+
+    impl Tracked {
+        fn new(io: Half) -> (Self, oneshot::Receiver<()>) {
+            let (_alive, dropped) = oneshot::channel();
+            (Self { io, _alive }, dropped)
+        }
+    }
+
+    impl AsyncRead for Tracked {
+        fn poll_read(
+            mut self: Pin<&mut Self>,
+            cx: &mut Context<'_>,
+            buf: &mut tokio::io::ReadBuf<'_>,
+        ) -> Poll<std::io::Result<()>> {
+            Pin::new(&mut self.io).poll_read(cx, buf)
+        }
+    }
+
+    impl AsyncWrite for Tracked {
+        fn poll_write(
+            mut self: Pin<&mut Self>,
+            cx: &mut Context<'_>,
+            buf: &[u8],
+        ) -> Poll<std::io::Result<usize>> {
+            Pin::new(&mut self.io).poll_write(cx, buf)
+        }
+        fn poll_flush(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<std::io::Result<()>> {
+            Pin::new(&mut self.io).poll_flush(cx)
+        }
+        fn poll_shutdown(
+            mut self: Pin<&mut Self>,
+            cx: &mut Context<'_>,
+        ) -> Poll<std::io::Result<()>> {
+            Pin::new(&mut self.io).poll_shutdown(cx)
+        }
+    }
+
+    async fn closed_reason(events: &mut mpsc::UnboundedReceiver<LinkEvent>) -> String {
+        tokio::time::timeout(Duration::from_secs(20), async {
+            loop {
+                match events.recv().await {
+                    Some(LinkEvent::Closed(why)) => return why,
+                    Some(_) => {}
+                    None => panic!("no Closed event"),
+                }
+            }
+        })
+        .await
+        .expect("Closed is reported")
+    }
+
+    #[tokio::test]
+    async fn a_closed_link_drops_its_transport_though_the_peer_stays_silent() {
+        let (ours, _theirs) = memory_pair(1 << 20);
+        let (ours, dropped) = Tracked::new(ours);
+        let (link, mut events) = spawn(ours);
+        link.close();
+        assert_eq!(closed_reason(&mut events).await, "closed by client");
+        tokio::time::timeout(Duration::from_secs(20), dropped)
+            .await
+            .expect("the transport is dropped")
+            .unwrap_err();
+    }
+
+    #[tokio::test]
+    async fn a_link_with_unsent_data_still_closes_when_the_peer_stopped_reading() {
+        let (ours, _theirs) = memory_pair(1024);
+        let (ours, dropped) = Tracked::new(ours);
+        let (link, mut events) = spawn(ours);
+        assert!(link.send(Bytes::from(vec![7u8; 32 * 1024])));
+        link.close();
+        assert_eq!(closed_reason(&mut events).await, "closed by client");
+        tokio::time::timeout(Duration::from_secs(20), dropped)
+            .await
+            .expect("the transport is dropped")
+            .unwrap_err();
     }
 
     #[tokio::test]

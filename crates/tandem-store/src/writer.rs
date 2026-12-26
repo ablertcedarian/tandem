@@ -331,6 +331,7 @@ pub(crate) fn apply_op(conn: &Connection, op: &ProjectionOp, now: u64) -> Result
                 selection: t.selection.clone(),
                 worktree: t.worktree.clone(),
                 taint_cap: t.taint_cap,
+                recap: t.recap.clone(),
             })?;
             // SQLite rewrites an index entry whenever its column is assigned, even to the same
             // value, so the upsert leaves the indexed columns alone and two guarded updates set

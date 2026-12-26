@@ -908,9 +908,24 @@ impl Accounts {
         current: AccountId,
     ) -> Option<AccountId> {
         let infos = self.infos().await.ok()?;
-        super::rotation::next_in_line(&infos, harness, current, |a| {
+        let own_last = self.own_login_last().await;
+        super::rotation::next_in_line(&infos, harness, current, own_last, |a| {
             self.account_limited(a).is_some()
         })
+    }
+
+    async fn own_login_last(&self) -> bool {
+        crate::daemon::daemon_bool(&self.store, "accounts.own_login_last").await
+    }
+
+    /// The account a thread that names none should start on: an added one under
+    /// `accounts.own_login_last`, else `None` (the harness's own login).
+    pub async fn preferred_account(&self, harness: &HarnessRef) -> Option<AccountId> {
+        if !self.own_login_last().await {
+            return None;
+        }
+        let infos = self.infos().await.ok()?;
+        super::rotation::first_added(&infos, harness, |a| self.account_limited(a).is_some())
     }
 
     /// When the account is known to be limited: `Some(None)` with no known reset.

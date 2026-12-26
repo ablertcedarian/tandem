@@ -14,6 +14,7 @@ export const SHORTCUTS: readonly { keys: string[]; label: string }[] = [
   { keys: ["Mod", "N"], label: "New thread (same project)" },
   { keys: ["Mod", "Alt", "N"], label: "New thread (no folder)" },
   { keys: ["Mod", "K"], label: "Search and commands" },
+  { keys: ["Mod", "Shift", "B"], label: "Switch between side chat and thread" },
   { keys: ["Mod", "`"], label: "Toggle terminal" },
   { keys: ["Mod", "B"], label: "Toggle sidebar" },
   { keys: ["Mod", "W"], label: "Close thread" },

@@ -132,6 +132,37 @@ export function toolTitle(meta: { title?: string | null; tool_name?: string | nu
   return "";
 }
 
+export interface ToolQuestion {
+  question: string;
+  options: string[];
+  multi: boolean;
+}
+
+/**
+ * The questions a tool call puts to the user, when its input is a question tool's (Gemini's
+ * `ask_question`: `{questions: [{question, options, is_multi_select}]}`). Such a call ends the
+ * agent's turn and the user's next message is the answer, so the row has to show what was asked.
+ * Claude's `AskUserQuestion` has the same input but is answered in its request card.
+ */
+export function toolQuestions(meta: { tool_name?: string | null; input?: unknown }): ToolQuestion[] {
+  if (meta.tool_name === "AskUserQuestion") return [];
+  const input = meta.input as { questions?: unknown } | null | undefined;
+  if (!input || typeof input !== "object" || !Array.isArray(input.questions)) return [];
+  const out: ToolQuestion[] = [];
+  for (const q of input.questions as unknown[]) {
+    if (!q || typeof q !== "object") continue;
+    const r = q as Record<string, unknown>;
+    if (typeof r.question !== "string" || !r.question.trim()) continue;
+    const options = Array.isArray(r.options)
+      ? r.options
+          .map((o) => (typeof o === "string" ? o : o && typeof o === "object" && typeof (o as { label?: unknown }).label === "string" ? ((o as { label: string }).label) : ""))
+          .filter((o) => o.trim())
+      : [];
+    out.push({ question: r.question, options, multi: r.is_multi_select === true || r.multiSelect === true });
+  }
+  return out;
+}
+
 /** The last `n` lines of streaming output (running commands show their tail). */
 export function tailLines(text: string, n: number): { text: string; hidden: number } {
   let end = text.length;

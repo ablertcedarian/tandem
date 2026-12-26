@@ -39,6 +39,7 @@ pub fn summary(
         tainted: false,
         watchers: 0,
         taint_cap: None,
+        recap: None,
     }
 }
 

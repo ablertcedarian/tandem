@@ -71,7 +71,7 @@ fn auto_resume_op(thread_id: ThreadId, head: Seq) -> OpId {
 }
 
 /// An effective daemon-scope boolean setting.
-async fn daemon_bool(store: &Store, key: &str) -> bool {
+pub(crate) async fn daemon_bool(store: &Store, key: &str) -> bool {
     let daemon = store
         .settings(SettingsScope::Daemon)
         .await
@@ -1912,10 +1912,18 @@ impl Daemon {
                 format!("a title is one line of at most {MAX_TITLE} bytes"),
             ));
         }
-        let selection = match selection {
+        let mut selection = match selection {
             Some(s) => s,
             None => self.default_selection(project_id).await?,
         };
+        if selection.account_id.is_none() {
+            selection.account_id = self
+                .inner
+                .ctx
+                .accounts
+                .preferred_account(&selection.harness)
+                .await;
+        }
         let ctx = &self.inner.ctx;
         let (worktree, shared, base) = match worktree {
             NewWorktree::Default(w) => (w, None, None),
@@ -1981,6 +1989,7 @@ impl Daemon {
             tainted: false,
             watchers: 0,
             taint_cap: None,
+            recap: None,
         };
         let events = events
             .into_iter()

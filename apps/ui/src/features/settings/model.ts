@@ -9,6 +9,8 @@ export const SETTING_LABEL: Record<string, string> = {
   "defaults.effort": "Thinking level",
   "defaults.mode": "Access",
   "accounts.auto_switch": "Switch accounts when one runs out",
+  "accounts.own_login_last": "Use the default login last",
+  "threads.recap": "Summary at the bottom of each thread",
 };
 
 const CHOICE_LABEL: Record<string, Record<string, string>> = {

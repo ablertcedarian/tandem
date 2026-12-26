@@ -913,3 +913,72 @@ async fn auto_switch_continues_on_the_next_account() {
         1
     );
 }
+
+/// `accounts.own_login_last`: threads that name no account start on the added one, both when
+/// created and when an existing thread switches to that harness; an explicit choice stands.
+#[tokio::test]
+async fn own_login_last_starts_threads_on_added_accounts() {
+    let s = setup(vec![]);
+    let c = connect(&s.daemon).await;
+    let b = add(&c, claude(), "B", AccountKind::Subscription).await;
+    let ch = start(&c, b.account_id, SignInMethod::Browser).await;
+    complete(&c, b.account_id, &ch.flow_id, Some("ok:bob@example.com"))
+        .await
+        .unwrap();
+    let create = |harness: HarnessRef, account_id| Rpc::ThreadCreate {
+        project_id: None,
+        title: Some("t".into()),
+        selection: Some(Selection {
+            harness,
+            account_id,
+            model: None,
+            effort: None,
+            mode: RuntimeMode::ApprovalRequired,
+            interaction: InteractionMode::Default,
+        }),
+        worktree: false,
+    };
+    let made = |ok: RpcOk| match ok {
+        RpcOk::Thread { thread } => thread,
+        other => panic!("unexpected {other:?}"),
+    };
+    // Off by default.
+    let t = made(c.call(create(claude(), None)).await.unwrap());
+    assert_eq!(t.selection.account_id, None);
+    c.call(Rpc::SettingsSet {
+        scope: tandem_proto::SettingsScope::Daemon,
+        key: "accounts.own_login_last".into(),
+        value: serde_json::json!(true),
+    })
+    .await
+    .unwrap();
+    let t = made(c.call(create(claude(), None)).await.unwrap());
+    assert_eq!(t.selection.account_id, Some(b.account_id));
+    let own = default_account_id(&claude());
+    let t = made(c.call(create(claude(), Some(own))).await.unwrap());
+    assert_eq!(t.selection.account_id, Some(own));
+    // A codex thread (no added codex account) switched to claude lands on B.
+    let codex = HarnessRef {
+        kind: HarnessKind::Codex,
+        agent: None,
+    };
+    let t = made(c.call(create(codex, None)).await.unwrap());
+    assert_eq!(t.selection.account_id, None);
+    c.call(Rpc::SelectHarness {
+        thread_id: t.thread_id,
+        harness: claude(),
+    })
+    .await
+    .unwrap();
+    let sel = s
+        .daemon
+        .store()
+        .snapshot(t.thread_id, Default::default())
+        .await
+        .unwrap()
+        .unwrap()
+        .thread
+        .selection;
+    assert_eq!(sel.harness, claude());
+    assert_eq!(sel.account_id, Some(b.account_id));
+}

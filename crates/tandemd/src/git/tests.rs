@@ -889,6 +889,7 @@ fn the_guard_sees_busy_threads_in_the_same_checkout() {
         tainted: false,
         watchers: 0,
         taint_cap: None,
+        recap: None,
     };
     let me = summary("me", ThreadStatus::Idle);
     let busy_same = summary("busy", ThreadStatus::Running);

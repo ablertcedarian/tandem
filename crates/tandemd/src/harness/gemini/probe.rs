@@ -84,7 +84,13 @@ fn line(v: Value) -> String {
     s
 }
 
-/// Runs `<bin> <args>` in `cwd` with exactly `env` and asks it for a session.
+/// Held for a probe's whole life. The harness and the accounts service both probe, often at the
+/// same moment (a client connecting), and two `agy` that refresh one expired token together
+/// corrupt its file; the second to run reads the token the first refreshed.
+static ONE_AT_A_TIME: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+/// Runs `<bin> <args>` in `cwd` with exactly `env` and asks it for a session. Waits for any
+/// other probe in this process first; `timeout` counts from when this one starts.
 pub async fn run(
     bin: &Path,
     args: &[String],
@@ -92,6 +98,7 @@ pub async fn run(
     cwd: &Path,
     timeout: Duration,
 ) -> Result<Probe, String> {
+    let _turn = ONE_AT_A_TIME.lock().await;
     std::fs::create_dir_all(cwd).map_err(|e| format!("probe directory: {e}"))?;
     let mut cmd = Command::new(bin);
     cmd.args(args)

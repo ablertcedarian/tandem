@@ -313,7 +313,28 @@ function AutoSwitchToggle(props: { env: Environment }) {
         <span class="muted small">
           {" "}
           When a subscription hits its usage limit, the thread continues on the next signed-in account of the same agent, with the conversation handed over. The
-          default login goes first, then added accounts in the order you added them.
+          default login goes first unless you set it to go last, then added accounts in the order you added them.
+        </span>
+      </span>
+    </label>
+  );
+}
+
+/** `accounts.own_login_last`: spend added accounts before the machine's own login. */
+function OwnLoginLastToggle(props: { env: Environment }) {
+  const on = () => props.env.daemonSettings()?.["accounts.own_login_last"] === true;
+  const set = (value: boolean) =>
+    props.env
+      .call({ type: "settings.set", scope: { type: "daemon" }, key: "accounts.own_login_last", value })
+      .catch((e) => toast(`Account order: ${message(e)}`, "warning"));
+  return (
+    <label class="checkbox auto-switch" data-testid="own-login-last">
+      <input type="checkbox" checked={on()} onChange={(e) => void set(e.currentTarget.checked)} />
+      <span>
+        <strong>Use the default login last</strong>
+        <span class="muted small">
+          {" "}
+          New threads and subagents start on the accounts you added, and use the default login only when those run out. Threads already started keep their account.
         </span>
       </span>
     </label>
@@ -348,6 +369,7 @@ function EnvAccounts(props: { env: Environment }) {
         </Match>
         <Match when={true}>
           <AutoSwitchToggle env={props.env} />
+          <OwnLoginLastToggle env={props.env} />
           <ul class="plain-list">
             <For each={accounts()} fallback={<li class="muted">No accounts.</li>}>
               {(a) => <AccountRow env={props.env} account={a} view={view()} refetch={reload} />}

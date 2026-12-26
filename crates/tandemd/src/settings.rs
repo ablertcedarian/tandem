@@ -130,6 +130,23 @@ pub const SETTINGS: &[SettingDef] = &[
               of the same agent (the existing login first, then added accounts in order).",
     },
     SettingDef {
+        key: "accounts.own_login_last",
+        kind: Kind::Bool,
+        scopes: Scopes::DaemonOnly,
+        default: || Value::Bool(false),
+        doc: "Use added accounts before the agent's own login on this machine: new threads, \
+              delegated tasks and agent switches start on the first added account that can \
+              run, and the own login is the last to be switched to.",
+    },
+    SettingDef {
+        key: "threads.recap",
+        kind: Kind::Bool,
+        scopes: Scopes::DaemonOnly,
+        default: || Value::Bool(true),
+        doc: "Keep a short recap (goal, state, next step) at the bottom of each thread, written \
+              after a turn by the cheapest model of the thread's own agent and account.",
+    },
+    SettingDef {
         key: "relay.enabled",
         kind: Kind::Bool,
         scopes: Scopes::DaemonOnly,

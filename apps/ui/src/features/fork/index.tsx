@@ -30,6 +30,21 @@ function mainComposerFocused(): boolean {
   return a instanceof HTMLTextAreaElement && !a.closest(".side-chat");
 }
 
+/** Puts the caret in the thread's own composer, leaving its Preview tab if that is showing. */
+function focusMainComposer(): void {
+  const composer = document.querySelector<HTMLElement>(".composer");
+  const area = composer?.querySelector<HTMLTextAreaElement>("textarea");
+  if (!area) return;
+  if (area.hidden) composer?.querySelector<HTMLButtonElement>('.composer-tabs [role="tab"]')?.click();
+  area.focus({ preventScroll: true });
+}
+
+/** Mod+Shift+B: to the side chat (opening it if needed), or back to the thread when already in it. */
+function switchChat(): void {
+  if (document.activeElement?.closest(".side-chat")) focusMainComposer();
+  else openAside(SIDE_CHAT_PANEL);
+}
+
 function chat(envId: string, threadId: string) {
   const key = `${envId}/${threadId}`;
   let c = chats.get(key);
@@ -59,7 +74,7 @@ function ForkOrigin(props: Partial<ThreadContext>) {
   const env = props.env!;
   const threadId = props.threadId!;
   const parent = () => env.thread(threadId).summary()?.parent_thread_id ?? null;
-  useShortcut({ key: "b", mod: true, shift: true }, () => openAside(SIDE_CHAT_PANEL));
+  useShortcut({ key: "b", mod: true, shift: true }, switchChat);
   return (
     <Show when={parent()}>
       {(p) => (
@@ -217,6 +232,7 @@ function SideChat(props: Partial<ThreadContext>) {
           ref={(el) => (area = el)}
           class="aside-input"
           aria-label="Side question"
+          title="⌘⇧B switches between the side chat and the thread"
           placeholder={list().length ? "Follow up…" : "Ask about this thread…"}
           rows={1}
           value={draft()}

@@ -18,6 +18,8 @@ pub struct ThreadMeta {
     /// The cap a tainted thread keeps (M5 trust).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub taint_cap: Option<TurnCap>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recap: Option<ThreadRecap>,
 }
 
 /// `items.meta`. The author's full attribution lives here; the `author` column keeps only the
@@ -138,6 +140,7 @@ pub fn thread_summary(row: &Row<'_>) -> Result<ThreadSummary, StoreError> {
         tainted: row.get::<_, i64>(10)? != 0,
         watchers: 0,
         taint_cap: meta.taint_cap,
+        recap: meta.recap,
     })
 }
 

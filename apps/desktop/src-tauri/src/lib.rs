@@ -96,8 +96,15 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_notification::init())
-        // Used from Rust only (`open_external`); the webview has no opener permission.
-        .plugin(tauri_plugin_opener::init())
+        // Used from Rust only (`open_external`); the webview has no opener permission. Without
+        // its click script: that one takes every `target="_blank"` click first, prevents the
+        // default and calls `plugin:opener|open_url`, which the ACL refuses, so the UI's own
+        // handler (which skips prevented clicks) never opened the link.
+        .plugin(
+            tauri_plugin_opener::Builder::new()
+                .open_js_links_on_click(false)
+                .build(),
+        )
         // Rust only too: the window's frame is restored in `main_window` and saved on exit.
         .plugin(window_state::plugin())
         .register_uri_scheme_protocol(frame_host::SCHEME, |_ctx, req| frame_host::respond(&req))

@@ -637,3 +637,99 @@ async fn the_first_turn_names_an_untitled_thread() {
     };
     assert_eq!(threads[0].title, "Fix the login redirect", "stored");
 }
+
+/// `threads.recap`: once a thread goes quiet its recap lands on the summary, live and stored,
+/// without counting as activity; opening the thread again writes no second one.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_quiet_thread_gets_a_recap_once() {
+    use tandem_proto::ShellChange;
+    use tandemd::harness::fake::FakeHarness;
+    let home = tempfile::tempdir().unwrap();
+    let fake = Arc::new(FakeHarness::new(
+        Caps::default(),
+        vec![FakeHarness::streaming_text(
+            "GOAL: Stop the login loop.\nSTATE: The redirect is fixed.\nNEXT: Review it.",
+            2,
+            Duration::ZERO,
+        )],
+    ));
+    let paths = TandemPaths::new(home.path());
+    paths.ensure_dirs().unwrap();
+    let cfg = ActorConfig {
+        titles_cwd: Some(home.path().join("titles")),
+        recap_delay: Duration::from_millis(50),
+        ..ActorConfig::default()
+    };
+    let d = open_daemon(&paths, vec![fake], cfg).unwrap();
+    let mut c = connect(&d).await;
+    c.call(Rpc::ShellSubscribe).await.unwrap();
+    let selection = Selection {
+        harness: HarnessRef {
+            kind: HarnessKind::Acp,
+            agent: Some("fake".into()),
+        },
+        ..recorder_selection()
+    };
+    let RpcOk::Thread { thread } = c
+        .call(Rpc::ThreadCreate {
+            project_id: None,
+            title: Some("Login".into()),
+            selection: Some(selection),
+            worktree: false,
+        })
+        .await
+        .unwrap()
+    else {
+        panic!()
+    };
+    let t = thread.thread_id;
+    c.call(Rpc::TurnSend {
+        thread_id: t,
+        input: TurnInput {
+            text: "the login page redirects in a loop".into(),
+            attachments: Vec::new(),
+        },
+    })
+    .await
+    .unwrap();
+    let mut idle_ms = 0;
+    let pushed = tokio::time::timeout(Duration::from_secs(10), async {
+        loop {
+            let m = c.next().await.expect("connection open");
+            if let ServerMsg::Shell {
+                change: ShellChange::ThreadUpsert { thread },
+                ..
+            } = m.msg
+                && thread.thread_id == t
+            {
+                if thread.recap.is_some() {
+                    return thread;
+                }
+                idle_ms = thread.updated_ms;
+            }
+        }
+    })
+    .await
+    .expect("recap pushed");
+    let recap = pushed.recap.clone().unwrap();
+    assert_eq!(recap.goal, "Stop the login loop.");
+    assert_eq!(recap.state, "The redirect is fixed.");
+    assert_eq!(recap.next.as_deref(), Some("Review it."));
+    assert_eq!(pushed.updated_ms, idle_ms, "a recap is not activity");
+
+    c.call(Rpc::ThreadSelect { thread_id: t }).await.unwrap();
+    tokio::time::sleep(Duration::from_millis(400)).await;
+    let RpcOk::ThreadPage { threads, .. } = c
+        .call(Rpc::ThreadList {
+            project_id: None,
+            include_archived: false,
+            cursor: None,
+            limit: None,
+        })
+        .await
+        .unwrap()
+    else {
+        panic!()
+    };
+    assert_eq!(threads[0].recap, Some(recap), "stored, and not rewritten");
+}

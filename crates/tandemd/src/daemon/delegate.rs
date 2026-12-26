@@ -219,7 +219,14 @@ async fn wait_for(
             .ok_or_else(|| "the daemon is shutting down".to_owned())?;
         let r = report(&inner, parent, task).await?;
         drop(inner);
-        if r["done"] == true || deadline.is_some_and(|d| Instant::now() >= d) {
+        if r["done"] == true {
+            return Ok(r);
+        }
+        if deadline.is_some_and(|d| Instant::now() >= d) {
+            let mut r = r;
+            r["hint"] = json!(
+                "still working; call task_status with this task_id (wait: true) to keep waiting"
+            );
             return Ok(r);
         }
         tokio::time::sleep(POLL).await;

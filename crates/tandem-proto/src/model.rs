@@ -110,6 +110,23 @@ pub struct ThreadSummary {
     /// owner last cleared the taint, SPEC §10.3).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub taint_cap: Option<TurnCap>,
+    /// Where the thread stands, for someone coming back to it (setting `threads.recap`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recap: Option<ThreadRecap>,
+}
+
+/// A short model-written recap of a thread, shown at its bottom. Plain text.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+pub struct ThreadRecap {
+    pub goal: String,
+    pub state: String,
+    /// What waits on the user, else the next step; `None` when nothing is left.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next: Option<String>,
+    /// The last run it covers; an older one than the thread's last run is out of date.
+    pub run_id: RunId,
+    #[specta(type = u32)]
+    pub made_ms: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, Type)]

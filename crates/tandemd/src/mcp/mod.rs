@@ -77,6 +77,10 @@ pub struct McpConfig {
     pub call_timeout: Duration,
     /// How long connecting and `initialize` may take.
     pub connect_timeout: Duration,
+    /// Longest `wait` of tandem's own tools for an agent whose MCP client gives up on a call by
+    /// itself (Antigravity's Gemini: 3 minutes). Below that, so the agent gets "still working"
+    /// and how to go on instead of a timeout error.
+    pub short_wait: Duration,
     /// How long a started sign-in stays answerable.
     pub sign_in_ttl: Duration,
     /// Plain `http://` to *non-loopback* upstreams and OAuth endpoints. Always false in
@@ -114,6 +118,7 @@ impl McpConfig {
             base_env: accounts.base_env.clone(),
             call_timeout: Duration::from_secs(600),
             connect_timeout: Duration::from_secs(30),
+            short_wait: Duration::from_secs(150),
             sign_in_ttl: Duration::from_secs(600),
             allow_insecure_http: false,
         }
@@ -139,6 +144,7 @@ impl McpConfig {
             ],
             call_timeout: Duration::from_secs(20),
             connect_timeout: Duration::from_secs(10),
+            short_wait: Duration::from_secs(150),
             sign_in_ttl: Duration::from_secs(60),
             allow_insecure_http: false,
         }

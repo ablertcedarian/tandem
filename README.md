@@ -57,6 +57,10 @@ a path on the devbox) to give each thread its own git worktree of that repo. New
 before running commands; change Settings → New thread defaults → Access to `full-access` if you'd rather
 they never ask.
 
+Each thread keeps a short summary at its bottom, written after a turn by the cheapest model of
+that thread's own agent, so it uses a little of that account's quota. Turn it off in Settings
+(**Summary at the bottom of each thread**).
+
 ## Updating
 
 `git pull && sh scripts/setup-dev.sh --no-install-deps`, reinstall the app. On the next connect

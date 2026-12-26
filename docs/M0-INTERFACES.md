@@ -377,7 +377,7 @@ user, hostname, port), and the webview's prompt channel carries `PromptEvent`.
 - **Logs and cache** (SPEC §11.4, §12): daemon logs are an in-memory ring, not rotating ndjson
   under `~/.tandem/logs`; the UI caches the thread list and recently opened transcripts
   (`state/transcript-cache.ts`, IndexedDB; removed with the machine, on revocation, and with the thread),
-  so cached thread switch and offline rendering are not available. Palette message search is a
+  so they render before the daemon answers and while it is unreachable. Palette message search is a
   debounced `LIKE` scan; an FTS5 migration is planned. Owner: desktop.
 - **R6 P0 gaps**: context chips (`@thread`, files) are not built (attachments only); the
   account picker is not exercised end to end because account rows arrive with m2 (its e2e step

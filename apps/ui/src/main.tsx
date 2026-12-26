@@ -15,12 +15,13 @@ registerFeatures();
 registerBench();
 connectSavedEnvironments();
 
-render(() => <App />, document.getElementById("root")!);
-
 // Browser builds that ship the WASM transport reach remote daemons (direct routes or the relay)
-// like the native shells. It is compiled only when needed (saved remote environments, a join
-// link, or the Join page), after the first render, so other pages pay nothing for it.
+// like the native shells. With a saved remote environment (or a join link) it starts loading
+// before the first render: the render does not wait for it, and it already shows the saved
+// thread list. Other pages only check that it is there and pay nothing for it.
 if (!isTauri()) {
   if (wasmNeededAtStartup()) void ensureWasmTransport().then((ok) => ok && registerJoinCard(true));
   else void wasmShipped().then((ok) => ok && registerJoinCard(true));
 }
+
+render(() => <App />, document.getElementById("root")!);

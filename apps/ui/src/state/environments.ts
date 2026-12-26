@@ -6,6 +6,7 @@ import type { ThreadSummary } from "../gen/proto";
 import { Environment, type EnvironmentInit, type ThreadListCache } from "./environment";
 import { isPhone } from "../shell/layout";
 import { offlineQueue } from "./offline";
+import { transcriptCache } from "./transcript-cache";
 import { directPorts, forwardedPorts, type PortAccess } from "./ports";
 
 /** A dev WebSocket environment as stored in device settings. */
@@ -36,6 +37,15 @@ export class EnvironmentRegistry {
     const [list, setList] = createSignal<Environment[]>([]);
     this.list = list;
     this.#setList = setList;
+    // Phones kill hidden pages without notice: save what changed while we still can.
+    if (typeof document !== "undefined")
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") for (const env of this.#envs.values()) env.flushTranscripts();
+      });
+    if (typeof window !== "undefined")
+      window.addEventListener("pagehide", () => {
+        for (const env of this.#envs.values()) env.flushTranscripts();
+      });
   }
 
   get(id: string): Environment | undefined {
@@ -52,6 +62,7 @@ export class EnvironmentRegistry {
 
   remove(id: string): void {
     this.#envs.get(id)?.disconnect();
+    this.#envs.get(id)?.forgetTranscripts();
     if (this.#envs.delete(id)) this.#setList([...this.#envs.values()]);
   }
 
@@ -66,6 +77,7 @@ export class EnvironmentRegistry {
         return bridge.connectDev(cfg.id, cfg.url, cfg.token);
       },
       cache: localThreadCache(cfg.id),
+      transcripts: transcriptCache(cfg.id),
       ports: directPorts(devHost(cfg.url)),
       // The offline queue is the phone's (SPEC §10.7): a dev daemon opened in the phone layout.
       outbox: isPhone() ? offlineQueue(cfg.id) : undefined,
@@ -138,6 +150,7 @@ export function addDesktopEnvironment(
       };
     },
     cache: localThreadCache(cfg.id),
+    transcripts: transcriptCache(cfg.id),
     ports: desktopPorts(cfg.target),
     local: cfg.target.kind === "local",
   });

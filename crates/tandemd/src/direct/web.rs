@@ -175,9 +175,12 @@ async fn serve_path(root: &Path, uri: &Uri, headers: &HeaderMap) -> Response<Bod
     } else {
         h.insert("x-frame-options", HeaderValue::from_static("DENY"));
     }
-    // Hashed assets never change; the page itself is checked on every load so a new bundle
-    // shows up after a deploy.
-    let immutable = file.components().any(|c| c.as_os_str() == "assets");
+    // Hashed assets never change, nor does the WASM transport under the content hash the page
+    // asks for it with (`?v=`); the page itself is checked on every load so a new bundle shows
+    // up after a deploy.
+    let under = |dir: &str| file.starts_with(root.join(dir));
+    let versioned = uri.query().is_some_and(|q| q.starts_with("v="));
+    let immutable = under("assets") || (under("wasm") && versioned);
     h.insert(
         header::CACHE_CONTROL,
         HeaderValue::from_static(if immutable {
@@ -377,6 +380,15 @@ mod tests {
             r.headers()[header::CACHE_CONTROL],
             "public, max-age=31536000, immutable"
         );
+        std::fs::create_dir(dir.path().join("wasm")).unwrap();
+        std::fs::write(dir.path().join("wasm/t.wasm"), "w").unwrap();
+        for (path, want) in [
+            ("/wasm/t.wasm?v=abc", "public, max-age=31536000, immutable"),
+            ("/wasm/t.wasm", "no-cache"),
+            ("/join?v=abc", "no-cache"),
+        ] {
+            assert_eq!(get(path).await.headers()[header::CACHE_CONTROL], want);
+        }
         assert_eq!(
             get("/assets/missing.js").await.status(),
             StatusCode::NOT_FOUND

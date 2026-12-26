@@ -14,6 +14,7 @@ import type {
   RpcOk,
   ServerMsg,
   ShellChange,
+  ThreadSnapshot,
   ThreadSummary,
   Welcome,
 } from "../gen/proto";
@@ -26,6 +27,7 @@ import type { Outbox } from "./offline";
 import { isMutation } from "./rpc-kinds";
 import { directPorts, type PortAccess } from "./ports";
 import { type ThreadEffect, ThreadModel } from "./thread";
+import type { TranscriptCache } from "./transcript-cache";
 
 export const PROTO_VERSION = 1;
 export const CLIENT_VERSION = "0.0.0";
@@ -53,6 +55,10 @@ const realClock: EnvClock = {
 const STABLE_MS = 10_000;
 const BACKOFF_MS = [250, 500, 1_000, 2_000, 4_000, 8_000];
 const BACKOFF_CAP_MS = 10_000;
+/** How often changed conversations are written to the on-device cache. */
+const SAVE_EVERY_MS = 3_000;
+/** Threads loaded ahead of time after a launch. */
+const WARM_THREADS = 5;
 
 export class RpcFailure extends Error {
   override name = "RpcFailure";
@@ -93,6 +99,8 @@ export interface EnvironmentInit {
   /** Errors from calls nobody awaits (background fetches, resubscribes). */
   onError?: (message: string) => void;
   cache?: ThreadListCache;
+  /** Keeps recently opened conversations on this device, so they draw before the daemon answers. */
+  transcripts?: TranscriptCache;
   /** How the user's browser reaches ports on the daemon's machine; default: localhost. */
   ports?: PortAccess;
   /** The desktop app's own machine's daemon (the Mac's LaunchAgent). */
@@ -168,6 +176,16 @@ export class Environment {
   readonly #listeners = new Set<SummaryListener>();
   readonly #cache: ThreadListCache | undefined;
   #cacheTimer: unknown = null;
+  readonly #transcripts: TranscriptCache | undefined;
+  /** Threads whose on-device copy is being read; their subscribe waits for it. */
+  readonly #seeding = new Set<string>();
+  /** Threads the current connection's Hello resumed. */
+  #resumed = new Set<string>();
+  /** Threads that changed since their copy was saved. */
+  readonly #unsaved = new Set<string>();
+  #saveTimer: unknown = null;
+  /** The most recent threads were subscribed ahead of time (once per launch). */
+  #warmed = false;
   readonly #shellListeners = new Set<(change: ShellChange) => void>();
   readonly #knockListeners = new Set<(knock: Knock) => void>();
   readonly #outbox: Outbox | undefined;
@@ -198,6 +216,7 @@ export class Environment {
     [this.daemonSettings, this.#setDaemonSettings] = createSignal<Readonly<Record<string, unknown>> | null>(null);
     this.local = init.local ?? false;
     this.#cache = init.cache;
+    this.#transcripts = init.transcripts;
     this.#outbox = init.outbox;
     for (const r of init.outbox?.restore() ?? []) this.#restoreQueued(r.opId, r.rpc);
     const cached = init.cache?.load() ?? [];
@@ -297,8 +316,75 @@ export class Environment {
     const t = this.thread(threadId);
     if (this.#wanted.has(threadId)) return t;
     this.#wanted.add(threadId);
-    if (this.state() === "connected") this.#sendSubscribe(t);
+    if (this.#transcripts && !t.hasCursor) void this.#seed(t, this.#transcripts);
+    else if (this.state() === "connected") this.#sendSubscribe(t);
     return t;
+  }
+
+  /** Draws the on-device copy of a thread, then catches up from it. */
+  async #seed(t: ThreadModel, cache: TranscriptCache): Promise<void> {
+    if (this.#seeding.has(t.id)) return;
+    this.#seeding.add(t.id);
+    t.setSubscription("subscribing");
+    const snap = await cache.load(t.id).catch(() => null);
+    this.#seeding.delete(t.id);
+    if (snap && !t.hasCursor) {
+      // The list's summary may be newer than the copy's.
+      const summary = this.#summaries.get(t.id);
+      batch(() => {
+        // Queued until the connection is up, like any call.
+        this.#run(t, t.applySnapshot(snap));
+        if (summary) t.setSummary(summary);
+        t.setSubscription("subscribing");
+      });
+    }
+    if (this.#wanted.has(t.id) && this.state() === "connected") this.#sendSubscribe(t);
+  }
+
+  /** Saves changed conversations on this device now (also when the page is being hidden). */
+  flushTranscripts(): void {
+    if (this.#saveTimer !== null) this.#clock.clearTimeout(this.#saveTimer);
+    this.#saveTimer = null;
+    if (!this.#transcripts) return;
+    const snaps: ThreadSnapshot[] = [];
+    for (const id of [...this.#unsaved]) {
+      const snap = this.#threads.get(id)?.toSnapshot();
+      this.#unsaved.delete(id);
+      if (snap) snaps.push(snap);
+    }
+    if (snaps.length > 0) void this.#transcripts.save(snaps);
+  }
+
+  #changed(threadId: string): void {
+    if (!this.#transcripts) return;
+    this.#unsaved.add(threadId);
+    this.#saveTimer ??= this.#clock.setTimeout(() => {
+      this.#saveTimer = null;
+      this.flushTranscripts();
+    }, SAVE_EVERY_MS);
+  }
+
+  #forget(threadId: string): void {
+    this.#unsaved.delete(threadId);
+    void this.#transcripts?.remove(threadId);
+  }
+
+  /** Forgets every conversation kept on this device (the machine was removed or access revoked). */
+  forgetTranscripts(): void {
+    this.#unsaved.clear();
+    void this.#transcripts?.clear();
+  }
+
+  /** Once per launch: subscribes the threads the user is most likely to open next. */
+  #warm(): void {
+    if (this.#warmed || !this.#transcripts) return;
+    this.#warmed = true;
+    this.#clock.setTimeout(() => {
+      if (this.state() !== "connected") return void (this.#warmed = false);
+      const free = Math.min(WARM_THREADS, Environment.KEEP_RECENT - this.#recent.length);
+      const next = this.threadList().filter((t) => !this.#wanted.has(t.thread_id)).slice(0, Math.max(0, free));
+      for (const t of next.reverse()) this.prefetch(t.thread_id);
+    }, 300);
   }
 
   /**
@@ -506,9 +592,12 @@ export class Environment {
 
   #hello(): ClientMsg {
     const resume: ResumeCursor[] = [];
+    this.#resumed = new Set();
     for (const id of this.#wanted) {
       const t = this.#threads.get(id);
-      if (t?.hasCursor) resume.push({ thread_id: id, from_seq: t.headSeq });
+      if (!t?.hasCursor) continue;
+      resume.push({ thread_id: id, from_seq: t.headSeq });
+      this.#resumed.add(id);
     }
     return {
       type: "hello",
@@ -565,6 +654,7 @@ export class Environment {
         // `reconnect`: come back now (after `Enrolled`, or the relay's hourly cut).
         this.#stopped = m.reason !== "restarting" && m.reason !== "shutting_down" && m.reason !== "reconnect";
         this.#setLastError(m.message ?? GOAWAY_TEXT[m.reason]);
+        if (m.reason === "revoked") this.forgetTranscripts();
         return;
       case "ok":
       case "err": {
@@ -588,11 +678,14 @@ export class Environment {
       case "snapshot": {
         const t = this.thread(m.snapshot.thread.thread_id);
         this.#summaries.set(t.id, m.snapshot.thread);
+        this.#changed(t.id);
         return this.#run(t, t.applySnapshot(m.snapshot));
       }
       case "event": {
         const t = this.#threads.get(m.thread_id);
-        if (t) this.#run(t, t.applyEvent(m));
+        if (!t) return;
+        this.#run(t, t.applyEvent(m));
+        this.#changed(t.id);
         return;
       }
       case "delta": {
@@ -632,8 +725,9 @@ export class Environment {
     this.#welcomedAt = this.#clock.now();
     // Resumed threads replay from their cursor; tails streamed before the drop are unconfirmed.
     for (const id of this.#wanted) {
+      if (this.#seeding.has(id)) continue; // subscribes once its copy is read
       const t = this.thread(id);
-      if (t.hasCursor) {
+      if (this.#resumed.has(id)) {
         t.setSubscription("subscribing");
         this.#run(t, t.dropProvisional());
       } else this.#sendSubscribe(t);
@@ -717,6 +811,8 @@ export class Environment {
           this.#threads.get(t.thread_id)?.setSummary(t);
           changed.push([before.get(t.thread_id), t]);
         }
+        // Threads deleted, or no longer shared with us, while this device was away.
+        void this.#transcripts?.retain(new Set(this.#summaries.keys()));
         break;
       }
       case "thread_upsert":
@@ -726,6 +822,7 @@ export class Environment {
         break;
       case "thread_removed":
         this.#summaries.delete(change.thread_id);
+        this.#forget(change.thread_id);
         break;
       case "project_upsert":
         this.#projectMap.set(change.project.project_id, change.project);
@@ -739,6 +836,7 @@ export class Environment {
     }
     this.#setThreadList(sortThreads([...this.#summaries.values()]));
     this.#setProjects([...this.#projectMap.values()].sort((a, b) => a.name.localeCompare(b.name)));
+    if (change.type === "snapshot") this.#warm();
     for (const [prev, next] of changed) for (const fn of this.#listeners) fn(prev, next);
     if (this.#cache && this.#cacheTimer === null) {
       this.#cacheTimer = this.#clock.setTimeout(() => {
@@ -775,7 +873,9 @@ export class Environment {
       } else {
         this.call({ type: "item.text", thread_id: t.id, item_id: e.item_id, from: e.from }, { quiet: true }).then(
           (ok) => {
-            if (ok.type === "item_text") batch(() => this.#run(t, t.applyItemText(ok)));
+            if (ok.type !== "item_text") return;
+            batch(() => this.#run(t, t.applyItemText(ok)));
+            this.#changed(t.id);
           },
           () => {
             const item = t.item(e.item_id);

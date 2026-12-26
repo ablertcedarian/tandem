@@ -234,3 +234,46 @@ describe("fine-grained signals", () => {
     dispose();
   });
 });
+
+describe("ThreadModel on-device copy", () => {
+  it("round-trips the thread and resumes from the same seq", () => {
+    const a = new ThreadModel(TID);
+    const out = { ...item(IID2, "", 1, "completed"), kind: "command" as const, text_len: 9_000 };
+    a.applySnapshot({ ...snapshot([item(IID, "hi", 0, "completed"), out]), open_requests: [], active_run: RUN });
+    const b = new ThreadModel(TID);
+    const effects = b.applySnapshot(JSON.parse(JSON.stringify(a.toSnapshot())) as ThreadSnapshot);
+    expect(effects).toEqual([]);
+    expect(b.order()).toEqual([IID, IID2]);
+    expect(b.item(IID)!.text()).toBe("hi");
+    expect(b.item(IID2)!.deferred).toBe(true);
+    expect([b.headSeq, b.hasCursor, b.activeRun()]).toEqual([10, true, RUN]);
+    b.applyEvent(ev(11, { type: "thread.renamed", title: "new" }));
+    expect(b.summary()!.title).toBe("new");
+  });
+
+  it("leaves out unconfirmed text, and long tool output until it is drawn", () => {
+    const t = new ThreadModel(TID);
+    const cmd = { ...item(IID2, "x".repeat(5_000), 1, "completed"), kind: "command" as const };
+    t.applySnapshot(snapshot([item(IID, "abc", 0), cmd]));
+    t.applyDelta(delta(3, "def"));
+    const [live, tool] = t.toSnapshot()!.items;
+    expect([live!.text, live!.text_len]).toEqual(["abc", 3]);
+    expect([tool!.text, tool!.text_len]).toEqual(["", 5_000]);
+  });
+
+  it("asks again for the rest of a message that was still being fetched", () => {
+    const t = new ThreadModel(TID);
+    t.applySnapshot(snapshot([{ ...item(IID, "abc", 0, "completed"), text_len: 8 }]));
+    const again = new ThreadModel(TID);
+    expect(again.applySnapshot(t.toSnapshot()!)).toEqual([{ type: "fetch_text", item_id: IID, from: 3 }]);
+  });
+
+  it("has nothing to save before the first snapshot, and keeps only the newest items", () => {
+    const t = new ThreadModel(TID, summary);
+    expect(t.toSnapshot()).toBeNull();
+    t.applySnapshot(snapshot(Array.from({ length: 200 }, (_, i) => item(`I${i}`, "m", i, "completed"))));
+    const s = t.toSnapshot()!;
+    expect(s.items.length).toBe(80);
+    expect([s.items[79]!.item_id, s.has_more_before]).toEqual(["I199", true]);
+  });
+});

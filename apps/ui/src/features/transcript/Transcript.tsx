@@ -497,6 +497,9 @@ export function TranscriptList(props: {
     if (props.env) openThreadFile(props.env.id, t.id, path);
   };
 
+  // Until the daemon (or the copy on this device) has said what is in the thread, an empty
+  // list means "not loaded", never "no messages".
+  const loading = () => t.subscription() === "subscribing" || (!!props.env && !t.hasCursor && props.env.state() !== "connected");
   const artifacts = threadArtifacts(t);
   const folded = createMemo(() => {
     const inputs: RowInput[] = [];
@@ -528,7 +531,7 @@ export function TranscriptList(props: {
         when={t.order().length > 0}
         fallback={
           <div class="transcript-empty">
-            <Show when={t.subscription() !== "subscribing"} fallback="Loading…">
+            <Show when={!loading()} fallback="Loading…">
               <EmptyState title="Ready when you are">No messages yet. Say what you want done.</EmptyState>
             </Show>
           </div>

@@ -6,6 +6,9 @@ import { linkWithRoutes } from "./links";
 import { servedBy, withServed } from "./served";
 import { connectSavedRelayEnvironments, relayAvailable, type RelaySessionFactory, setPendingRelaySessionFactory, setRelaySessionFactory } from "./relay";
 
+/** Content hash of the shipped transport (`vite.config.ts`); empty when it was not built. */
+declare const __WASM_VERSION__: string;
+
 /**
  * The WASM transport (`crates/tandem-client-wasm`: route open, Noise IKpsk2, mux) for browser
  * builds, served next to the bundle at `wasm/tandem_client_wasm.js` when the build ships it
@@ -15,15 +18,22 @@ import { connectSavedRelayEnvironments, relayAvailable, type RelaySessionFactory
  */
 export async function loadWasmFactory(base: string): Promise<RelaySessionFactory | null> {
   try {
-    const url = new URL(`${base}wasm/tandem_client_wasm.js`, location.origin).href;
+    // Which daemon serves this page: asked now, so it does not add a round trip after the load.
+    void servedBy();
+    const file = (name: string) => new URL(`${base}wasm/${name}${__WASM_VERSION__ ? `?v=${__WASM_VERSION__}` : ""}`, location.origin).href;
+    const binary = file("tandem_client_wasm_bg.wasm");
+    // Both files at once; the module would only ask for the binary after it has loaded itself.
+    const bytes = fetch(binary);
+    bytes.catch(() => {});
+    const url = file("tandem_client_wasm.js");
     const mod = (await import(/* @vite-ignore */ url)) as {
-      default?: () => Promise<unknown>;
+      default?: (init?: { module_or_path: Response | Promise<Response> }) => Promise<unknown>;
       RelaySession: {
         fromLink(fragment: string, keys: unknown): Promise<RelaySessionLike>;
         fromEnrollment?(daemonId: string, keys: unknown): Promise<RelaySessionLike>;
       };
     };
-    await mod.default?.();
+    await mod.default?.({ module_or_path: bytes });
     return async ({ daemonId, link, keyStore }) => {
       // Joining: the link's pairing/invite psk. Enrolled: the device psk from the stored record.
       // The whole link: its scheme says pairing or invite (a bare fragment reads as an invite).

@@ -4,6 +4,7 @@ import { isTauri, tauriApi } from "../../protocol/tauri";
 import { clientDevice } from "../../shell/layout";
 import type { Connector, Environment } from "../../state/environment";
 import { type EnvironmentRegistry, localThreadCache } from "../../state/environments";
+import { transcriptCache } from "../../state/transcript-cache";
 import { offlineQueue } from "../../state/offline";
 import { setActiveRoute } from "../../state/active-route";
 import { type EnrollmentStore, enrollmentStore, loadRelayConfigs, type RelayEnvConfig, webKeyStore } from "./keystore";
@@ -143,6 +144,7 @@ export function addRelayEnvironment(registry: EnvironmentRegistry, cfg: RelayEnv
     connector: conn.connector,
     device: clientDevice(),
     cache: localThreadCache(cfg.id),
+    transcripts: transcriptCache(cfg.id),
     outbox: offlineQueue(cfg.id),
   });
   // Every time the enrolled connection comes up, keep its route grant from running out.

@@ -42,6 +42,11 @@ export interface ResolvedRequest {
 /** Item kinds whose finished output snapshots may leave out (see `loadDeferred`). */
 export const DEFERRED_KINDS: ReadonlySet<ItemKind> = new Set(["tool_call", "command", "file_change", "mcp_tool_call", "web_search"]);
 
+/** Items an on-device copy keeps (a daemon snapshot carries about 60). */
+const CACHED_ITEMS = 80;
+/** Tool output longer than this is left out of the copy and fetched when drawn. */
+const CACHED_OUTPUT_BYTES = 2_048;
+
 /** How many resolved requests a thread remembers for display. */
 export const MAX_RESOLVED = 20;
 
@@ -74,6 +79,8 @@ export class ItemModel {
   bytes: number;
   /** Bytes the daemon has confirmed (snapshot, `item.text` reply, completion). */
   committed: number;
+  /** Full byte length the daemon last named; `bytes` is short of it until a fetch fills it. */
+  fullBytes: number;
   /** A gap fetch is in flight. */
   fetching = false;
   /**
@@ -92,6 +99,7 @@ export class ItemModel {
     status: ItemStatus;
     meta?: ItemMeta;
     text?: string;
+    textLen?: number;
   }) {
     this.id = init.id;
     this.ordinal = init.ordinal;
@@ -101,6 +109,7 @@ export class ItemModel {
     this.#value = init.text ?? "";
     this.bytes = utf8Length(this.#value);
     this.committed = this.bytes;
+    this.fullBytes = init.textLen ?? this.bytes;
     [this.text, this.#setText] = createSignal(this.#value);
     [this.status, this.#setStatus] = createSignal(init.status);
     [this.meta, this.#setMeta] = createSignal<ItemMeta>(init.meta ?? {});
@@ -159,6 +168,7 @@ function itemFromSnapshot(s: ItemSnapshot): ItemModel {
     status: s.status,
     meta: s.meta,
     text: s.text,
+    textLen: s.text_len,
   });
 }
 
@@ -231,6 +241,48 @@ export class ThreadModel {
     [this.resolved, this.#setResolved] = createSignal<ResolvedRequest[]>([]);
     [this.lastOutcome, this.#setLastOutcome] = createSignal<RunOutcome | null>(null);
     [this.runStartedMs, this.#setRunStartedMs] = createSignal<number | null>(null);
+  }
+
+  /**
+   * The thread as last confirmed by the daemon, for the on-device copy (`transcript-cache.ts`):
+   * the newest {@link CACHED_ITEMS} items at `headSeq`, `null` before the first snapshot. Text
+   * still being fetched keeps its full length, so applying the copy asks for the rest again.
+   */
+  toSnapshot(): ThreadSnapshot | null {
+    const thread = this.summary();
+    if (!this.hasCursor || !thread) return null;
+    const order = this.order();
+    const items: ItemSnapshot[] = [];
+    for (const id of order.slice(-CACHED_ITEMS)) {
+      const item = this.items.get(id)!;
+      const live = item.status() === "in_progress";
+      const tool = DEFERRED_KINDS.has(item.kind);
+      // Finished tool output is fetched when its row is drawn, as in the daemon's snapshots.
+      const leaveOut = tool && !live && (item.bytes < item.fullBytes || item.bytes > CACHED_OUTPUT_BYTES);
+      const text = leaveOut ? "" : item.committed < item.bytes ? truncateToBytes(item.value, item.committed) : item.value;
+      items.push({
+        item_id: item.id,
+        ordinal: item.ordinal,
+        kind: item.kind,
+        run_id: item.runId,
+        author: item.author,
+        status: item.status(),
+        meta: item.meta(),
+        text,
+        text_len: live ? utf8Length(text) : Math.max(item.fullBytes, item.bytes),
+      });
+    }
+    return {
+      thread: { ...thread, head_seq: this.headSeq },
+      head_seq: this.headSeq,
+      items,
+      open_requests: this.requests(),
+      queue: this.queue(),
+      active_run: this.activeRun(),
+      has_more_before: this.hasMoreBefore() || order.length > CACHED_ITEMS,
+      usage: this.usage(),
+      last_outcome: this.lastOutcome(),
+    };
   }
 
   /** Text of the user's earlier prompts, newest first (composer prompt recall). */
@@ -430,6 +482,7 @@ export class ThreadModel {
         const item = this.items.get(ev.item_id);
         if (!item) break;
         item.setStatus(ev.status);
+        item.fullBytes = ev.text_len;
         if (item.bytes > ev.text_len) item.truncate(ev.text_len);
         if (item.bytes < ev.text_len) this.#requestFetch(item, effects);
         else item.confirm(ev.text_len);

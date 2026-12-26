@@ -375,7 +375,8 @@ user, hostname, port), and the webview's prompt channel carries `PromptEvent`.
   redirect); the mux variant is still open.
 - **Release-bucket daemon download** (SPEC §9): not built; the app uploads its bundled binary.
 - **Logs and cache** (SPEC §11.4, §12): daemon logs are an in-memory ring, not rotating ndjson
-  under `~/.tandem/logs`; the UI caches only the thread list, not transcripts (no IndexedDB),
+  under `~/.tandem/logs`; the UI caches the thread list and recently opened transcripts
+  (`state/transcript-cache.ts`, IndexedDB; removed with the machine, on revocation, and with the thread),
   so cached thread switch and offline rendering are not available. Palette message search is a
   debounced `LIKE` scan; an FTS5 migration is planned. Owner: desktop.
 - **R6 P0 gaps**: context chips (`@thread`, files) are not built (attachments only); the

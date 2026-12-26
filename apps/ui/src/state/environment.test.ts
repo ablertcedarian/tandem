@@ -3,6 +3,7 @@ import type { ClientMsg, ServerMsg, ThreadSnapshot, Welcome } from "../gen/proto
 import type { LinkEvents } from "../protocol/client";
 import { type EnvClock, Environment, RpcFailure, effectivePins, sortThreads } from "./environment";
 import { forwardedPorts } from "./ports";
+import type { TranscriptCache } from "./transcript-cache";
 
 const TID = "01KBGR4F01E40R2081040G2081";
 const IID = "01KBGR4F02E81840G2081040G2";
@@ -46,19 +47,24 @@ class Harness {
     clearTimeout: () => {},
     random: () => 0.5,
   };
-  readonly env = new Environment({
-    id: "E",
-    label: "dev",
-    clock: this.clock,
-    onError: (m) => this.errors.push(m),
-    connector: (events) => {
-      const log: ClientMsg[] = [];
-      this.sent.push(log);
-      this.events.push(events);
-      return { send: (m) => log.push(m), close: () => {} };
-    },
-  });
+  readonly env: Environment;
   errors: string[] = [];
+
+  constructor(transcripts?: TranscriptCache) {
+    this.env = new Environment({
+      id: "E",
+      label: "dev",
+      clock: this.clock,
+      transcripts,
+      onError: (m) => this.errors.push(m),
+      connector: (events) => {
+        const log: ClientMsg[] = [];
+        this.sent.push(log);
+        this.events.push(events);
+        return { send: (m) => log.push(m), close: () => {} };
+      },
+    });
+  }
 
   get conn() {
     return this.events[this.events.length - 1]!;
@@ -516,5 +522,131 @@ describe("Environment thread retention and cached lists", () => {
     for (let i = 0; i < 4; i++) await Promise.resolve();
     read();
     expect(fetches).toBe(3);
+  });
+});
+
+/** An on-device cache in memory; `load` waits for `release` when `held`. */
+class MemoryTranscripts implements TranscriptCache {
+  readonly saved = new Map<string, ThreadSnapshot>();
+  release: () => void = () => {};
+  gate: Promise<void> = Promise.resolve();
+  hold() {
+    this.gate = new Promise((r) => (this.release = r));
+  }
+  async load(id: string) {
+    await this.gate;
+    return this.saved.get(id) ?? null;
+  }
+  async save(snaps: ThreadSnapshot[]) {
+    for (const s of snaps) this.saved.set(s.thread.thread_id, s);
+  }
+  async remove(id: string) {
+    this.saved.delete(id);
+  }
+  async retain(keep: ReadonlySet<string>) {
+    for (const id of [...this.saved.keys()]) if (!keep.has(id)) this.saved.delete(id);
+  }
+  async clear() {
+    this.saved.clear();
+  }
+}
+
+const settle = () => new Promise((r) => setTimeout(r, 0));
+const done: ThreadSnapshot = { ...snap, items: [{ ...snap.items[0]!, status: "completed" }] };
+const subscribes = (h: Harness) => h.calls().flatMap((c) => (c.rpc.type === "subscribe" ? [[c.rpc.thread_id, c.rpc.from_seq]] : []));
+
+describe("Environment on-device conversations", () => {
+  it("draws a saved conversation before connecting, and resumes it in the Hello", async () => {
+    const cache = new MemoryTranscripts();
+    cache.saved.set(TID, done);
+    const h = new Harness(cache);
+    const t = h.env.hold(TID);
+    await settle();
+    expect(t.item(IID)!.text()).toBe("abc");
+    h.env.connect();
+    h.open();
+    expect(h.out[0]).toMatchObject({ type: "hello", resume: [{ thread_id: TID, from_seq: 5 }] });
+    h.push(welcome);
+    expect(subscribes(h)).toEqual([]);
+  });
+
+  it("subscribes from the copy when it is read only after the Welcome", async () => {
+    const cache = new MemoryTranscripts();
+    cache.saved.set(TID, done);
+    cache.hold();
+    const h = new Harness(cache);
+    h.env.hold(TID);
+    h.env.connect();
+    h.open();
+    h.push(welcome);
+    expect(h.out[0]).toMatchObject({ resume: [] });
+    expect(subscribes(h)).toEqual([]);
+    cache.release();
+    await settle();
+    expect(subscribes(h)).toEqual([[TID, 5]]);
+  });
+
+  it("subscribes from a copy read between the Hello and the Welcome", async () => {
+    const cache = new MemoryTranscripts();
+    cache.saved.set(TID, done);
+    cache.hold();
+    const h = new Harness(cache);
+    h.env.hold(TID);
+    h.env.connect();
+    h.open();
+    cache.release();
+    await settle();
+    h.push(welcome);
+    expect(subscribes(h)).toEqual([[TID, 5]]);
+  });
+
+  it("asks for everything when nothing is saved", async () => {
+    const h = new Harness(new MemoryTranscripts());
+    h.env.connect();
+    h.open();
+    h.push(welcome);
+    h.env.hold(TID);
+    await settle();
+    expect(subscribes(h)).toEqual([[TID, null]]);
+  });
+
+  it("saves what changed, and forgets deleted and unlisted threads", async () => {
+    const cache = new MemoryTranscripts();
+    cache.saved.set("GONE", done);
+    const h = new Harness(cache);
+    h.env.connect();
+    h.open();
+    h.push(welcome);
+    h.env.hold(TID);
+    await settle();
+    h.push({ type: "snapshot", snapshot: done }, { type: "event", thread_id: TID, seq: 6, at_ms: 1, event: { type: "thread.renamed", title: "later" } });
+    h.env.flushTranscripts();
+    expect(cache.saved.get(TID)).toMatchObject({ head_seq: 6, thread: { title: "later" } });
+    h.push({ type: "shell", gseq: 1, change: { type: "snapshot", threads: [snap.thread], projects: [] } });
+    expect([...cache.saved.keys()]).toEqual([TID]);
+    h.push({ type: "shell", gseq: 2, change: { type: "thread_removed", thread_id: TID } });
+    expect(cache.saved.size).toBe(0);
+  });
+
+  it("clears them when this device's access is revoked", async () => {
+    const cache = new MemoryTranscripts();
+    cache.saved.set(TID, done);
+    const h = new Harness(cache);
+    h.env.connect();
+    h.open();
+    h.push({ type: "goaway", reason: "revoked" });
+    expect(cache.saved.size).toBe(0);
+  });
+
+  it("loads the most recent threads ahead of time, once", async () => {
+    const h = new Harness(new MemoryTranscripts());
+    h.env.connect();
+    h.open();
+    h.push(welcome);
+    const threads = Array.from({ length: 9 }, (_, i) => ({ ...snap.thread, thread_id: `T${i}`, updated_ms: i }));
+    h.push({ type: "shell", gseq: 1, change: { type: "snapshot", threads, projects: [] } });
+    for (const t of h.timers.splice(0)) t.fn();
+    await settle();
+    expect(subscribes(h).map(([id]) => id)).toEqual(["T4", "T5", "T6", "T7", "T8"]);
   });
 });

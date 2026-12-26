@@ -1,8 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { ServerMsg } from "../gen/proto";
 import { encodePayload } from "./codec";
 import { coalesceDeltas, decodeBatch } from "./ingest";
-import { FrameScheduler } from "./scheduler";
+import { FrameScheduler, nextFrame } from "./scheduler";
 
 const d = (thread_id: string, item_id: string, offset: number, text: string): ServerMsg => ({
   type: "delta",
@@ -54,6 +54,28 @@ describe("decodeBatch", () => {
     const p = encodePayload({ type: "call", id: 1, rpc: { type: "shell.subscribe" } });
     expect(p[0]).toBe(0);
     expect(JSON.parse(new TextDecoder().decode(p.subarray(1)))).toEqual({ type: "call", id: 1, rpc: { type: "shell.subscribe" } });
+  });
+});
+
+describe("nextFrame", () => {
+  it("runs once on the frame, or on a timer when the page gets no frames", async () => {
+    const frames: (() => void)[] = [];
+    vi.stubGlobal("requestAnimationFrame", (cb: () => void) => frames.push(cb));
+    vi.stubGlobal("cancelAnimationFrame", () => {});
+    try {
+      let runs = 0;
+      nextFrame(() => runs++);
+      frames[0]!();
+      await new Promise((r) => setTimeout(r, 80));
+      expect(runs).toBe(1);
+      nextFrame(() => runs++); // hidden: no frame ever comes
+      await new Promise((r) => setTimeout(r, 80));
+      expect(runs).toBe(2);
+      frames[1]!();
+      expect(runs).toBe(2);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

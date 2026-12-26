@@ -43,9 +43,10 @@ How tandemd fronts MCP servers for every harness (SPEC §7, R2 Part D). Code:
   ..."). After sign-in every open session gets `notifications/tools/list_changed` on its GET
   stream.
 - Policy: non-owner turns see only servers shared with members (off by default); their
-  non-read-only calls on shared servers and owner `request_secret` calls open a permission
-  request on the running turn (no running turn: declined). Secret-release requests can be
-  answered by the owner only.
+  non-read-only calls on shared servers open a permission request on the running turn (no running
+  turn: declined). `request_secret` returns keys the owner stored without asking, on turns the
+  owner started; it is refused on other people's turns and on threads they wrote in, and never
+  returns sign-ins, server credentials or account keys.
 - **Tool search** (`mcp/search.rs`): agents that load only so many tools (Gemini through
   Antigravity stops at 128; Gemini and other ACP harnesses count as limited) get only tandem's
   server when the visible servers' cached tool counts add up to more than 100 (a server with no

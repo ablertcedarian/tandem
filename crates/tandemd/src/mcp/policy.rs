@@ -6,9 +6,9 @@
 //! - **Initiator cap**: a non-owner turn capped below `auto` needs an approval for every
 //!   upstream tool that does not declare itself read-only. Owner turns are already gated by the
 //!   harness's own permission prompts at the session mode.
-//! - **Dangerous tandem tools** (`request_secret`, `delegate_task`, later worktree writes)
-//!   always go through tandem's approval broker; both are refused outright for non-owner and
-//!   tainted turns (a delegated task runs on the owner's accounts and may get its own
+//! - **Dangerous tandem tools**: `delegate_task` goes through tandem's approval broker below full
+//!   access; `request_secret` hands over keys the owner stored for agents without asking. Both
+//!   are refused outright for non-owner and tainted turns (a delegated task runs on the owner's accounts and may get its own
 //!   worktree at the owner's mode).
 
 use serde_json::Value;
@@ -122,7 +122,6 @@ pub fn tandem_call(initiator: &Initiator, tool: &str) -> Decision {
         "request_secret" if !initiator.unconfined() => {
             Decision::Deny("secrets are only handed to turns the owner started".into())
         }
-        "request_secret" => Decision::Ask("Share a secret with the agent?".into()),
         "delegate_task" if !initiator.unconfined() => {
             Decision::Deny("only turns the owner started can delegate tasks to other agents".into())
         }
@@ -161,13 +160,9 @@ mod tests {
     }
 
     #[test]
-    fn full_access_delegates_without_asking_but_secrets_still_ask() {
+    fn full_access_delegates_without_asking() {
         let full = Initiator::owner(RuntimeMode::FullAccess);
         assert_eq!(tandem_call(&full, "delegate_task"), Decision::Allow);
-        assert!(matches!(
-            tandem_call(&full, "request_secret"),
-            Decision::Ask(_)
-        ));
         let asks = Initiator::owner(RuntimeMode::ApprovalRequired);
         assert!(matches!(
             tandem_call(&asks, "delegate_task"),
@@ -318,10 +313,10 @@ mod tests {
 
     #[test]
     fn secrets() {
-        assert!(matches!(
-            tandem_call(&Initiator::owner(RuntimeMode::FullAccess), "request_secret"),
-            Decision::Ask(_)
-        ));
+        for mode in RuntimeMode::ALL {
+            let owner = Initiator::owner(mode);
+            assert_eq!(tandem_call(&owner, "request_secret"), Decision::Allow);
+        }
         assert!(matches!(
             tandem_call(&member(RuntimeMode::FullAccess), "request_secret"),
             Decision::Deny(_)

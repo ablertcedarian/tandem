@@ -133,7 +133,7 @@ describe("secretGroups", () => {
       day,
     );
     expect(g.map((x) => [x.title, x.rows.map((r) => `${r.title} | ${r.detail} | ${r.deletable} ${r.unused}`)])).toEqual([
-      ["Keys and secrets", ["DEPLOY_TOKEN | agents can ask for it | true false", "stats: x-api-key | used by stats | true false"]],
+      ["Keys and secrets", ["DEPLOY_TOKEN | agents can use it | true false", "stats: x-api-key | used by stats | true false"]],
       ["Signed-in servers", ["linear | stays signed in | false false", "old | ends 1/2/2027 · its server is gone | false true"]],
       [
         "App credentials",

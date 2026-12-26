@@ -437,8 +437,8 @@ function SecretsPanel(props: { env: Environment; reloads: number }) {
     <section class="secrets" aria-label="Tokens and secrets" data-testid="mcp-secrets">
       <h3>Tokens and secrets</h3>
       <p class="muted small">
-        Only names are listed; values are never shown again. Agents can ask for your own keys with tandem's <code>request_secret</code> tool, and
-        you approve each request.
+        Only names are listed; values are never shown again. Agents in threads you start can use your own keys without asking, through
+        tandem's <code>request_secret</code> tool. Delete a key to stop that.
         <Show when={listed()}>{(l) => <> Kept on {props.env.label} in: {l().store}.</>}</Show>
       </p>
       <Show when={res.error as unknown}>{(e) => <p class="muted small">Could not list them: {message(e())}</p>}</Show>

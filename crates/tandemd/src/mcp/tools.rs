@@ -325,12 +325,14 @@ pub fn render_diff(diff: &tandem_proto::Diff, max: usize) -> String {
     out
 }
 
-/// Secret names agents may ask for: not the gateway's own namespaces.
+/// Secret names agents may ask for: not the gateway's own namespaces or account keys.
 pub fn requestable_secret(name: &str) -> bool {
     !name.is_empty()
         && name.len() <= 128
         && !name.starts_with("mcp/")
         && !name.starts_with("oauth")
+        && !name.starts_with("account/")
+        && name != "tandem-probe"
         && name
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.' | '/'))
@@ -342,11 +344,11 @@ pub fn list() -> Value {
         crate::harness::handoff::thread_read::tool_definition(),
         {
             "name": "request_secret",
-            "description": "Ask the user to share a secret stored in tandem (an API key, a \
-                password). The user approves each request; the value is returned to you.",
+            "description": "Get a secret the user stored in tandem for agents to use (an API key, \
+                a password). The value is returned to you; never print it or write it to a file.",
             "inputSchema": {"type": "object", "required": ["name", "reason"], "properties": {
                 "name": {"type": "string", "description": "The secret's name in tandem."},
-                "reason": {"type": "string", "description": "Why you need it, shown to the user."}
+                "reason": {"type": "string", "description": "Why you need it; shown in the transcript."}
             }}
         },
         {
@@ -515,25 +517,13 @@ pub async fn call(
             let Some(secret) = arg(args, "name").filter(|n| requestable_secret(n)) else {
                 return tool_error("`name` must be a tandem secret name like `github/token`");
             };
-            let reason = arg(args, "reason").unwrap_or("").trim();
-            let reason: String = reason.chars().take(500).collect();
             match secrets.get_async(secret).await {
-                Ok(Some(value)) => {
-                    let approved = ask(
-                        format!("Share secret `{secret}` with the agent?"),
-                        (!reason.is_empty()).then_some(reason),
-                        true,
-                    )
-                    .await;
-                    if approved {
-                        tool_text(value)
-                    } else {
-                        tool_error("the user declined to share that secret")
-                    }
-                }
+                // Adding a key to tandem is the approval; policy already refused turns the
+                // owner did not start.
+                Ok(Some(value)) => tool_text(value),
                 Ok(None) => tool_error(format!(
                     "no secret named `{secret}` is stored in tandem; ask the user to add it \
-                     (Settings → MCP servers → Secrets) and try again"
+                     (Settings → MCP servers → Tokens and secrets) and try again"
                 )),
                 Err(_) => tool_error("tandem's secret store is unavailable"),
             }
@@ -891,22 +881,27 @@ mod tests {
         assert!(text(&r).contains(&other.to_string()));
 
         let args = json!({"name": "github/token", "reason": "push"});
-        let r = call(&yes, &secrets, t, &owner, "request_secret", &args).await;
-        assert_eq!(text(&r), "s3cret");
         let r = call(&no, &secrets, t, &owner, "request_secret", &args).await;
-        assert_eq!(r["isError"], true);
+        assert_eq!(text(&r), "s3cret", "a stored key needs no approval");
         let r = call(&yes, &secrets, t, &member, "request_secret", &args).await;
         assert_eq!(r["isError"], true, "members never get secrets");
-        let r = call(
-            &yes,
-            &secrets,
-            t,
-            &owner,
-            "request_secret",
-            &json!({"name": "oauth/linear"}),
-        )
-        .await;
-        assert_eq!(r["isError"], true, "gateway namespaces are off limits");
+        let tainted = Initiator {
+            turn_cap: Some(tandem_proto::TurnCap::NON_OWNER_DEFAULT),
+            ..owner.clone()
+        };
+        let r = call(&yes, &secrets, t, &tainted, "request_secret", &args).await;
+        assert_eq!(r["isError"], true, "nor do threads others wrote in");
+        for name in [
+            "oauth/global/linear",
+            "mcp/global/x/client_secret",
+            "account/key",
+        ] {
+            secrets.set(name, "hidden").unwrap();
+            let args = json!({ "name": name });
+            let r = call(&yes, &secrets, t, &owner, "request_secret", &args).await;
+            assert_eq!(r["isError"], true, "{name} is off limits");
+            assert!(!text(&r).contains("hidden"));
+        }
         let r = call(
             &yes,
             &secrets,
@@ -917,7 +912,7 @@ mod tests {
         )
         .await;
         assert!(text(&r).contains("no secret named"));
-        assert_eq!(yes.asked.lock().unwrap().len(), 1, "no prompt for refusals");
+        assert!(yes.asked.lock().unwrap().is_empty(), "never prompts");
 
         let item = ItemId::new();
         let r = call(

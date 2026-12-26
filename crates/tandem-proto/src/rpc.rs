@@ -312,7 +312,7 @@ pub enum Rpc {
     #[serde(rename = "mcp.secret_list")]
     McpSecretList,
     /// Stores a secret the gateway resolves as `${secret:NAME}` in server env/headers (and hands
-    /// out through `request_secret` after approval); `value: None` deletes it. Values travel on
+    /// out through `request_secret` to turns the owner starts); `value: None` deletes it. Values travel on
     /// the secret class and are never echoed back.
     #[serde(rename = "mcp.secret_set")]
     McpSecretSet {

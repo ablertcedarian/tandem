@@ -270,7 +270,7 @@ export function secretGroups(secrets: readonly McpSecretInfo[], day: (ms: number
     return {
       name: s.name,
       title: own ? `${own.server}: ${own.rest.replace(/^(env|header)\//, "")}` : s.name,
-      detail: by ?? (own ? "not used now" : "agents can ask for it"),
+      detail: by ?? (own ? "not used now" : "agents can use it"),
       deletable: true,
       unused: users.length === 0 && own !== null,
     };

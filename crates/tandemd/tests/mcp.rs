@@ -25,8 +25,8 @@ use serde_json::{Value, json};
 use tandem_proto::{
     AccountInfo, ApprovalDecision, Author, AuthorKind, EnvVar, ErrorCode, Event, HarnessKind,
     HarnessRef, InteractionMode, ItemKind, McpScope, McpSecretKind, McpServerInfo, McpStatus,
-    McpTransport, Principal, PrincipalId, PrincipalKind, ProjectId, RequestAnswer, RequestKind,
-    Rpc, RpcOk, RuntimeMode, Selection, ServerMsg, ThreadId, TurnInput,
+    McpTransport, Principal, PrincipalId, PrincipalKind, ProjectId, RequestAnswer, Rpc, RpcOk,
+    RuntimeMode, Selection, ServerMsg, ThreadId, TurnInput,
 };
 use tandem_store::{Store, StoreOptions};
 use tandem_wire::PeerInfo;
@@ -1209,7 +1209,7 @@ fn long_turn() -> FakeTurn {
 }
 
 #[tokio::test]
-async fn sessions_get_endpoints_and_tandem_tools_use_the_approval_broker() {
+async fn sessions_get_endpoints_and_tandem_tools() {
     let mut env = setup(vec![vec![long_turn()]], |_, _| {}).await;
     let thread = match env
         .client
@@ -1343,55 +1343,12 @@ async fn sessions_get_endpoints_and_tandem_tools_use_the_approval_broker() {
     let r = d.call("worktree_info", json!({})).await;
     assert!(text(&r).contains("\"git\": false"), "{r}");
 
-    // request_secret opens a permission request on the running turn; accept → the value.
-    for (decision, want) in [
-        (ApprovalDecision::Accept, Some("s3cret")),
-        (ApprovalDecision::Decline, None),
-    ] {
-        let mut d2 = Down::new(&ep);
-        d2.init().await;
-        let call = tokio::spawn(async move {
-            d2.call(
-                "request_secret",
-                json!({"name": "github/token", "reason": "push the branch"}),
-            )
-            .await
-        });
-        let request = tokio::time::timeout(Duration::from_secs(10), async {
-            loop {
-                let m = env.client.next().await.unwrap();
-                if let ServerMsg::Event(e) = m.msg
-                    && let Event::RequestOpened { request } = e.event
-                {
-                    return request;
-                }
-            }
-        })
+    // A key the owner stored is handed over without a permission request.
+    let args = json!({"name": "github/token", "reason": "push the branch"});
+    let r = tokio::time::timeout(Duration::from_secs(10), d.call("request_secret", args))
         .await
         .unwrap();
-        assert_eq!(request.kind, RequestKind::Permission);
-        assert!(request.title.contains("github/token"));
-        assert_eq!(request.detail.as_deref(), Some("push the branch"));
-        env.client
-            .call(Rpc::RequestAnswer {
-                thread_id: thread,
-                request_id: request.request_id,
-                answer: RequestAnswer::Approval {
-                    decision,
-                    feedback: None,
-                },
-            })
-            .await
-            .unwrap();
-        let r = tokio::time::timeout(Duration::from_secs(10), call)
-            .await
-            .unwrap()
-            .unwrap();
-        match want {
-            Some(v) => assert_eq!(text(&r), v),
-            None => assert_eq!(r["isError"], true),
-        }
-    }
+    assert_eq!(text(&r), "s3cret");
 
     // task_cancel reaches the actor (the fake has no such task).
     let r = d

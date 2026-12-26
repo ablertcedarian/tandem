@@ -304,8 +304,8 @@ keyring can't silently point two accounts at one login.
   metadata, emits `tools/list_changed` after sign-in, and reloads Codex threads when a server's
   tool set changes. Verified per harness in §15.
 - **Policy enforced in the gateway**, not by the harness: per-server sharing with non-owner turns
-  (default **off**), the initiator cap, and approval for dangerous tandem tools (`request_secret`,
-  `delegate_task`, worktree writes) routed through tandem's approval broker — because any process
+  (default **off**), the initiator cap, and approval for dangerous tandem tools
+  (`delegate_task`, worktree writes) routed through tandem's approval broker — because any process
   the harness spawns could call the endpoint directly.
 - tandem tools: `thread_read`, `html_render`, `delegate_task`, `task_status`, `task_cancel`,
   `request_secret`, worktree/diff tools.

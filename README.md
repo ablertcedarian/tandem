@@ -2,7 +2,8 @@
 
 > **Status: 0.1.0, early preview.** It works day to day for its authors, but expect rough
 > edges and breaking changes between versions (data formats, settings, the protocol between the
-> app and the daemon). There are no prebuilt releases yet: you build it from source.
+> app and the daemon). The easiest way in is the prebuilt Mac app under
+> [Releases](https://github.com/ablertcedarian/tandem/releases); you can also build it from source.
 
 tandem runs coding agents (Claude Code, Codex, Gemini through Antigravity's `agy`) on a Linux
 machine you own, and lets you drive them from a Mac app and from your phone. Threads, approvals,
@@ -29,6 +30,12 @@ agent) in it, and say:
 
 It installs the toolchain, builds the app with your own signing key, gets your devbox ready and
 walks you through the few steps only you can do (signing in, pairing your phone).
+
+**Just the app:** download `tandem-macos-arm64.zip` from
+[Releases](https://github.com/ablertcedarian/tandem/releases) (Apple Silicon, macOS 13 or later),
+unzip it into Applications and skip step 1 below. It isn't notarized by Apple, so the first time
+macOS refuses to open it: System Settings → Privacy & Security → **Open Anyway**. It doesn't
+update itself; download the next release over it.
 
 **By hand:**
 

@@ -148,6 +148,8 @@ pub async fn env_connect(
                 .map(|s| Box::new(s) as Box<dyn tandem_client::client::StreamBox>)
                 .map_err(|e| e.to_string()),
             None => {
+                // No progress to report; an open sender would keep `forward_progress` waiting.
+                drop(ptx);
                 // The LaunchAgent's daemon, or one the app starts when macOS runs none.
                 let agent = crate::launchd::status() == crate::launchd::Status::Enabled;
                 crate::local::connect(&home, &tandemd, agent)

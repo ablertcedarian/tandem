@@ -11,6 +11,7 @@ mod commands;
 mod frame_host;
 mod keychain;
 mod launchd;
+mod local;
 mod logfile;
 mod power;
 mod relay_env;

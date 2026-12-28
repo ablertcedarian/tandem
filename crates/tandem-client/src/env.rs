@@ -509,13 +509,6 @@ fn ms(t: Instant) -> u64 {
     t.elapsed().as_millis() as u64
 }
 
-/// The local daemon's unix socket (the Mac LaunchAgent's `~/.tandem/run/daemon.sock`).
-pub async fn connect_local(
-    socket: &std::path::Path,
-) -> std::io::Result<tandem_wire::UnixTransport> {
-    tandem_wire::UnixTransport::connect(socket).await
-}
-
 /// Whether something accepts connections on the local loopback `port`.
 async fn local_listener_answers(port: u16) -> bool {
     matches!(

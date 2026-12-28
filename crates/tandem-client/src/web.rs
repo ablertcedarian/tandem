@@ -135,6 +135,54 @@ pub async fn sync(
     })
 }
 
+/// Installs `bundle` into `<tandem_home>/web` on this machine (the Mac's own daemon) unless that
+/// version is already there: the same script as over ssh, run here.
+pub async fn sync_local(tandem_home: &Path, bundle: &WebBundle) -> Result<WebSync, String> {
+    use tokio::io::AsyncWriteExt;
+    let version = clean_version(&bundle.version);
+    let previous = std::fs::read_to_string(tandem_home.join("web/.tandem-web-version"))
+        .map(|v| clean_version(&v))
+        .unwrap_or_default();
+    if !needs_install(&previous, bundle) {
+        return Ok(WebSync::UpToDate { version });
+    }
+    let t = std::time::Instant::now();
+    let tar = std::fs::read(&bundle.tar).map_err(|e| format!("{}: {e}", bundle.tar.display()))?;
+    let sha = crate::hex(&<sha2::Sha256 as sha2::Digest>::digest(&tar));
+    let cmd = install_command(&tandem_home.to_string_lossy(), &version, &sha, false);
+    let mut child = tokio::process::Command::new("/bin/sh")
+        .arg("-c")
+        .arg(cmd)
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .kill_on_drop(true)
+        .spawn()
+        .map_err(|e| e.to_string())?;
+    let mut stdin = child.stdin.take().ok_or("no stdin")?;
+    let write = async {
+        let r = stdin.write_all(&tar).await;
+        drop(stdin);
+        r
+    };
+    // A script that fails early closes its stdin: its own message says more than the pipe error.
+    let (_, out) = tokio::join!(write, child.wait_with_output());
+    let out = out.map_err(|e| e.to_string())?;
+    if !out.status.success()
+        || !String::from_utf8_lossy(&out.stdout)
+            .trim_end()
+            .ends_with("installed")
+    {
+        return Err(String::from_utf8_lossy(&out.stderr).trim().to_string());
+    }
+    Ok(WebSync::Installed {
+        version,
+        previous,
+        bytes: tar.len() as u64,
+        ms: t.elapsed().as_millis() as u64,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -215,6 +263,27 @@ mod tests {
         assert_eq!(b.version, sha(b"tarbytes"));
         std::fs::write(dir.path().join(VERSION_NAME), "deadbeef\n").unwrap();
         assert_eq!(WebBundle::from_dir(dir.path()).unwrap().version, "deadbeef");
+    }
+
+    #[tokio::test]
+    async fn installs_on_this_machine_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let home = dir.path().join("home dir");
+        std::fs::create_dir_all(&home).unwrap();
+        let tar = dir.path().join(TAR_NAME);
+        std::fs::write(&tar, tar_of(&[("index.html", b"<html>")])).unwrap();
+        let b = WebBundle {
+            tar,
+            version: "v1".into(),
+        };
+        let first = sync_local(&home, &b).await.unwrap();
+        assert!(matches!(first, WebSync::Installed { .. }), "{first:?}");
+        assert_eq!(
+            std::fs::read(home.join("web/index.html")).unwrap(),
+            b"<html>"
+        );
+        let again = sync_local(&home, &b).await.unwrap();
+        assert!(matches!(again, WebSync::UpToDate { .. }), "{again:?}");
     }
 
     #[test]

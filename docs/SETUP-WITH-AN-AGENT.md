@@ -21,8 +21,8 @@ Ground rules:
 Ask the user, in one message:
 
 1. Which Linux machine should run the agents? (an ssh alias or `user@host`; it needs to be
-   reachable over ssh with a key, no password prompt). If they have none, stop and explain they
-   need one (a cloud VM or a spare Linux box works).
+   reachable over ssh with a key, no password prompt). If they have none, the
+   agents can run on the Mac itself: do section 2b instead of 2.
 2. Which agents they use: Claude Code, Codex, Gemini (Antigravity `agy`). Any subset is fine.
 3. Whether they want the phone set up now (needs Tailscale on the devbox and the phone).
 
@@ -74,6 +74,22 @@ Call the alias `HOST` below.
    **(user)**. If a server needs its own OAuth app (Slack does), its redirect URL is
    `http://127.0.0.1:47823/oauth/callback`.
 
+## 2b. Mac only (no devbox)
+
+1. The agent CLIs must be on the Mac, where a **login shell** finds them:
+   `zsh -lc 'command -v claude codex agy'`. Install the missing ones as in 2.3 (ask first). If one
+   works in Terminal but this command doesn't find it, its PATH line is only in `~/.zshrc`: add
+   the same line to `~/.zprofile`.
+2. **(user)** In tandem: **Add machine** → **This Mac (local daemon)**. It connects within a few
+   seconds. macOS may ask to allow tandem in System Settings → General → Login Items; that only
+   matters for starting again after a reboot. Verify: `pgrep -x tandemd` and
+   `ls ~/.tandem/run/daemon.sock ~/.tandem/web/index.html`.
+3. If it doesn't connect, read `~/.tandem/logs/daemon.log` and
+   `~/Library/Logs/tandem/desktop.log`. A daemon left over from an older version can hold the
+   lock without answering: `pkill -x tandemd`, and the app starts a new one.
+4. **(user)** Sign in and try each agent, as in 2.5. For the phone, follow section 3 with Tailscale
+   on the Mac (its Mac app) in place of the devbox. Agents only run while the Mac is awake.
+
 ## 3. The phone
 
 1. Tailscale on the devbox: check `ssh HOST 'tailscale status --self'`. If it's missing, ask, then
@@ -98,4 +114,5 @@ Tell the user what's set up and what isn't, then the basics:
   Access → `full-access` makes them never ask.
 - Updating later: `git pull`, then `sh scripts/setup-dev.sh --no-install-deps` and reinstall the
   app as in step 1.3. The app updates the devbox on its next connect without stopping running
-  agents.
+  agents. With "This Mac", also run `pkill -x tandemd` after reinstalling, when no agent is
+  working; the app starts the new version.

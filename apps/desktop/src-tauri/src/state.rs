@@ -70,6 +70,8 @@ pub struct AppState {
     pub prompts: Arc<Mutex<Pending>>,
     /// `~/.tandem` (control sockets must stay short: macOS caps unix paths at 104 bytes).
     pub tandem_home: PathBuf,
+    /// The bundled `tandemd` for this Mac (a sidecar, like the askpass helper).
+    pub tandemd: PathBuf,
     /// App data/log dir for ssh master logs.
     pub data_dir: PathBuf,
     /// Bundled signed daemons (`resources/daemons`).
@@ -135,6 +137,7 @@ impl AppState {
             .parent()
             .ok_or("no executable dir")?
             .join("tandem-askpass");
+        let tandemd = helper.with_file_name("tandemd");
         let (askpass, rx) = AskpassServer::start(helper)?;
         let prompts: Arc<Mutex<Pending>> = Arc::default();
         tauri::async_runtime::spawn(route_prompts(rx, prompts.clone()));
@@ -145,6 +148,7 @@ impl AppState {
             generation: std::sync::atomic::AtomicU64::new(1),
             prompts,
             tandem_home,
+            tandemd,
             data_dir,
             daemons_dir,
             web_dir,

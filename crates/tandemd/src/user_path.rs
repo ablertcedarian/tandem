@@ -15,12 +15,16 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::OnceLock;
+use std::sync::mpsc::RecvTimeoutError;
 use std::time::{Duration, Instant};
 
 static LOGIN: OnceLock<Option<OsString>> = OnceLock::new();
 
 /// How long a login shell may take to print its environment (nvm and friends are slow).
 const LOGIN_TIMEOUT: Duration = Duration::from_secs(5);
+const POLL: Duration = Duration::from_millis(20);
+/// How long to wait for more output once the shell has exited.
+const LAST_OUTPUT: Duration = Duration::from_millis(200);
 
 /// Install locations for the harness CLIs and their runtimes, relative to `$HOME` or absolute.
 const HOME_DIRS: &[&str] = &[
@@ -106,33 +110,57 @@ fn login_shell(shell: Option<PathBuf>) -> PathBuf {
 /// Runs `shell -l -c 'exec /usr/bin/env'` and takes `PATH` from its environment listing, which
 /// works for any shell (fish keeps `$PATH` as a list but exports it colon-joined) and ignores
 /// whatever profile scripts print. `None` on failure or timeout.
+///
+/// A profile may leave something running in the background (`ssh-agent`, a version manager's
+/// updater) that keeps the pipe open long after the shell is gone, so nothing here waits for
+/// end of file: once the shell exits, what it printed is taken as is.
 fn login_shell_path(shell: &Path, timeout: Duration) -> Option<OsString> {
+    use std::os::unix::process::CommandExt;
     let mut child = Command::new(shell)
         .args(["-l", "-c", "exec /usr/bin/env"])
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
+        // Away from our terminal's job control: a profile cannot stop or signal the daemon.
+        .process_group(0)
         .spawn()
         .ok()?;
     let mut stdout = child.stdout.take()?;
-    let reader = std::thread::spawn(move || {
-        let mut out = Vec::new();
-        let _ = stdout.read_to_end(&mut out);
-        out
+    let (tx, rx) = std::sync::mpsc::channel::<Vec<u8>>();
+    // Ends with the pipe; when a background process holds it, it outlives this call idle.
+    std::thread::spawn(move || {
+        let mut buf = [0u8; 8192];
+        while let Ok(n) = stdout.read(&mut buf) {
+            if n == 0 || tx.send(buf[..n].to_vec()).is_err() {
+                break;
+            }
+        }
     });
     let deadline = Instant::now() + timeout;
+    let mut out = Vec::new();
+    let mut exited = false;
     loop {
-        match child.try_wait() {
-            Ok(Some(_)) => break,
-            Ok(None) if Instant::now() < deadline => std::thread::sleep(Duration::from_millis(20)),
-            _ => {
+        // After the exit everything it wrote is already in the pipe: a short quiet spell ends it.
+        match rx.recv_timeout(if exited { LAST_OUTPUT } else { POLL }) {
+            Ok(chunk) => out.extend_from_slice(&chunk),
+            Err(RecvTimeoutError::Timeout) if exited => break,
+            Err(RecvTimeoutError::Timeout) => {}
+            Err(RecvTimeoutError::Disconnected) if exited => break,
+            Err(RecvTimeoutError::Disconnected) => std::thread::sleep(POLL),
+        }
+        if !exited {
+            exited = matches!(child.try_wait(), Ok(Some(_)));
+        }
+        if Instant::now() >= deadline {
+            if !exited {
                 let _ = child.kill();
                 let _ = child.wait();
                 return None;
             }
+            break;
         }
     }
-    parse_env_path(&reader.join().ok()?)
+    parse_env_path(&out)
 }
 
 /// The value of the last `PATH=` line of an `env` listing.
@@ -244,6 +272,25 @@ mod tests {
             login_shell_path(&shell, Duration::from_secs(5)),
             Some("/opt/tools/bin:/usr/bin".into())
         );
+    }
+
+    #[test]
+    fn a_background_process_left_by_the_profile_does_not_hold_it_up() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let shell = dir.path().join("agent-sh");
+        std::fs::write(
+            &shell,
+            "#!/bin/sh\nsleep 20 &\necho PATH=/opt/tools/bin:/usr/bin\n",
+        )
+        .unwrap();
+        std::fs::set_permissions(&shell, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let t = Instant::now();
+        assert_eq!(
+            login_shell_path(&shell, Duration::from_secs(5)),
+            Some("/opt/tools/bin:/usr/bin".into())
+        );
+        assert!(t.elapsed() < Duration::from_secs(4), "{:?}", t.elapsed());
     }
 
     #[test]

@@ -112,7 +112,9 @@ pub async fn env_connect(
         }
         Target::Local => None,
     };
-    let socket = state.tandem_home.join("run").join("daemon.sock");
+    let home = state.tandem_home.clone();
+    let tandemd = state.tandemd.clone();
+    let web = WebBundle::from_dir(&state.web_dir);
     // Names the target only: aliases come from ~/.ssh/config, never credentials.
     let what = match &target {
         Target::Ssh { alias, .. } => format!("ssh {alias}"),
@@ -145,14 +147,13 @@ pub async fn env_connect(
                 .await
                 .map(|s| Box::new(s) as Box<dyn tandem_client::client::StreamBox>)
                 .map_err(|e| e.to_string()),
-            None => tandem_client::env::connect_local(&socket)
-                .await
-                .map(|s| Box::new(s) as Box<dyn tandem_client::client::StreamBox>)
-                .map_err(|e| {
-                    format!(
-                        "Cannot reach the tandem daemon on this Mac ({e}). Check that it is allowed in System Settings > General > Login Items."
-                    )
-                }),
+            None => {
+                // The LaunchAgent's daemon, or one the app starts when macOS runs none.
+                let agent = crate::launchd::status() == crate::launchd::Status::Enabled;
+                crate::local::connect(&home, &tandemd, agent)
+                    .await
+                    .map(|s| Box::new(s) as Box<dyn tandem_client::client::StreamBox>)
+            }
         };
         let _ = forward_progress.await;
         if let Some(env) = &ssh {
@@ -178,6 +179,8 @@ pub async fn env_connect(
         status(StatusEvent::Open);
         if let Some(env) = &ssh {
             tauri::async_runtime::spawn(sync_web(env.clone()));
+        } else if let Some(web) = web {
+            tauri::async_runtime::spawn(sync_web_local(home, web));
         }
         let mut got_any = false;
         while let Some(ev) = events.recv().await {
@@ -276,6 +279,19 @@ async fn sync_web(env: Arc<SshEnvironment>) {
             );
         }
         Err(e) => tracing::warn!(alias, "installing the phone web app failed: {e}"),
+    }
+}
+
+/// [`sync_web`] for this Mac's own daemon, so a phone can open it too.
+async fn sync_web_local(home: std::path::PathBuf, web: WebBundle) {
+    match tandem_client::web::sync_local(&home, &web).await {
+        Ok(WebSync::UpToDate { version }) => {
+            tracing::info!(version, "phone web app up to date on this Mac");
+        }
+        Ok(WebSync::Installed { version, ms, .. }) => {
+            tracing::info!(version, ms, "installed the phone web app on this Mac");
+        }
+        Err(e) => tracing::warn!("installing the phone web app on this Mac failed: {e}"),
     }
 }
 

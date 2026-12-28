@@ -5,6 +5,13 @@ import { rememberEnv } from "../features/start/model";
 
 /** Creates a thread; without a project it is a scratch thread (no repository, R6 §3.19). */
 export async function createThread(env: Environment, projectId: string | null): Promise<string | null> {
+  // A call waits for the machine to come back; with one that cannot be reached, a new thread
+  // would look stuck for as long as that takes.
+  const problem = env.state() === "connected" ? null : env.lastError();
+  if (problem) {
+    toast(`${env.label} is not connected: ${problem}`, "warning");
+    return null;
+  }
   try {
     const ok = await env.call({ type: "thread.create", project_id: projectId });
     rememberEnv(env.id);

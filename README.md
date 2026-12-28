@@ -35,6 +35,8 @@ walks you through the few steps only you can do (signing in, pairing your phone)
 1. **Mac** (Apple Silicon): `sh scripts/setup-dev.sh`, then
    `ditto target/release/bundle/macos/tandem.app /Applications/tandem.app`.
    Details: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+   **No Linux machine?** Skip step 2: in tandem, **Add machine** → **This Mac (local daemon)** runs
+   the agents on the Mac itself (see [Mac only](#mac-only)).
 2. **Devbox** (any Linux x86_64 or arm64 machine you can `ssh` into with a key):
    - Add it to `~/.ssh/config` under a short alias (e.g. `Host devbox`) and check
      `ssh devbox true` works without a password prompt.
@@ -61,10 +63,22 @@ Each thread keeps a short summary at its bottom, written after a turn by the che
 that thread's own agent, so it uses a little of that account's quota. Turn it off in Settings
 (**Summary at the bottom of each thread**).
 
+### Mac only
+
+tandem also works with just a Mac and a phone. The agent CLIs then have to be on the Mac, on the
+PATH of a login shell (`zsh -lc 'command -v claude codex agy'` should find them; a PATH set only in
+`~/.zshrc` doesn't count, put it in `~/.zprofile`). **Add machine** → **This Mac (local daemon)**
+connects within a few seconds. The phone steps are the same, with Tailscale on the Mac instead of
+a devbox. Agents only run while the Mac is awake. If something is off, look in
+`~/.tandem/logs/daemon.log`.
+
 ## Updating
 
 `git pull && sh scripts/setup-dev.sh --no-install-deps`, reinstall the app. On the next connect
 it updates the daemon and the phone web app on the devbox. Running agents keep going.
+
+If the Mac runs its own daemon ("This Mac"), also restart that one after reinstalling, when no agent
+is working: `pkill -x tandemd`. The app starts the new version when it reconnects.
 
 ## Docs
 

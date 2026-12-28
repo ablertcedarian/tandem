@@ -2,7 +2,7 @@ import { A } from "@solidjs/router";
 import { createResource, createSignal, For, onMount, Show } from "solid-js";
 import { useEnvironments } from "../../shell/context";
 import { registerPanel } from "../../shell/extensions";
-import { answerPrompt, enableLocalDaemon, isTauri, openLoginItems, type PromptView, sshHosts, subscribePrompts, tauriApi } from "../../protocol/tauri";
+import { answerPrompt, enableLocalDaemon, isTauri, type PromptView, sshHosts, subscribePrompts, tauriApi } from "../../protocol/tauri";
 import { addDesktopEnvironment, findSshConfig, loadDesktopConfigs, newLocalConfig, newSshConfig, removeDesktopConfig, saveDesktopConfigs } from "../../state/environments";
 import { describeProgress, progressOf, recordProgress } from "../../state/sshprogress";
 import { Button, Dialog, Input, toast } from "../../ui";
@@ -166,15 +166,14 @@ export function AddMachine() {
   };
   const addLocal = async () => {
     const api = await tauriApi();
-    let status;
+    // The app starts the daemon itself when macOS does not, so neither answer stops the connect:
+    // the LaunchAgent only brings it back after a restart.
     try {
-      status = await enableLocalDaemon(api);
+      if ((await enableLocalDaemon(api)) === "requires_approval") {
+        toast("To keep agents available after you restart this Mac, allow tandem in System Settings > General > Login Items.", "info");
+      }
     } catch (e) {
-      return toast(`Could not turn on the tandem daemon on this Mac: ${String(e)}`, "error");
-    }
-    if (status === "requires_approval") {
-      toast("Allow tandem in System Settings > General > Login Items, then it connects.", "warning", 0);
-      void openLoginItems(api);
+      console.warn("[local] the daemon will not start at login:", e);
     }
     if (loadDesktopConfigs().some((c) => c.target.kind === "local")) return;
     const cfg = newLocalConfig();

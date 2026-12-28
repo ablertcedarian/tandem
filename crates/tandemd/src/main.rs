@@ -30,19 +30,53 @@ fn main() -> std::process::ExitCode {
     }
 }
 
+/// Started as the Mac app's LaunchAgent (apps/desktop/src-tauri/launchd); launchd names the job.
+fn launched_by_launchd() -> bool {
+    std::env::var_os("XPC_SERVICE_NAME").is_some_and(|v| v == "dev.tandem.daemon")
+}
+
+/// `logs/daemon.log`, the file a daemon started by `attach` logs to as well.
+fn open_log(home: Option<std::path::PathBuf>) -> Option<std::fs::File> {
+    let paths = match home {
+        Some(home) => TandemPaths::new(home),
+        None => TandemPaths::from_env().ok()?,
+    };
+    paths.ensure_dirs().ok()?;
+    std::fs::File::options()
+        .create(true)
+        .append(true)
+        .open(paths.logs().join("daemon.log"))
+        .ok()
+}
+
 async fn run() -> anyhow::Result<()> {
     // Logs go to stderr: stdout is the protocol stream under `attach --stdio`.
     use tracing_subscriber::layer::SubscriberExt;
     use tracing_subscriber::util::SubscriberInitExt;
+    let cli = Cli::parse();
+    // The Mac's LaunchAgent gets no stderr (its plist cannot name a file under the user's home),
+    // so a daemon started that way writes its own log file.
+    let log_file = (matches!(cli.command, Command::Serve(_)) && launched_by_launchd())
+        .then(|| open_log(cli.home.clone()))
+        .flatten();
+    let (writer, filter) = match log_file {
+        Some(f) => (
+            tracing_subscriber::fmt::writer::BoxMakeWriter::new(std::sync::Mutex::new(f)),
+            std::env::var("RUST_LOG").unwrap_or_else(|_| "info".into()),
+        ),
+        None => (
+            tracing_subscriber::fmt::writer::BoxMakeWriter::new(std::io::stderr),
+            std::env::var("RUST_LOG").unwrap_or_default(),
+        ),
+    };
     tracing_subscriber::registry()
         .with(
             tracing_subscriber::fmt::layer()
-                .with_writer(std::io::stderr)
-                .with_filter(tracing_subscriber::EnvFilter::from_default_env()),
+                .with_writer(writer)
+                .with_filter(tracing_subscriber::EnvFilter::builder().parse_lossy(filter)),
         )
         .with(tandemd::logring::layer())
         .init();
-    let cli = Cli::parse();
     if let Command::McpBridge { url, token_env } = &cli.command {
         // Runs inside the agent's sandbox: no state directory, nothing but the endpoint.
         let token = std::env::var(token_env).ok();

@@ -1,5 +1,16 @@
 import type { ProjectInfo, ThreadSummary } from "../../gen/proto";
 
+/** A turn is under way or waiting on the user: the thread cannot be deleted until it stops. */
+export function isWorking(t: ThreadSummary): boolean {
+  return t.status === "running" || t.status === "waiting_for_approval" || t.status === "waiting_for_input";
+}
+
+/** What removing a project with `n` listed threads takes with it. */
+export function removalSummary(n: number): string {
+  if (n === 0) return "tandem forgets this project, and any archived threads in it.";
+  return `tandem forgets this project and deletes its ${n === 1 ? "thread" : `${n} threads`}, plus any archived ones.`;
+}
+
 /** One sidebar row: a thread, how deep it nests under its parent, and how many sub-threads it has. */
 export interface ThreadRowModel {
   id: string;

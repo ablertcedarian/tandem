@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ProjectInfo, ThreadSummary } from "../../gen/proto";
-import { ancestorsOf, groupByProject, threadTree } from "./model";
+import { ancestorsOf, groupByProject, isWorking, removalSummary, threadTree } from "./model";
 
 const t = (id: string, extra: Partial<ThreadSummary> = {}) => ({ thread_id: id, title: id, ...extra }) as ThreadSummary;
 const p = (id: string, name: string) => ({ project_id: id, name, path: `/x/${name}`, created_ms: 0 }) as ProjectInfo;
@@ -40,5 +40,17 @@ describe("threadTree", () => {
 
   it("finds ancestors", () => {
     expect(ancestorsOf("grand", threads)).toEqual(["kid", "root"]);
+  });
+});
+
+describe("removing", () => {
+  it("only a thread with a turn under way blocks it", () => {
+    for (const status of ["running", "waiting_for_approval", "waiting_for_input"] as const) expect(isWorking(t("a", { status }))).toBe(true);
+    for (const status of ["idle", "interrupted"] as const) expect(isWorking(t("a", { status }))).toBe(false);
+  });
+  it("says what goes with a project", () => {
+    expect(removalSummary(0)).toContain("archived");
+    expect(removalSummary(1)).toContain("its thread,");
+    expect(removalSummary(3)).toContain("3 threads");
   });
 });

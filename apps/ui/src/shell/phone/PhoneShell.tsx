@@ -1,13 +1,14 @@
 import { A, type RouteSectionProps, useLocation, useNavigate, useParams } from "@solidjs/router";
 import { createEffect, createMemo, createSignal, For, type JSX, on, onCleanup, onMount, Show } from "solid-js";
 import { Dynamic } from "solid-js/web";
-import type { ThreadSummary } from "../../gen/proto";
+import type { ProjectInfo, ThreadSummary } from "../../gen/proto";
 import type { Environment } from "../../state/environment";
 import { describeOp, offlineQueue, type QueuedOp } from "../../state/offline";
 import { activeRoute } from "../../state/active-route";
 import { routeHost, VIA_LABEL } from "../../features/network/model";
-import { Button, EmptyState, Icon, OrbitMark, Toaster } from "../../ui";
-import { createThread } from "../actions";
+import { AddProjectDialog, DeleteThreadDialog, RemoveProjectDialog, RenameProjectDialog } from "../../features/threads/dialogs";
+import { Button, Dialog, EmptyState, Icon, OrbitMark, Toaster } from "../../ui";
+import { createThread, setArchived, setPinned } from "../actions";
 import { threadPath, useEnvironments } from "../context";
 import { panelsFor, requestedAside, type PanelDef, type ThreadContext } from "../extensions";
 import { fixedRowWindow } from "./rows";
@@ -121,6 +122,7 @@ function PhoneThreadList() {
                       <Show when={r.t.status !== "idle"}>
                         <span class={`badge status-${r.t.status}`}>{r.t.status.replaceAll("_", " ")}</span>
                       </Show>
+                      <Show when={r.env.projects().find((p) => p.project_id === r.t.project_id)}>{(p) => <span class="muted">{p().name}</span>}</Show>
                       <span class="muted">{relTime(r.t.updated_ms, now())}</span>
                     </span>
                   </A>
@@ -147,6 +149,19 @@ function PhoneThreadList() {
 function EnvRow(props: { env: Environment }) {
   const navigate = useNavigate();
   const pending = () => offlineQueue(props.env.id).pending().length;
+  const [picking, setPicking] = createSignal(false);
+  const [adding, setAdding] = createSignal(false);
+  const [renaming, setRenaming] = createSignal<ProjectInfo | null>(null);
+  const [removing, setRemoving] = createSignal<ProjectInfo | null>(null);
+  /** One dialog at a time: the list closes before the next opens. */
+  const swap = (open: () => void) => {
+    setPicking(false);
+    open();
+  };
+  const start = (projectId: string | null) => {
+    setPicking(false);
+    void createThread(props.env, projectId).then((id) => id && navigate(threadPath(props.env.id, id)));
+  };
   return (
     <div class="phone-env" data-env={props.env.id} data-state={props.env.state()}>
       <span class={`dot dot-${props.env.state()}`} title={props.env.lastError() ?? STATE_LABEL[props.env.state()]} />
@@ -182,11 +197,36 @@ function EnvRow(props: { env: Environment }) {
       <Button
         size="sm"
         variant="ghost"
-        aria-label={`New thread on ${props.env.label}`}
-        onClick={() => void createThread(props.env, null).then((id) => id && navigate(threadPath(props.env.id, id)))}
+        aria-label={`Projects on ${props.env.label}`}
+        onClick={() => setPicking(true)}
       >
+        Projects
+      </Button>
+      <Button size="sm" variant="ghost" aria-label={`New thread on ${props.env.label}`} onClick={() => start(null)}>
         <Icon name="plus" size={16} />
       </Button>
+      <Dialog open={picking()} title={`Projects on ${props.env.label}`} onClose={() => setPicking(false)}>
+        <For each={props.env.projects()} fallback={<p class="muted small">No projects yet. A project is a folder your threads run in.</p>}>
+          {(p) => (
+            <div class="row" data-project={p.project_id}>
+              <Button variant="ghost" style={{ display: "inline-flex", "align-items": "center", gap: "6px", "white-space": "nowrap" }} aria-label={`New thread in ${p.name}`} onClick={() => start(p.project_id)}>
+                <Icon name="plus" size={14} /> {p.name}
+              </Button>
+              <span class="spacer" />
+              <Button size="sm" variant="ghost" onClick={() => swap(() => setRenaming(p))}>
+                Rename
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => swap(() => setRemoving(p))}>
+                Remove
+              </Button>
+            </div>
+          )}
+        </For>
+        <Button onClick={() => swap(() => setAdding(true))}>Add project</Button>
+      </Dialog>
+      <AddProjectDialog env={props.env} open={adding()} onClose={() => setAdding(false)} />
+      <RenameProjectDialog env={props.env} project={renaming()} onClose={() => setRenaming(null)} />
+      <RemoveProjectDialog env={props.env} project={removing()} onClose={() => setRemoving(null)} />
     </div>
   );
 }
@@ -285,6 +325,7 @@ export function PhoneThreadView() {
   ];
   const active = () => sheets().find((p) => p.id === sheet()) ?? null;
   const [menu, setMenu] = createSignal(false);
+  const [deleting, setDeleting] = createSignal<ThreadSummary | null>(null);
   return (
     <Show when={ctx()} keyed fallback={<div class="page empty"><EmptyState title="Lost in space">Unknown environment.</EmptyState></div>}>
       {(c) => {
@@ -327,6 +368,34 @@ export function PhoneThreadView() {
                     </button>
                   )}
                 </For>
+                <Show when={summary()}>
+                  {(t) => (
+                    <For
+                      each={[
+                        { label: t().pinned_ms != null ? "Unpin" : "Pin", run: () => void setPinned(c.env, c.threadId, t().pinned_ms == null) },
+                        {
+                          label: t().archived_ms != null ? "Unarchive" : "Archive",
+                          run: () => void setArchived(c.env, c.threadId, t().archived_ms == null),
+                        },
+                        { label: "Delete…", run: () => setDeleting(t()) },
+                      ]}
+                    >
+                      {(a) => (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          class="phone-menu-item"
+                          onClick={() => {
+                            setMenu(false);
+                            a.run();
+                          }}
+                        >
+                          {a.label}
+                        </button>
+                      )}
+                    </For>
+                  )}
+                </Show>
               </nav>
             </Show>
             <div class="thread-main phone-thread-main">
@@ -336,6 +405,7 @@ export function PhoneThreadView() {
               <QueuedForThread env={c.env} threadId={c.threadId} />
               <For each={panelsFor("thread-footer").filter((p) => !SHEET_FOOTERS.has(p.id))}>{(p) => <Dynamic component={p.component} {...c} />}</For>
             </div>
+            <DeleteThreadDialog env={c.env} thread={deleting()} onClose={() => setDeleting(null)} />
             <Show when={active()} keyed>
               {(p) => (
                 <Sheet title={p.title} onClose={() => setSheet(null)}>

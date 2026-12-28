@@ -65,6 +65,8 @@ pub fn route(rpc: &Rpc) -> Route {
         | Rpc::HarnessList
         | Rpc::ProjectCreate { .. }
         | Rpc::ProjectList
+        | Rpc::ProjectRename { .. }
+        | Rpc::ProjectDelete { .. }
         | Rpc::GitCheckpoints { .. }
         | Rpc::GitDiff { .. }
         | Rpc::FileRead { .. }
@@ -131,6 +133,7 @@ pub fn route(rpc: &Rpc) -> Route {
         Rpc::PrStatus { .. }
         | Rpc::PrSetAutofix { .. }
         | Rpc::PrMarkReady { .. }
+        | Rpc::PrAdd { .. }
         | Rpc::PrBind { .. } => Route::Pr,
         _ => Route::Planned,
     }
@@ -193,7 +196,15 @@ mod tests {
                 project_id: tandem_proto::ProjectId::new(),
                 name: "x".into()
             }),
-            Route::Planned
+            Route::Daemon
+        );
+        // The PR tab's "add another" button.
+        assert_eq!(
+            route(&Rpc::PrAdd {
+                thread_id: t,
+                pr: "1".into()
+            }),
+            Route::Pr
         );
     }
 }

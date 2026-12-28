@@ -55,7 +55,9 @@ walks you through the few steps only you can do (signing in, pairing your phone)
      Settings → Devices, show the pairing QR code, scan it with the phone and confirm the code.
 
 New threads start in your home directory on the devbox; add a project (sidebar → **Add project**,
-a path on the devbox) to give each thread its own git worktree of that repo. New threads ask
+a path on the devbox) to give each thread its own git worktree of that repo. Rename or remove a
+project from its menu (on the phone: **Projects**); removing it deletes its threads, never its files.
+New threads ask
 before running commands; change Settings → New thread defaults → Access to `full-access` if you'd rather
 they never ask.
 

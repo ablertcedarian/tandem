@@ -1354,6 +1354,19 @@ impl Daemon {
                 let principal = conn.principal.clone();
                 Box::pin(async move { this.create_project(principal, op_id, path, name).await })
             }
+            Rpc::ProjectRename { project_id, name } => {
+                let this = self.clone();
+                let principal = conn.principal.clone();
+                Box::pin(async move {
+                    this.rename_project(principal, op_id, project_id, name)
+                        .await
+                })
+            }
+            Rpc::ProjectDelete { project_id } => {
+                let this = self.clone();
+                let principal = conn.principal.clone();
+                Box::pin(async move { this.delete_project(principal, op_id, project_id).await })
+            }
             Rpc::ProjectList => {
                 let store = ctx.store.clone();
                 Box::pin(async move {
@@ -2036,7 +2049,18 @@ impl Daemon {
         if let Some(r) = self.existing_receipt(&principal, op_id).await? {
             return r;
         }
-        let dir = Path::new(&path);
+        // `~/code/app`, as people type it: the daemon's own home.
+        let typed = path.trim();
+        let expanded = match (
+            typed.strip_prefix('~'),
+            std::env::var_os("HOME").map(PathBuf::from),
+        ) {
+            (Some(rest), Some(home)) if rest.is_empty() || rest.starts_with('/') => {
+                home.join(rest.trim_start_matches('/'))
+            }
+            _ => PathBuf::from(typed),
+        };
+        let dir = expanded.as_path();
         if !dir.is_absolute() {
             return Err(RpcError::new(
                 ErrorCode::InvalidArgument,
@@ -2101,6 +2125,135 @@ impl Daemon {
                 .ctx
                 .shell
                 .publish(ShellChange::ProjectUpsert { project });
+        }
+        r
+    }
+
+    async fn project(&self, project_id: ProjectId) -> Result<ProjectInfo, RpcError> {
+        self.inner
+            .ctx
+            .store
+            .projects()
+            .await
+            .map_err(internal)?
+            .into_iter()
+            .find(|p| p.project_id == project_id)
+            .ok_or_else(|| RpcError::new(ErrorCode::NotFound, format!("no project {project_id}")))
+    }
+
+    async fn rename_project(
+        &self,
+        principal: Principal,
+        op_id: Option<OpId>,
+        project_id: ProjectId,
+        name: String,
+    ) -> Result<RpcOk, RpcError> {
+        if let Some(r) = self.existing_receipt(&principal, op_id).await? {
+            return r;
+        }
+        let name = name.trim();
+        if name.is_empty() || name.len() > MAX_TITLE || name.contains(['\n', '\r']) {
+            return Err(RpcError::new(
+                ErrorCode::InvalidArgument,
+                format!("a project name is one line of 1 to {MAX_TITLE} bytes"),
+            ));
+        }
+        let project = ProjectInfo {
+            name: name.to_owned(),
+            ..self.project(project_id).await?
+        };
+        let batch = CommitBatch {
+            projection_ops: vec![ProjectionOp::UpsertProject(project.clone())],
+            ..CommitBatch::default()
+        };
+        let r = self
+            .commit_with_receipt(
+                batch,
+                &principal,
+                op_id,
+                Ok(RpcOk::Project {
+                    project: project.clone(),
+                }),
+            )
+            .await;
+        if r.is_ok() {
+            self.inner
+                .ctx
+                .shell
+                .publish(ShellChange::ProjectUpsert { project });
+        }
+        r
+    }
+
+    /// Forgets a project, its threads (archived ones too) and its own MCP servers. Files stay:
+    /// the folder, and the worktrees its threads made. Refused while one of them is working.
+    async fn delete_project(
+        &self,
+        principal: Principal,
+        op_id: Option<OpId>,
+        project_id: ProjectId,
+    ) -> Result<RpcOk, RpcError> {
+        if let Some(r) = self.existing_receipt(&principal, op_id).await? {
+            return r;
+        }
+        self.project(project_id).await?;
+        let threads: Vec<_> = self
+            .all_threads()
+            .await?
+            .into_iter()
+            .filter(|t| t.project_id == Some(project_id))
+            .collect();
+        // Checked for all of them first, so a refusal leaves everything in place.
+        let busy: Vec<_> = threads
+            .iter()
+            .filter(|t| {
+                matches!(
+                    t.status,
+                    ThreadStatus::Running
+                        | ThreadStatus::WaitingForApproval
+                        | ThreadStatus::WaitingForInput
+                )
+            })
+            .collect();
+        if let Some(first) = busy.first() {
+            let more = match busy.len() - 1 {
+                0 => String::new(),
+                n => format!(" and {n} more"),
+            };
+            return Err(RpcError::new(
+                ErrorCode::Conflict,
+                format!("stop the running turn first: \"{}\"{more}", first.title),
+            ));
+        }
+        for t in &threads {
+            let call = Rpc::ThreadDelete {
+                thread_id: t.thread_id,
+            };
+            self.actor_call(principal.clone(), Some(OpId::new()), t.thread_id, call)
+                .await?;
+        }
+        let scope = tandem_proto::McpScope::Project { project_id };
+        let gw = self.mcp().clone();
+        for s in gw.list().await.into_iter().filter(|s| s.scope == scope) {
+            if let Err(e) = gw.remove(&s.name, scope.clone()).await {
+                tracing::warn!(server = %s.name, error = %e.message, "removing a project's MCP server failed");
+            }
+        }
+        let batch = CommitBatch {
+            projection_ops: vec![ProjectionOp::DeleteProject {
+                project_id,
+                at_ms: now_ms(),
+            }],
+            ..CommitBatch::default()
+        };
+        let r = self
+            .commit_with_receipt(batch, &principal, op_id, Ok(RpcOk::Ack { seq: None }))
+            .await;
+        if r.is_ok() {
+            self.inner
+                .ctx
+                .shell
+                .publish(ShellChange::ProjectRemoved { project_id });
         }
         r
     }

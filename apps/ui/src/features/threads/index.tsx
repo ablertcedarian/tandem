@@ -6,8 +6,9 @@ import { threadPath, useEnvironments } from "../../shell/context";
 import { registerPanel } from "../../shell/extensions";
 import { effectivePins, type Environment } from "../../state/environment";
 import { describeProgress, progressOf } from "../../state/sshprogress";
+import { AddProjectDialog, DeleteThreadDialog, deletions, RemoveProjectDialog, RenameProjectDialog } from "./dialogs";
 import { ancestorsOf, groupByProject, type ProjectGroup, type ThreadRowModel, threadTree } from "./model";
-import { Button, Dialog, EditableTitle, Icon, Input, List, Menu, type MenuItem, openContextMenu, toast, useShortcut } from "../../ui";
+import { Button, EditableTitle, Icon, List, Menu, type MenuItem, openContextMenu, toast, useShortcut } from "../../ui";
 
 export const STATE_LABEL = {
   offline: "offline",
@@ -19,6 +20,9 @@ export const STATE_LABEL = {
 
 /** The sidebar row being renamed in place, if any. */
 const [editingThread, setEditingThread] = createSignal<string | null>(null);
+
+/** The thread the user asked to delete, while its confirmation is open. */
+const [deletingThread, setDeletingThread] = createSignal<{ env: string; t: ThreadSummary } | null>(null);
 
 /** Per-device sets of collapsed things (projects, threads with sub-threads), persisted. */
 function persistedSet(key: string, initial: string[] = []) {
@@ -63,6 +67,7 @@ function ThreadRow(props: { env: Environment; t: ThreadSummary; row: ThreadRowMo
       label: props.t.archived_ms != null ? "Unarchive" : "Archive",
       onSelect: () => void setArchived(props.env, props.t.thread_id, props.t.archived_ms == null),
     },
+    { label: "Delete…", danger: true, onSelect: () => setDeletingThread({ env: props.env.id, t: props.t }) },
   ];
   const expanded = () => expandedThreads().has(props.t.thread_id);
   let hoverTimer: ReturnType<typeof setTimeout> | undefined;
@@ -234,122 +239,6 @@ function ProjectSection(props: {
   );
 }
 
-function AddProjectDialog(props: { env: Environment; open: boolean; onClose: () => void }) {
-  const [path, setPath] = createSignal("");
-  const [name, setName] = createSignal("");
-  const save = async () => {
-    if (!path().trim()) return;
-    try {
-      await props.env.call({ type: "project.create", path: path().trim(), name: name().trim() || null });
-      setPath("");
-      setName("");
-      props.onClose();
-    } catch (e) {
-      toast(`Could not add the project: ${(e as Error).message}`, "warning");
-    }
-  };
-  return (
-    <Dialog
-      open={props.open}
-      title={`Add a project on ${props.env.label}`}
-      onClose={props.onClose}
-      footer={
-        <>
-          <Button variant="ghost" onClick={props.onClose}>
-            Cancel
-          </Button>
-          <Button variant="primary" onClick={() => void save()}>
-            Add project
-          </Button>
-        </>
-      }
-    >
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void save();
-        }}
-      >
-        <Input label={`Folder on ${props.env.label}`} placeholder="/home/me/code/app" value={path()} onInput={(e) => setPath(e.currentTarget.value)} />
-        <Input label="Name (optional)" placeholder="Folder name" value={name()} onInput={(e) => setName(e.currentTarget.value)} />
-        <p class="muted small">Threads in a project run in that folder. tandem never moves or deletes its files.</p>
-      </form>
-    </Dialog>
-  );
-}
-
-function RenameProjectDialog(props: { env: Environment; project: ProjectInfo | null; onClose: () => void }) {
-  const [name, setName] = createSignal("");
-  const save = async () => {
-    const p = props.project;
-    if (!p || !name().trim()) return;
-    try {
-      await props.env.call({ type: "project.rename", project_id: p.project_id, name: name().trim() });
-      props.onClose();
-    } catch (e) {
-      toast(`Could not rename the project: ${(e as Error).message}`, "warning");
-    }
-  };
-  return (
-    <Dialog
-      open={!!props.project}
-      title="Rename project"
-      onClose={props.onClose}
-      footer={
-        <>
-          <Button variant="ghost" onClick={props.onClose}>
-            Cancel
-          </Button>
-          <Button variant="primary" onClick={() => void save()}>
-            Rename
-          </Button>
-        </>
-      }
-    >
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void save();
-        }}
-      >
-        <Input label="Name" value={props.project?.name ?? ""} ref={(el) => queueMicrotask(() => el.select())} onInput={(e) => setName(e.currentTarget.value)} />
-      </form>
-    </Dialog>
-  );
-}
-
-function RemoveProjectDialog(props: { env: Environment; project: ProjectInfo | null; onClose: () => void }) {
-  const remove = async () => {
-    const p = props.project;
-    if (!p) return;
-    try {
-      await props.env.call({ type: "project.delete", project_id: p.project_id });
-      props.onClose();
-    } catch (e) {
-      toast(`Could not remove the project: ${(e as Error).message}`, "warning");
-    }
-  };
-  return (
-    <Dialog
-      open={!!props.project}
-      title={`Remove ${props.project?.name ?? "project"}?`}
-      onClose={props.onClose}
-      footer={
-        <>
-          <Button variant="ghost" onClick={props.onClose}>
-            Cancel
-          </Button>
-          <Button variant="danger" onClick={() => void remove()}>
-            Remove
-          </Button>
-        </>
-      }
-    >
-      <p>tandem forgets this project and its threads. The folder and its files stay as they are.</p>
-    </Dialog>
-  );
-}
-
 function EnvironmentThreads(props: { env: Environment }) {
   const navigate = useNavigate();
   const [showArchived, setShowArchived] = createSignal(false);
@@ -357,7 +246,7 @@ function EnvironmentThreads(props: { env: Environment }) {
   const [renamingProject, setRenamingProject] = createSignal<ProjectInfo | null>(null);
   const [removingProject, setRemovingProject] = createSignal<ProjectInfo | null>(null);
   const [archived] = createResource(
-    () => (showArchived() && props.env.state() === "connected" ? props.env.threadList().length + 1 : null),
+    () => (showArchived() && props.env.state() === "connected" ? `${props.env.threadList().length}/${deletions()}` : null),
     async () => {
       const ok = await props.env.call({ type: "thread.list", include_archived: true, limit: 200 }, { quiet: true });
       return ok.type === "thread_page" ? ok.threads.filter((t) => t.archived_ms != null) : [];
@@ -431,7 +320,6 @@ function EnvironmentThreads(props: { env: Environment }) {
           <ProjectSection
             env={props.env}
             group={g}
-           
             onCreate={(id) => void create(id)}
             onRenameProject={setRenamingProject}
             onRemoveProject={setRemovingProject}
@@ -461,6 +349,7 @@ function EnvironmentThreads(props: { env: Environment }) {
       </Show>
       <AddProjectDialog env={props.env} open={addingProject()} onClose={() => setAddingProject(false)} />
       <RenameProjectDialog env={props.env} project={renamingProject()} onClose={() => setRenamingProject(null)} />
+      <DeleteThreadDialog env={props.env} thread={deletingThread()?.env === props.env.id ? deletingThread()!.t : null} onClose={() => setDeletingThread(null)} />
       <RemoveProjectDialog env={props.env} project={removingProject()} onClose={() => setRemovingProject(null)} />
     </section>
   );

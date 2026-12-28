@@ -185,9 +185,9 @@ async fn catalog_calls_outside_m0_answer_unimplemented() {
     let d = daemon(home.path());
     let c = connect(&d).await;
     let t = new_thread(&c).await;
-    for rpc in [Rpc::ProjectRename {
-        project_id: tandem_proto::ProjectId::new(),
-        name: "x".into(),
+    for rpc in [Rpc::ForwardOpen {
+        port: 3000,
+        host: None,
     }] {
         let err = c.call(rpc.clone()).await.unwrap_err();
         assert_eq!(err.code, ErrorCode::Unimplemented, "{rpc:?}");
@@ -440,6 +440,157 @@ async fn deleting_a_thread_removes_it_from_the_sidebar() {
             break;
         }
     }
+}
+
+async fn new_project(c: &Client, dir: &Path) -> tandem_proto::ProjectInfo {
+    let path = dir.to_string_lossy().into_owned();
+    match c
+        .call(Rpc::ProjectCreate { path, name: None })
+        .await
+        .unwrap()
+    {
+        RpcOk::Project { project } => project,
+        other => panic!("unexpected {other:?}"),
+    }
+}
+
+async fn project_names(c: &Client) -> Vec<String> {
+    match c.call(Rpc::ProjectList).await.unwrap() {
+        RpcOk::Projects { projects } => projects.into_iter().map(|p| p.name).collect(),
+        other => panic!("unexpected {other:?}"),
+    }
+}
+
+async fn thread_ids(c: &Client) -> Vec<ThreadId> {
+    let list = Rpc::ThreadList {
+        project_id: None,
+        include_archived: true,
+        cursor: None,
+        limit: None,
+    };
+    match c.call(list).await.unwrap() {
+        RpcOk::ThreadPage { threads, .. } => threads.into_iter().map(|t| t.thread_id).collect(),
+        other => panic!("unexpected {other:?}"),
+    }
+}
+
+#[tokio::test]
+async fn a_project_is_renamed_and_removed_with_its_threads_but_not_its_files() {
+    let home = tempfile::tempdir().unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(dir.path().join("keep.txt"), "mine").unwrap();
+    let d = daemon(home.path());
+    let mut c = connect(&d).await;
+    c.call(Rpc::ShellSubscribe).await.unwrap();
+    let project_id = new_project(&c, dir.path()).await.project_id;
+
+    let rename = |name: &str| Rpc::ProjectRename {
+        project_id,
+        name: name.into(),
+    };
+    c.call(rename("  Website ")).await.unwrap();
+    assert_eq!(project_names(&c).await, ["Website"]);
+    let e = c.call(rename("  ")).await.unwrap_err();
+    assert_eq!(e.code, ErrorCode::InvalidArgument);
+
+    let outside = new_thread(&c).await;
+    let mut inside = Vec::new();
+    for _ in 0..2 {
+        let made = c
+            .call(Rpc::ThreadCreate {
+                project_id: Some(project_id),
+                title: Some("t".into()),
+                selection: None,
+                worktree: false,
+            })
+            .await
+            .unwrap();
+        let RpcOk::Thread { thread } = made else {
+            panic!("unexpected {made:?}")
+        };
+        inside.push(thread.thread_id);
+    }
+    c.call(Rpc::ThreadArchive {
+        thread_id: inside[0],
+        archived: true,
+    })
+    .await
+    .unwrap();
+
+    c.call(Rpc::ProjectDelete { project_id }).await.unwrap();
+    assert!(project_names(&c).await.is_empty());
+    assert_eq!(thread_ids(&c).await, [outside], "archived ones go too");
+    assert!(dir.path().join("keep.txt").is_file(), "files stay");
+    loop {
+        let msg = c
+            .next_within(Duration::from_secs(5))
+            .await
+            .expect("ProjectRemoved in time");
+        if let ServerMsg::Shell {
+            change: ShellChange::ProjectRemoved { project_id: gone },
+            ..
+        } = msg.msg
+        {
+            assert_eq!(gone, project_id);
+            break;
+        }
+    }
+    let e = c.call(Rpc::ProjectDelete { project_id }).await.unwrap_err();
+    assert_eq!(e.code, ErrorCode::NotFound);
+    // The folder can be added again, and starts empty.
+    assert_ne!(new_project(&c, dir.path()).await.project_id, project_id);
+    assert_eq!(thread_ids(&c).await, [outside]);
+}
+
+#[tokio::test]
+async fn a_project_with_a_running_thread_is_not_removed() {
+    let home = tempfile::tempdir().unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let slow = FakeHarness::streaming_text("slow words here", 40, Duration::from_millis(250));
+    let fake: Arc<dyn Harness> = Arc::new(FakeHarness::new(Caps::default(), vec![slow]));
+    let d = daemon_with(home.path(), vec![fake], ActorConfig::default());
+    let c = connect(&d).await;
+    let project_id = new_project(&c, dir.path()).await.project_id;
+    let mut ids = Vec::new();
+    for title in ["quiet", "busy"] {
+        let made = c
+            .call(Rpc::ThreadCreate {
+                project_id: Some(project_id),
+                title: Some(title.into()),
+                selection: Some(fake_selection()),
+                worktree: false,
+            })
+            .await
+            .unwrap();
+        let RpcOk::Thread { thread } = made else {
+            panic!("unexpected {made:?}")
+        };
+        ids.push(thread.thread_id);
+    }
+    c.call(turn(ids[1])).await.unwrap();
+    let e = c.call(Rpc::ProjectDelete { project_id }).await.unwrap_err();
+    assert_eq!(e.code, ErrorCode::Conflict, "{e:?}");
+    assert!(e.message.contains("busy"), "{}", e.message);
+    assert_eq!(project_names(&c).await.len(), 1);
+    assert_eq!(thread_ids(&c).await.len(), 2, "nothing was removed");
+}
+
+#[tokio::test]
+async fn a_project_folder_may_start_with_a_tilde() {
+    let home = tempfile::tempdir().unwrap();
+    let d = daemon(home.path());
+    let c = connect(&d).await;
+    let want = std::fs::canonicalize(std::env::var("HOME").unwrap()).unwrap();
+    let p = new_project(&c, Path::new("~")).await;
+    assert_eq!(Path::new(&p.path), want);
+    let nope = Rpc::ProjectCreate {
+        path: "~nobody/x".into(),
+        name: None,
+    };
+    assert_eq!(
+        c.call(nope).await.unwrap_err().code,
+        ErrorCode::InvalidArgument
+    );
 }
 
 /// A catch-up bigger than the outbox's byte cap would RESYNC to the same cursor forever; it

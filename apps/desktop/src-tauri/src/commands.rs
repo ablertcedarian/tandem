@@ -145,14 +145,18 @@ pub async fn env_connect(
                 .await
                 .map(|s| Box::new(s) as Box<dyn tandem_client::client::StreamBox>)
                 .map_err(|e| e.to_string()),
-            None => tandem_client::env::connect_local(&socket)
-                .await
-                .map(|s| Box::new(s) as Box<dyn tandem_client::client::StreamBox>)
-                .map_err(|e| {
-                    format!(
-                        "Cannot reach the tandem daemon on this Mac ({e}). Check that it is allowed in System Settings > General > Login Items."
-                    )
-                }),
+            None => {
+                // No progress to report; an open sender would keep `forward_progress` waiting.
+                drop(ptx);
+                tandem_client::env::connect_local(&socket)
+                    .await
+                    .map(|s| Box::new(s) as Box<dyn tandem_client::client::StreamBox>)
+                    .map_err(|e| {
+                        format!(
+                            "Cannot reach the tandem daemon on this Mac ({e}). Check that it is allowed in System Settings > General > Login Items."
+                        )
+                    })
+            }
         };
         let _ = forward_progress.await;
         if let Some(env) = &ssh {

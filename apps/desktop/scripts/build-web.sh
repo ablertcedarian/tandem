@@ -48,8 +48,11 @@ if command -v sha256sum >/dev/null 2>&1; then sum() { sha256sum; }; else sum() {
 version=$(cd "$dist" && find . -type f | LC_ALL=C sort | while IFS= read -r f; do
   printf '%s %s\n' "$(sum < "$f" | cut -d' ' -f1)" "$f"
 done | sum | cut -c1-64)
+# Owned by root in the archive: the builder's user name does not ship (GNU and BSD tar differ).
+if tar --version 2>/dev/null | grep -q GNU; then own="--owner=root:0 --group=root:0"; else own="--uid 0 --gid 0 --uname root --gname root"; fi
 # ustar: no pax/xattr headers (GNU tar on the remote would warn about macOS ones).
-COPYFILE_DISABLE=1 tar --format ustar -cf "$stage/tandem-web.tar" -C "$dist" . || warn "tar failed"
+# shellcheck disable=SC2086
+COPYFILE_DISABLE=1 tar --format ustar $own -cf "$stage/tandem-web.tar" -C "$dist" . || warn "tar failed"
 mv -f "$stage/tandem-web.tar" "$res/tandem-web.tar"
 printf '%s\n' "$version" > "$res/tandem-web.version"
 echo "build-web: $res/tandem-web.tar ($(wc -c < "$res/tandem-web.tar" | tr -d ' ') bytes, version $version)"

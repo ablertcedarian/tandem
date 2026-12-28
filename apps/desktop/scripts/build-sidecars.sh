@@ -27,6 +27,14 @@ cargo build $flag -p tandemd --bin tandemd
 bin="$here/src-tauri/binaries"
 res="$here/src-tauri/resources/daemons"
 mkdir -p "$bin" "$res"
+if [ "$(uname -s)" = Darwin ] && [ "$profile" = release ]; then
+  # The debug map names every object file by its path on this machine; it does not ship.
+  # Stripping breaks the linker's ad-hoc signature, which Apple Silicon requires.
+  for b in tandem-askpass tandemd; do
+    strip -S "target/$profile/$b"
+    codesign --force --sign - "target/$profile/$b"
+  done
+fi
 cp "target/$profile/tandem-askpass" "$bin/tandem-askpass-$host"
 cp "target/$profile/tandemd" "$bin/tandemd-$host"
 case "$host" in

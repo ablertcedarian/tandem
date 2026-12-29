@@ -1,25 +1,45 @@
 import { A } from "@solidjs/router";
-import { createEffect, createSignal, For, on, onCleanup, Show } from "solid-js";
+import { type Accessor, batch, createEffect, createMemo, createSignal, For, on, onCleanup, type Setter, Show } from "solid-js";
+import { copyText } from "../../lib/copy";
 import { threadPath } from "../../shell/context";
 import { openAside, registerPanel, requestedAside, type ThreadContext } from "../../shell/extensions";
 import type { Environment } from "../../state/environment";
-import { Icon, toast, useShortcut } from "../../ui";
+import { Button, Icon, openContextMenu, toast, useShortcut, wantsNativeContextMenu } from "../../ui";
 import { formatElapsed } from "../activity/model";
 import { Markdown } from "../transcript/Markdown";
-import { asideText, type Exchange, threadMessage } from "./model";
+import { asideLimit, asideText, chatTitle, type Exchange, threadMessage } from "./model";
 
 /**
  * Forks and side questions (SPEC M6): the "Forked from …" link in a fork's header, and the
  * side chat ("btw"), a right-hand panel that asks quick questions with the thread's context on
  * a throwaway fork of its session (`thread.aside`) without interrupting or appearing in the
- * thread. An answer can be dismissed or sent to the thread as a message. "Fork from here"
+ * thread. A thread can have several side chats, each a tab. An answer can be dismissed or sent to the thread as a message. "Fork from here"
  * itself lives on transcript messages.
  */
 
 export const SIDE_CHAT_PANEL = "side-chat";
 
-/** Side chats outlive the panel being closed: one list per environment/thread for the page's life. */
-const chats = new Map<string, ReturnType<typeof createSignal<Exchange[]>>>();
+/** One side chat: a line of questions with its own history and unsent text. */
+interface Chat {
+  /** Its number in the thread, from 1; numbers are not reused. */
+  n: number;
+  list: Accessor<Exchange[]>;
+  setList: Setter<Exchange[]>;
+  draft: Accessor<string>;
+  setDraft: Setter<string>;
+}
+
+/** A thread's side chats. There is always at least one. */
+interface Chats {
+  all: Accessor<Chat[]>;
+  active: Accessor<Chat>;
+  select: (c: Chat) => void;
+  add: () => void;
+  close: (c: Chat) => void;
+}
+
+/** Side chats outlive the panel being closed: one set per environment/thread for the page's life. */
+const threads = new Map<string, Chats>();
 let nextExchange = 0;
 /** The last `openAside` request a side chat acted on, so a remount does not ask it again. */
 let handledRequest = 0;
@@ -45,23 +65,61 @@ function switchChat(): void {
   else openAside(SIDE_CHAT_PANEL);
 }
 
-function chat(envId: string, threadId: string) {
-  const key = `${envId}/${threadId}`;
-  let c = chats.get(key);
-  if (!c) chats.set(key, (c = createSignal<Exchange[]>([])));
-  return c;
+function newChat(n: number): Chat {
+  const [list, setList] = createSignal<Exchange[]>([]);
+  const [draft, setDraft] = createSignal("");
+  return { n, list, setList, draft, setDraft };
 }
 
-export async function askAside(env: Environment, threadId: string, question: string): Promise<void> {
-  const [list, setList] = chat(env.id, threadId);
+function chatsOf(envId: string, threadId: string): Chats {
+  const key = `${envId}/${threadId}`;
+  const known = threads.get(key);
+  if (known) return known;
+  let last = 1;
+  const first = newChat(last);
+  const [all, setAll] = createSignal([first]);
+  const [active, setActive] = createSignal(first);
+  const select = (c: Chat) => setActive(() => c);
+  const chats: Chats = {
+    all,
+    active,
+    select,
+    add: () => {
+      const c = newChat(++last);
+      batch(() => {
+        setAll((l) => [...l, c]);
+        select(c);
+      });
+    },
+    close: (c) =>
+      batch(() => {
+        const at = all().indexOf(c);
+        const rest = all().filter((x) => x !== c);
+        if (at < 0 || rest.length === 0) return;
+        if (active() === c) select(rest[Math.min(at, rest.length - 1)]!);
+        setAll(rest);
+      }),
+  };
+  threads.set(key, chats);
+  return chats;
+}
+
+async function askAside(env: Environment, threadId: string, chat: Chat, question: string): Promise<void> {
   const q = question.trim();
   if (!q) return;
   const id = ++nextExchange;
-  const text = asideText(list(), q);
-  setList((l) => [...l, { id, question: q, askedMs: Date.now() }]);
-  const settle = (patch: Partial<Exchange>) => setList((l) => l.map((e) => (e.id === id ? { ...e, ...patch } : e)));
+  const earlier = chat.list();
+  chat.setList((l) => [...l, { id, question: q, askedMs: Date.now() }]);
+  const settle = (patch: Partial<Exchange>) => chat.setList((l) => l.map((e) => (e.id === id ? { ...e, ...patch } : e)));
+  const ask = (text: string) => env.call({ type: "thread.aside", thread_id: threadId, text });
   try {
-    const ok = await env.call({ type: "thread.aside", thread_id: threadId, text });
+    const ok = await ask(asideText(earlier, q)).catch((e: Error) => {
+      // An older daemon takes less: ask again with only as much of the side chat as it accepts.
+      const max = asideLimit(e.message);
+      const shorter = max === null ? null : asideText(earlier, q, max);
+      if (max === null || shorter === null || new TextEncoder().encode(shorter).length > max) throw e;
+      return ask(shorter);
+    });
     if (ok.type === "aside") settle({ answer: ok.text, native: ok.native });
     else settle({ error: `The machine sent an unexpected reply (${ok.type}); it may run a different tandem version` });
   } catch (e) {
@@ -108,9 +166,22 @@ function ExchangeView(props: { env: Environment; threadId: string; exchange: Exc
       setSending(false);
     }
   };
+  const menu = (ev: MouseEvent) => {
+    if (wantsNativeContextMenu(ev.target)) return;
+    const answer = e().answer;
+    openContextMenu(ev, [
+      { label: "Copy question", onSelect: () => void copyText(e().question) },
+      ...(answer === undefined ? [] : [{ label: "Copy answer", onSelect: () => void copyText(answer) }]),
+    ]);
+  };
   return (
-    <li class="aside-exchange" data-testid="aside-exchange">
+    <li class="aside-exchange" data-testid="aside-exchange" onContextMenu={menu}>
       <div class="aside-question">{e().question}</div>
+      <div class="aside-actions is-question">
+        <button type="button" class="link-button small" onClick={() => void copyText(e().question)} title="Copy your question" data-testid="aside-copy-question">
+          <Icon name="copy" size={11} /> Copy
+        </button>
+      </div>
       <Show
         when={!waiting()}
         fallback={
@@ -135,6 +206,9 @@ function ExchangeView(props: { env: Environment; threadId: string; exchange: Exc
         </Show>
         <div class="aside-actions">
           <Show when={e().answer !== undefined}>
+            <button type="button" class="link-button small" onClick={() => void copyText(e().answer ?? "")} title="Copy the answer" data-testid="aside-copy-answer">
+              <Icon name="copy" size={11} /> Copy
+            </button>
             <button type="button" class="link-button small" disabled={sending() || e().sent} onClick={() => void send()} title="Post this question and answer into the thread" data-testid="aside-send">
               <Icon name={e().sent ? "check" : "arrow-up"} size={11} /> {e().sent ? "Sent to thread" : "Send to thread"}
             </button>
@@ -148,12 +222,56 @@ function ExchangeView(props: { env: Environment; threadId: string; exchange: Exc
   );
 }
 
-/** The side chat panel (`thread-aside`). */
+/** The side chat panel (`thread-aside`): a tab per chat, and the chat showing. */
 function SideChat(props: Partial<ThreadContext>) {
   const env = props.env!;
   const threadId = props.threadId!;
-  const [list, setList] = chat(env.id, threadId);
-  const [draft, setDraft] = createSignal("");
+  const chats = chatsOf(env.id, threadId);
+  let tabs: HTMLDivElement | undefined;
+  // Picking or adding a tab puts the caret in it (WebKit does not focus a clicked button).
+  const show = (change: () => void) => {
+    change();
+    queueMicrotask(() => {
+      tabs?.querySelector(".aside-tab.is-active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+      tabs?.closest(".side-chat")?.querySelector<HTMLTextAreaElement>(".aside-input")?.focus({ preventScroll: true });
+    });
+  };
+  return (
+    <div class="side-chat" data-testid="side-chat">
+      <div class="aside-bar">
+        <div ref={(el) => (tabs = el)} class="aside-tabs" role="tablist" aria-label="Side chats">
+          <For each={chats.all()}>
+            {(c) => (
+              <span class="aside-tab" classList={{ "is-active": chats.active() === c }}>
+                <button type="button" role="tab" aria-selected={chats.active() === c} title={c.list()[0]?.question} onClick={() => show(() => chats.select(c))}>
+                  {chatTitle(c.list(), c.n)}
+                </button>
+                <Show when={chats.all().length > 1}>
+                  <button type="button" class="aside-tab-close" aria-label={`Close ${chatTitle(c.list(), c.n)}`} title="Close this side chat" onClick={() => show(() => chats.close(c))}>
+                    <Icon name="close" size={10} />
+                  </button>
+                </Show>
+              </span>
+            )}
+          </For>
+        </div>
+        <Button size="sm" variant="ghost" aria-label="New side chat" title="New side chat" onClick={() => show(() => chats.add())} data-testid="aside-new">
+          <Icon name="plus" size={13} />
+        </Button>
+        <Button size="sm" variant="ghost" disabled={chats.active().list().length === 0} title="Remove every question and answer in this side chat" onClick={() => chats.active().setList([])} data-testid="aside-clear">
+          Clear
+        </Button>
+      </div>
+      <Show when={chats.active()} keyed>
+        {(c) => <ChatView env={env} threadId={threadId} chat={c} />}
+      </Show>
+    </div>
+  );
+}
+
+function ChatView(props: { env: Environment; threadId: string; chat: Chat }) {
+  const { env, threadId, chat } = props;
+  const { list, setList, draft, setDraft } = chat;
   let area: HTMLTextAreaElement | undefined;
   let scroller: HTMLUListElement | undefined;
   const ask = () => {
@@ -161,13 +279,17 @@ function SideChat(props: Partial<ThreadContext>) {
     if (!q.trim()) return;
     setDraft("");
     if (area) area.style.height = "";
-    void askAside(env, threadId, q);
+    void askAside(env, threadId, chat, q);
   };
   const grow = () => {
     if (!area) return;
     area.style.height = "auto";
     area.style.height = `${Math.min(area.scrollHeight, 200)}px`;
   };
+  // Unsent text from before the tab was switched away.
+  queueMicrotask(grow);
+  // By id, so an answer arriving does not redraw the other questions (and drop a text selection).
+  const ids = createMemo(() => list().map((e) => e.id), [], { equals: (a, b) => a.length === b.length && a.every((x, i) => x === b[i]) });
   // Keeps the newest exchange in view as questions are asked and answered.
   createEffect(
     on(
@@ -182,7 +304,7 @@ function SideChat(props: Partial<ThreadContext>) {
       if (r?.id === SIDE_CHAT_PANEL && r.n > handledRequest) {
         handledRequest = r.n;
         asked = true;
-        if (r.seed) void askAside(env, threadId, r.seed);
+        if (r.seed) void askAside(env, threadId, chat, r.seed);
       }
       // Take the caret when the side chat was just asked for, not when it only came along with a
       // thread being opened: then the thread's composer keeps it.
@@ -192,33 +314,27 @@ function SideChat(props: Partial<ThreadContext>) {
     }),
   );
   return (
-    <div class="side-chat" data-testid="side-chat">
-      <Show
-        when={list().length > 0}
-        fallback={
-          <div class="aside-empty muted small">
-            <p>Ask about this thread without interrupting it.</p>
-            <p>Answers stay here unless you send them to the thread.</p>
-          </div>
-        }
-      >
-        <div class="aside-tools">
-          <button type="button" class="link-button small" onClick={() => setList([])} data-testid="aside-clear">
-            Clear
-          </button>
+    <>
+      <Show when={list().length === 0}>
+        <div class="aside-empty muted small">
+          <p>Ask about this thread without interrupting it.</p>
+          <p>Answers stay here unless you send them to the thread.</p>
         </div>
       </Show>
       <ul class="plain-list aside-list" ref={(el) => (scroller = el)}>
-        <For each={list()}>
-          {(e) => (
-            <ExchangeView
-              env={env}
-              threadId={threadId}
-              exchange={e}
-              onDismiss={() => setList((l) => l.filter((x) => x.id !== e.id))}
-              onSent={() => setList((l) => l.map((x) => (x.id === e.id ? { ...x, sent: true } : x)))}
-            />
-          )}
+        <For each={ids()}>
+          {(id) => {
+            const exchange = createMemo<Exchange>((prev) => list().find((e) => e.id === id) ?? prev, list().find((e) => e.id === id)!);
+            return (
+              <ExchangeView
+                env={env}
+                threadId={threadId}
+                exchange={exchange()}
+                onDismiss={() => setList((l) => l.filter((x) => x.id !== id))}
+                onSent={() => setList((l) => l.map((x) => (x.id === id ? { ...x, sent: true } : x)))}
+              />
+            );
+          }}
         </For>
       </ul>
       <form
@@ -251,7 +367,7 @@ function SideChat(props: Partial<ThreadContext>) {
           <Icon name="arrow-up" size={14} />
         </button>
       </form>
-    </div>
+    </>
   );
 }
 

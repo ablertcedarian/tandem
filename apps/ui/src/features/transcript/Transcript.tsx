@@ -1,5 +1,6 @@
 import { A, useNavigate } from "@solidjs/router";
 import { createContext, createMemo, createSignal, For, Match, onCleanup, onMount, Show, Switch, useContext } from "solid-js";
+import { copyText } from "../../lib/copy";
 import type { ItemKind } from "../../gen/proto";
 import { seedComposer } from "../../shell/composer-chips";
 import { threadPath } from "../../shell/context";
@@ -13,7 +14,7 @@ import { ArtifactCards } from "../artifacts";
 import { threadArtifacts } from "../artifacts/thread";
 import { delegateBadge, delegatedTask, liveChildStatus } from "./delegate";
 import { Markdown } from "./Markdown";
-import { RewindDialog } from "./RewindDialog";
+import { RewindDialog, RewindPicker } from "./RewindDialog";
 import { rewindOffer } from "./rewind";
 import { type ActivityMode, foldRows, type Row, type RowInput, sameRow, summarizeKinds, tailLines, toolQuestions, toolTitle } from "./rows";
 
@@ -92,7 +93,7 @@ interface TranscriptCtx {
   thread: ThreadModel;
   /** "Fork from here" on a message; absent where forking is not offered. */
   onFork?: (itemId: string) => void;
-  /** "Revert to here" on a prompt; absent where reverting is not offered. */
+  /** "Rewind to here" on a prompt; absent where reverting is not offered. */
   onRewind?: (itemId: string) => void;
 }
 
@@ -328,7 +329,7 @@ function ForkButton(props: { item: ItemModel }) {
 }
 
 /**
- * "Revert to here" (`thread.rewind`): roll the thread back to just before this prompt and get
+ * "Rewind to here" (`thread.rewind`): roll the thread back to just before this prompt and get
  * its text back in the composer. The panel confirms first.
  */
 function RewindButton(props: { item: ItemModel }) {
@@ -343,7 +344,7 @@ function RewindButton(props: { item: ItemModel }) {
       {/* The reason sits on a wrapper: a disabled button shows no tooltip in some browsers. */}
       <span class="item-action" title={disabled() ?? "Remove this message and everything after it, and edit it again"}>
         <button type="button" class="link-button small" disabled={!!disabled()} data-testid="rewind-here" onClick={() => ctx!.onRewind!(props.item.id)}>
-          <Icon name="undo" size={11} /> Revert to here
+          <Icon name="undo" size={11} /> Rewind to here
         </button>
       </span>
     </Show>
@@ -359,11 +360,7 @@ function itemMenu(item: ItemModel, ctx: TranscriptCtx | undefined, nested: boole
   out.push({
     label: "Copy message",
     disabled: !item.text(),
-    onSelect: () =>
-      void navigator.clipboard.writeText(item.text()).then(
-        () => toast("Copied"),
-        (e) => toast(`Could not copy: ${(e as Error).message}`, "warning"),
-      ),
+    onSelect: () => void copyText(item.text()),
   });
   const forkable = item.kind === "user_message" || (item.kind === "assistant_message" && !nested);
   if (onFork && forkable) {
@@ -372,7 +369,7 @@ function itemMenu(item: ItemModel, ctx: TranscriptCtx | undefined, nested: boole
   const onRewind = ctx?.onRewind;
   const rewind = onRewind ? rewindOffer(ctx.thread, item) : null;
   if (onRewind && rewind?.offered) {
-    out.push({ label: "Revert to here", disabled: !!rewind.disabled, onSelect: () => onRewind(item.id) });
+    out.push({ label: "Rewind to here", disabled: !!rewind.disabled, onSelect: () => onRewind(item.id) });
   }
   return out;
 }
@@ -610,7 +607,12 @@ export function TranscriptPanel(props: Partial<ThreadContext>) {
         <>
           <TranscriptList thread={t} env={props.env} onFork={(id) => void fork(id)} onRewind={setRewinding} />
           <Show when={props.env}>
-            {(env) => <RewindDialog env={env()} thread={t} itemId={rewinding()} onClose={() => setRewinding(null)} />}
+            {(env) => (
+              <>
+                <RewindPicker env={env()} thread={t} onPick={setRewinding} />
+                <RewindDialog env={env()} thread={t} itemId={rewinding()} onClose={() => setRewinding(null)} />
+              </>
+            )}
           </Show>
         </>
       )}

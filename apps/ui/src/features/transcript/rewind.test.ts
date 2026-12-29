@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { EventEnvelope, ItemSnapshot, ThreadSnapshot, ThreadSummary } from "../../gen/proto";
 import { ThreadModel } from "../../state/thread";
-import { rewindCanRestoreFiles, rewindOffer, rewindSummary } from "./rewind";
+import { rewindCanRestoreFiles, rewindOffer, rewindPoints, rewindSummary } from "./rewind";
 
 const TID = "01KBGR4F01E40R2081040G2081";
 const RUN1 = "01KBGR4F04EG2881040G208104";
@@ -47,7 +47,7 @@ function timeline(active: string | null = null, lastStatus: ItemSnapshot["status
   return t;
 }
 
-describe("Revert to here", () => {
+describe("Rewind to here", () => {
   it("is offered on prompts that started a turn only", () => {
     const t = timeline();
     expect(rewindOffer(t, t.item("p1")!)).toEqual({ offered: true, disabled: null });
@@ -58,9 +58,14 @@ describe("Revert to here", () => {
 
   it("says why it is unavailable while a turn or later work is running", () => {
     const running = timeline(RUN2, "in_progress");
-    expect(rewindOffer(running, running.item("p1")!)).toEqual({ offered: true, disabled: "Stop the running turn first" });
+    expect(rewindOffer(running, running.item("p1")!)).toEqual({ offered: true, disabled: null, stops: true });
     const background = timeline(null, "in_progress");
     expect(rewindOffer(background, background.item("p2")!)).toEqual({ offered: true, disabled: "Work after this message is still running" });
+  });
+
+  it("lists the prompts to go back to, newest first", () => {
+    const t = timeline();
+    expect(rewindPoints(t).map((i) => i.id)).toEqual(["p2", "p1"]);
   });
 
   it("knows a live prompt by the run it started", () => {
@@ -68,7 +73,7 @@ describe("Revert to here", () => {
     t.applyEvent(ev(11, { type: "message.user", item_id: "p3", input: { text: "more" } }));
     expect(rewindOffer(t, t.item("p3")!).offered).toBe(false);
     t.applyEvent(ev(12, { type: "run.started", run_id: "run3", item_id: "p3", initiator: { principal: "p", kind: "human" }, effective_mode: "auto" }));
-    expect(rewindOffer(t, t.item("p3")!)).toEqual({ offered: true, disabled: "Stop the running turn first" });
+    expect(rewindOffer(t, t.item("p3")!)).toEqual({ offered: true, disabled: null, stops: true });
     t.applyEvent(ev(13, { type: "run.completed", run_id: "run3", outcome: { type: "completed" } }));
     expect(rewindOffer(t, t.item("p3")!)).toEqual({ offered: true, disabled: null });
   });
@@ -78,6 +83,7 @@ describe("Revert to here", () => {
     expect(rewindCanRestoreFiles({ ...summary, project_id: "01KBGR4F06EG2881040G208106" })).toBe(true);
     expect(rewindCanRestoreFiles(null)).toBe(false);
     expect(rewindSummary(false)).toContain("Files are not changed.");
+    expect(rewindSummary(false, true)).toContain("The running turn is stopped first.");
     expect(rewindSummary(true)).toContain("Files go back to how they were before it.");
   });
 });

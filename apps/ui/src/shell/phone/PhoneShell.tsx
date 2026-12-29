@@ -1,3 +1,4 @@
+import { openRewind } from "../../features/transcript/RewindDialog";
 import { A, type RouteSectionProps, useLocation, useNavigate, useParams } from "@solidjs/router";
 import { createEffect, createMemo, createSignal, For, type JSX, on, onCleanup, onMount, Show } from "solid-js";
 import { Dynamic } from "solid-js/web";
@@ -372,6 +373,7 @@ export function PhoneThreadView() {
                   {(t) => (
                     <For
                       each={[
+                        { label: "Rewind…", run: () => openRewind(c.env.id, c.threadId) },
                         { label: t().pinned_ms != null ? "Unpin" : "Pin", run: () => void setPinned(c.env, c.threadId, t().pinned_ms == null) },
                         {
                           label: t().archived_ms != null ? "Unarchive" : "Archive",

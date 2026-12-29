@@ -33,8 +33,9 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Stronger than --accent-soft, which is the background of the user's own messages. */
 ::selection {
-  background: var(--accent-soft);
+  background: color-mix(in srgb, var(--accent) 40%, transparent);
   color: var(--fg);
 }
 
@@ -3179,9 +3180,51 @@ code.item-title {
 .item-action:focus-within {
   opacity: 1;
 }
-/* Fork and Revert sit together at the end of the header. */
+/* Rewinding is offered on your own messages without having to hover (and on touch screens). */
+.item-user_message .item-action {
+  opacity: 0.65;
+}
+.item-user_message:hover .item-action {
+  opacity: 1;
+}
+/* Fork and Rewind sit together at the end of the header. */
 .item-action + .item-action {
   margin-left: 0;
+}
+.rewind-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.rewind-list {
+  max-height: 50vh;
+  overflow-y: auto;
+  margin: var(--space-2) 0;
+}
+.rewind-point {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  width: 100%;
+  text-align: left;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  padding: 6px var(--space-2);
+  margin: 0;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.rewind-point:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+.rewind-point:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 .fork-origin {
   display: inline-flex;
@@ -3216,10 +3259,47 @@ code.item-title {
 .aside-empty p {
   margin: 0 0 var(--space-1);
 }
-.aside-tools {
+.aside-bar {
   display: flex;
-  justify-content: flex-end;
-  padding: var(--space-1) var(--space-3) 0;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+.aside-tabs {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.aside-tab {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  border-radius: var(--radius-sm);
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+.aside-tab button {
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  padding: 4px 8px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.aside-tab .aside-tab-close {
+  padding: 4px 6px 4px 0;
+}
+.aside-tab:hover {
+  color: var(--fg);
+}
+.aside-tab.is-active {
+  background: var(--accent-soft);
+  color: var(--fg);
 }
 .aside-list {
   display: flex;
@@ -3261,6 +3341,15 @@ code.item-title {
   gap: var(--space-3);
   opacity: 0;
   transition: opacity var(--dur-fast);
+}
+.aside-actions.is-question {
+  align-self: flex-end;
+  margin-top: calc(-1 * var(--space-1));
+}
+@media (hover: none) {
+  .aside-actions {
+    opacity: 1;
+  }
 }
 .aside-exchange:hover .aside-actions,
 .aside-exchange:last-child .aside-actions,

@@ -56,6 +56,7 @@ export type IconName =
   | "pin"
   | "refresh"
   | "undo"
+  | "copy"
   | "branch"
   | "check"
   | "warning"
@@ -99,6 +100,12 @@ const ICON_PATHS: Record<IconName, JSX.Element> = {
   refresh: <path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.3v2.9h-2.9" />,
   // A hook back: revert to an earlier point.
   undo: <path d="M3.2 6.5h6.3a3.5 3.5 0 0 1 0 7H6M5.9 3.8 3.2 6.5l2.7 2.7" />,
+  copy: (
+    <>
+      <rect x="5.5" y="5.5" width="8" height="8" rx="1.6" />
+      <path d="M10.5 3.6A1.6 1.6 0 0 0 9 2.5H4.1a1.6 1.6 0 0 0-1.6 1.6V9a1.6 1.6 0 0 0 1.1 1.5" />
+    </>
+  ),
   // A branch leaving the trunk: worktrees.
   branch: (
     <>

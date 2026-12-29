@@ -328,7 +328,11 @@ impl Daemon {
         if question.len() > aside::MAX_QUESTION {
             return Err(RpcError::new(
                 ErrorCode::InvalidArgument,
-                format!("a side question is at most {} bytes", aside::MAX_QUESTION),
+                format!(
+                    "a side question is at most {} bytes; this one has {}",
+                    aside::MAX_QUESTION,
+                    question.len()
+                ),
             ));
         }
         let ctx = &self.inner.ctx;

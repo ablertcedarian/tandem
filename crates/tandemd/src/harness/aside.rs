@@ -17,8 +17,8 @@ use tandem_proto::{Effort, InteractionMode, RuntimeMode, ThreadId};
 use super::title::{TitleError, one_turn};
 use super::{AccountEnv, Harness, HarnessError, SandboxProfile, SessionSpec};
 
-/// Longest accepted question, in bytes.
-pub const MAX_QUESTION: usize = 32 * 1024;
+/// Longest accepted question, in bytes. A follow-up carries the side chat's earlier exchanges.
+pub const MAX_QUESTION: usize = 512 * 1024;
 /// How long an aside may take before it is cut off.
 pub const ASIDE_TIMEOUT: Duration = Duration::from_secs(300);
 
